@@ -7,7 +7,7 @@ import {
   SEMESTER_OPTIONS,
   TEXTBOOK_OPTIONS,
 } from '../../utils/schoolLevelOptions'
-import ChipGroup from './ChipGroup'
+import ChipGroup from '../common/ChipGroup'
 import MultiChipGroup from './MultiChipGroup'
 
 export interface DraftStudent {

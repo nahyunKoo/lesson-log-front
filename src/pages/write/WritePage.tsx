@@ -2,11 +2,26 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
 import { getGroup } from '../../storage/groupStorage'
+import type { Student } from '../../types/group'
+import type { StudentJournalEntryDraft } from '../../types/journal'
+import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
+
+function createInitialDraft(student: Student): StudentJournalEntryDraft {
+  return {
+    studentId: student.id,
+    homeworkStatus: 'done',
+    progressUnit: '',
+    homeworkByBook: createEmptyHomeworkEntries(student),
+  }
+}
 
 function WritePage() {
   const { groupId } = useParams<{ groupId: string }>()
   const navigate = useNavigate()
   const [group] = useState(() => (groupId ? getGroup(groupId) : undefined))
+  const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(
+    () => group?.students.map(createInitialDraft) ?? [],
+  )
 
   if (!group) {
     return (
@@ -16,6 +31,12 @@ function WritePage() {
           홈으로 돌아가기
         </Link>
       </div>
+    )
+  }
+
+  const handleChangeEntry = (updated: StudentJournalEntryDraft) => {
+    setEntries((prev) =>
+      prev.map((entry) => (entry.studentId === updated.studentId ? updated : entry)),
     )
   }
 
@@ -49,9 +70,19 @@ function WritePage() {
         </div>
 
         <div className="flex flex-col gap-4">
-          {group.students.map((student) => (
-            <StudentJournalEntry key={student.id} student={student} />
-          ))}
+          {group.students.map((student) => {
+            const draft = entries.find((entry) => entry.studentId === student.id)
+            if (!draft) return null
+
+            return (
+              <StudentJournalEntry
+                key={student.id}
+                student={student}
+                draft={draft}
+                onChange={handleChangeEntry}
+              />
+            )
+          })}
         </div>
       </main>
     </div>

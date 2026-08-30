@@ -1,4 +1,4 @@
-import { chipClassName, type ChipOption } from './chipStyles'
+import { chipClassName, type ChipOption } from '../common/chipStyles'
 
 interface MultiChipGroupProps<T extends string | number> {
   options: ChipOption<T>[]
