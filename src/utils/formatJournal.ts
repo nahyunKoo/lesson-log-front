@@ -23,14 +23,15 @@ function formatJournalTitle(groupName: string, date: Date): string {
   return `${month}/${day} (${weekday}) ${groupName.trim()} 수업일지`
 }
 
-function formatProgressLine(student: Student, progressUnit: string): string {
+function formatProgressLine(student: Student, progressUnit: string): string | null {
+  const unit = progressUnit.trim()
+
+  if (!unit) return null
+
   const abbreviation = SCHOOL_LEVEL_ABBREVIATIONS[student.schoolLevel]
   const semesterNumber = SEMESTER_NUMBERS[student.semester]
-  const textbook = student.textbooks[0]
 
-  return [`${abbreviation}${student.grade}-${semesterNumber}`, textbook, progressUnit.trim()]
-    .filter((part): part is string => Boolean(part && part.trim()))
-    .join(' ')
+  return `${abbreviation}${student.grade}-${semesterNumber} ${unit}`
 }
 
 function formatHomeworkLine(
@@ -58,7 +59,8 @@ function formatStudentBlock(entry: JournalStudentEntry): string {
 
   const statusLabel = draft.homeworkStatus === 'done' ? '숙제 O' : '숙제 X'
   const progressLine = formatProgressLine(student, draft.progressUnit)
-  const homeworkLine = formatHomeworkLine(student, draft.homeworkByBook)
+  const homeworkLine =
+    draft.homeworkStatus === 'done' ? formatHomeworkLine(student, draft.homeworkByBook) : ''
 
   return [
     `[${name}]`,
@@ -73,7 +75,7 @@ function formatStudentBlock(entry: JournalStudentEntry): string {
 function formatJournalBody(entries: JournalStudentEntry[], note: string): string {
   const trimmedNote = note.trim()
 
-  return [...entries.map(formatStudentBlock), trimmedNote || null]
+  return [trimmedNote || null, ...entries.map(formatStudentBlock)]
     .filter((part): part is string => Boolean(part))
     .join('\n\n')
 }
