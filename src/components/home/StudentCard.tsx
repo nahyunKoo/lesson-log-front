@@ -1,17 +1,20 @@
-import type { SchoolLevel, Textbook } from '../../types/group'
+import type { SchoolLevel, Semester, Textbook } from '../../types/group'
 import {
   GRADE_OPTIONS_BY_SCHOOL_LEVEL,
   SCHOOL_LEVEL_OPTIONS,
+  SEMESTER_OPTIONS,
   TEXTBOOK_OPTIONS,
 } from '../../utils/schoolLevelOptions'
 import ChipGroup from './ChipGroup'
+import MultiChipGroup from './MultiChipGroup'
 
 export interface DraftStudent {
   id: string
   name: string
   schoolLevel: SchoolLevel | null
   grade: number | null
-  textbook: Textbook | null
+  semester: Semester | null
+  textbooks: Textbook[]
 }
 
 interface StudentCardProps {
@@ -37,9 +40,12 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
     (option) => option.value === student.schoolLevel,
   )?.label
 
+  const semesterLabel = SEMESTER_OPTIONS.find((option) => option.value === student.semester)?.label
+
   const summaryParts = [
     schoolLevelLabel && student.grade ? `${schoolLevelLabel} ${student.grade}학년` : null,
-    student.textbook,
+    semesterLabel ?? null,
+    student.textbooks.length > 0 ? student.textbooks.join(', ') : null,
   ].filter((part): part is string => Boolean(part))
 
   return (
@@ -121,12 +127,23 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
             </div>
           )}
 
+          {student.schoolLevel && (
+            <div>
+              <p className="mb-1.5 text-footnote text-foreground-secondary">학기</p>
+              <ChipGroup
+                options={SEMESTER_OPTIONS}
+                value={student.semester}
+                onChange={(semester) => onChange({ ...student, semester })}
+              />
+            </div>
+          )}
+
           <div>
             <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
-            <ChipGroup
+            <MultiChipGroup
               options={TEXTBOOK_OPTIONS}
-              value={student.textbook}
-              onChange={(textbook) => onChange({ ...student, textbook })}
+              value={student.textbooks}
+              onChange={(textbooks) => onChange({ ...student, textbooks })}
             />
           </div>
         </div>

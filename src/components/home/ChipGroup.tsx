@@ -1,7 +1,4 @@
-interface ChipOption<T> {
-  value: T
-  label: string
-}
+import { chipClassName, type ChipOption } from './chipStyles'
 
 interface ChipGroupProps<T extends string | number> {
   options: ChipOption<T>[]
@@ -20,11 +17,7 @@ function ChipGroup<T extends string | number>({ options, value, onChange }: Chip
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={
-              selected
-                ? 'flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-subhead font-medium text-white'
-                : 'flex min-h-11 items-center justify-center rounded-control border border-divider bg-surface px-4 text-subhead font-medium text-foreground-secondary'
-            }
+            className={chipClassName(selected)}
           >
             {option.label}
           </button>

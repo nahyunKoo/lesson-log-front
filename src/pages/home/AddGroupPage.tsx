@@ -10,7 +10,8 @@ function createDraftStudent(): DraftStudent {
     name: '',
     schoolLevel: null,
     grade: null,
-    textbook: null,
+    semester: null,
+    textbooks: [],
   }
 }
 
@@ -19,7 +20,8 @@ function isCompleteStudent(student: DraftStudent): student is Student {
     student.name.trim() !== '' &&
     student.schoolLevel !== null &&
     student.grade !== null &&
-    student.textbook !== null
+    student.semester !== null &&
+    student.textbooks.length > 0
   )
 }
 
