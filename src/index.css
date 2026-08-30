@@ -1,1 +1,46 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Color */
+  --color-background: #f2f2f7;
+  --color-surface: #fafafa;
+  --color-surface-input: #eaeaef;
+  --color-foreground: #1c1c1e;
+  --color-foreground-secondary: #8e8e93;
+  --color-divider: #e5e5ea;
+  --color-primary: #2f7d68;
+  --color-primary-pressed: #25604f;
+  --color-primary-wash: #eaf2f0;
+  --color-success: #34c759;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+
+  --text-title: 1.75rem; /* 28px */
+  --text-title--line-height: 1.3;
+  --text-headline: 1.0625rem; /* 17px */
+  --text-headline--line-height: 1.4;
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.5;
+  --text-subhead: 0.9375rem; /* 15px */
+  --text-subhead--line-height: 1.4;
+  --text-footnote: 0.8125rem; /* 13px */
+  --text-footnote--line-height: 1.4;
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1.4;
+
+  /* Radius (buttons/inputs vs cards get distinct scale) */
+  --radius-control: 0.625rem; /* 10px */
+  --radius-card: 0.75rem; /* 12px */
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
