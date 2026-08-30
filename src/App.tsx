@@ -1,8 +1,15 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import AddGroupPage from './pages/home/AddGroupPage'
+import HomePage from './pages/home/HomePage'
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-      <h1 className="text-title font-semibold">lesson-log</h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/groups/new" element={<AddGroupPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
