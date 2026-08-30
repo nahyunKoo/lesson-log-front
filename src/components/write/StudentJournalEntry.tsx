@@ -19,7 +19,8 @@ const numberInputClassName =
 
 function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryProps) {
   const isAbsent = draft.homeworkStatus === 'absent'
-  const isHomeworkDisabled = isAbsent || draft.homeworkStatus === 'not-done'
+  const showProgress = !isAbsent
+  const showHomework = !isAbsent
 
   const schoolLevelLabel = SCHOOL_LEVEL_OPTIONS.find(
     (option) => option.value === student.schoolLevel,
@@ -55,77 +56,73 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
         )}
       </div>
 
-      <div
-        className={
-          isAbsent ? 'pointer-events-none flex flex-col gap-3 opacity-40' : 'flex flex-col gap-3'
-        }
-      >
-        <p className="text-subhead font-semibold text-foreground">진도</p>
+      {showProgress && (
+        <div className="flex flex-col gap-3">
+          <p className="text-subhead font-semibold text-foreground">진도</p>
 
-        <div>
-          <p className="mb-1.5 text-footnote text-foreground-secondary">학년</p>
-          <div className={readOnlyValueClassName}>
-            {schoolLevelLabel} {student.grade}학년
+          <div>
+            <p className="mb-1.5 text-footnote text-foreground-secondary">학년</p>
+            <div className={readOnlyValueClassName}>
+              {schoolLevelLabel} {student.grade}학년
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
+            <div className={readOnlyValueClassName}>{student.textbooks.join(', ')}</div>
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-footnote text-foreground-secondary">단원</p>
+            <input
+              type="text"
+              value={draft.progressUnit}
+              onChange={(event) => onChange({ ...draft, progressUnit: event.target.value })}
+              placeholder="예: 이차방정식"
+              className={inputClassName}
+            />
           </div>
         </div>
+      )}
 
-        <div>
-          <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
-          <div className={readOnlyValueClassName}>{student.textbooks.join(', ')}</div>
-        </div>
+      {showHomework && (
+        <div className="flex flex-col gap-4">
+          <p className="text-subhead font-semibold text-foreground">숙제</p>
 
-        <div>
-          <p className="mb-1.5 text-footnote text-foreground-secondary">단원</p>
-          <input
-            type="text"
-            value={draft.progressUnit}
-            onChange={(event) => onChange({ ...draft, progressUnit: event.target.value })}
-            placeholder="예: 이차방정식"
-            className={inputClassName}
-          />
-        </div>
-      </div>
+          {homeworkRowKeys.map((key) => {
+            const entry = draft.homeworkByBook[key] ?? { start: '', end: '' }
 
-      <div
-        className={
-          isHomeworkDisabled
-            ? 'pointer-events-none flex flex-col gap-4 opacity-40'
-            : 'flex flex-col gap-4'
-        }
-      >
-        <p className="text-subhead font-semibold text-foreground">숙제</p>
-
-        {homeworkRowKeys.map((key) => {
-          const entry = draft.homeworkByBook[key] ?? { start: '', end: '' }
-
-          return (
-            <div key={key} className="flex flex-col gap-1.5">
-              <p className="text-body font-medium text-foreground">{key}</p>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  value={entry.start}
-                  onChange={(event) => handleHomeworkFieldChange(key, 'start', event.target.value)}
-                  placeholder="시작번호"
-                  className={numberInputClassName}
-                />
-                <span className="text-body text-foreground-secondary">~</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  value={entry.end}
-                  onChange={(event) => handleHomeworkFieldChange(key, 'end', event.target.value)}
-                  placeholder="끝번호"
-                  className={numberInputClassName}
-                />
+            return (
+              <div key={key} className="flex flex-col gap-1.5">
+                <p className="text-body font-medium text-foreground">{key}</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={entry.start}
+                    onChange={(event) =>
+                      handleHomeworkFieldChange(key, 'start', event.target.value)
+                    }
+                    placeholder="시작번호"
+                    className={numberInputClassName}
+                  />
+                  <span className="text-body text-foreground-secondary">~</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={entry.end}
+                    onChange={(event) => handleHomeworkFieldChange(key, 'end', event.target.value)}
+                    placeholder="끝번호"
+                    className={numberInputClassName}
+                  />
+                </div>
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

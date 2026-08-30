@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
 import { getGroup } from '../../storage/groupStorage'
 import type { Student } from '../../types/group'
-import type { StudentJournalEntryDraft } from '../../types/journal'
+import type { FormattedJournal, JournalStudentEntry, StudentJournalEntryDraft } from '../../types/journal'
+import { formatJournal } from '../../utils/formatJournal'
+import { inputClassName } from '../../utils/inputStyles'
 import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
 
 function createInitialDraft(student: Student): StudentJournalEntryDraft {
@@ -22,6 +24,8 @@ function WritePage() {
   const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(
     () => group?.students.map(createInitialDraft) ?? [],
   )
+  const [note, setNote] = useState('')
+  const [preview, setPreview] = useState<FormattedJournal | null>(null)
 
   if (!group) {
     return (
@@ -38,6 +42,15 @@ function WritePage() {
     setEntries((prev) =>
       prev.map((entry) => (entry.studentId === updated.studentId ? updated : entry)),
     )
+  }
+
+  const handleComplete = () => {
+    const journalEntries: JournalStudentEntry[] = group.students.map((student, index) => ({
+      student,
+      draft: entries[index],
+    }))
+
+    setPreview(formatJournal(group.name, journalEntries, note))
   }
 
   return (
@@ -63,7 +76,7 @@ function WritePage() {
         </button>
       </div>
 
-      <main className="flex flex-col gap-6 px-4 pb-10">
+      <main className="flex flex-col gap-6 px-4 pb-28">
         <div>
           <h1 className="text-title font-semibold text-foreground">{group.name}</h1>
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
@@ -84,7 +97,55 @@ function WritePage() {
             )
           })}
         </div>
+
+        <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
+          <p className="text-headline font-semibold text-foreground">기타사항</p>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="예: 다음 주 화요일 휴강"
+            rows={3}
+            className={`${inputClassName} resize-none`}
+          />
+        </div>
+
+        {preview && (
+          <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-headline font-semibold text-foreground">미리보기</p>
+              <button
+                type="button"
+                onClick={() => setPreview(null)}
+                className="text-footnote font-medium text-foreground-secondary"
+              >
+                닫기
+              </button>
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-footnote text-foreground-secondary">제목</p>
+              <p className="text-body text-foreground">{preview.title}</p>
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-footnote text-foreground-secondary">본문</p>
+              <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-foreground">
+                {preview.body}
+              </pre>
+            </div>
+          </div>
+        )}
       </main>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+        <button
+          type="button"
+          onClick={handleComplete}
+          className="h-12 w-full rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
+        >
+          완료
+        </button>
+      </div>
     </div>
   )
 }

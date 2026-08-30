@@ -1,3 +1,5 @@
+import type { Student } from './group'
+
 export type HomeworkStatus = 'done' | 'not-done' | 'absent'
 
 export interface HomeworkRangeDraft {
@@ -10,4 +12,14 @@ export interface StudentJournalEntryDraft {
   homeworkStatus: HomeworkStatus
   progressUnit: string
   homeworkByBook: Record<string, HomeworkRangeDraft>
+}
+
+export interface JournalStudentEntry {
+  student: Student
+  draft: StudentJournalEntryDraft
+}
+
+export interface FormattedJournal {
+  title: string
+  body: string
 }
