@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
 import type { Group, Student } from '../../types/group'
+import { inputClassName } from '../../utils/inputStyles'
 
 function createDraftStudent(): DraftStudent {
   return {
@@ -24,9 +25,6 @@ function isCompleteStudent(student: DraftStudent): student is Student {
     student.textbooks.length > 0
   )
 }
-
-const inputClassName =
-  'w-full rounded-control bg-surface-input px-4 py-2.5 text-body text-foreground placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
 
 function AddGroupPage() {
   const { id } = useParams<{ id: string }>()

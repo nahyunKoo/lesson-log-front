@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AddGroupPage from './pages/home/AddGroupPage'
 import GroupDetailPage from './pages/home/GroupDetailPage'
 import HomePage from './pages/home/HomePage'
+import WritePage from './pages/write/WritePage'
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <Route path="/group/new" element={<AddGroupPage />} />
         <Route path="/group/:id" element={<GroupDetailPage />} />
         <Route path="/group/:id/edit" element={<AddGroupPage />} />
+        <Route path="/write/:groupId" element={<WritePage />} />
       </Routes>
     </BrowserRouter>
   )

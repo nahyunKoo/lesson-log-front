@@ -86,6 +86,27 @@ function GroupDetailPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
+            <div className="flex flex-col items-end gap-1">
+              <span className="text-caption text-foreground-secondary">업무일지 작성</span>
+              <Link
+                to={`/write/${group.id}`}
+                aria-label="일지 작성"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white"
+              >
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </Link>
+            </div>
+
             <Link
               to={`/group/${group.id}/edit`}
               className="flex h-12 w-full items-center justify-center rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"

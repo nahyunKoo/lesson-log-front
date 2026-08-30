@@ -1,5 +1,6 @@
 import type { SchoolLevel, Semester, Textbook } from '../../types/group'
 import { formatStudentSummary } from '../../utils/formatStudentSummary'
+import { inputClassName } from '../../utils/inputStyles'
 import {
   GRADE_OPTIONS_BY_SCHOOL_LEVEL,
   SCHOOL_LEVEL_OPTIONS,
@@ -25,9 +26,6 @@ interface StudentCardProps {
   onChange: (student: DraftStudent) => void
   onDelete: () => void
 }
-
-const inputClassName =
-  'w-full rounded-control bg-surface-input px-4 py-2.5 text-body text-foreground placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
 
 function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }: StudentCardProps) {
   const gradeOptions = student.schoolLevel
