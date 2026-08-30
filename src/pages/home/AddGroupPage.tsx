@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
-import { addGroup } from '../../storage/groupStorage'
+import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
 import type { Group, Student } from '../../types/group'
 
 function createDraftStudent(): DraftStudent {
@@ -29,10 +29,25 @@ const inputClassName =
   'w-full rounded-control bg-surface-input px-4 py-2.5 text-body text-foreground placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
 
 function AddGroupPage() {
+  const { id } = useParams<{ id: string }>()
+  const isEditMode = Boolean(id)
   const navigate = useNavigate()
-  const [groupName, setGroupName] = useState('')
-  const [students, setStudents] = useState<DraftStudent[]>([])
+
+  const [existingGroup] = useState(() => (id ? getGroup(id) : undefined))
+  const [groupName, setGroupName] = useState(existingGroup?.name ?? '')
+  const [students, setStudents] = useState<DraftStudent[]>(existingGroup?.students ?? [])
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null)
+
+  if (isEditMode && !existingGroup) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
+        <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
+        <Link to="/" className="text-body font-semibold text-primary">
+          홈으로 돌아가기
+        </Link>
+      </div>
+    )
+  }
 
   const canSave = groupName.trim() !== '' && students.length > 0 && students.every(isCompleteStudent)
 
@@ -46,26 +61,31 @@ function AddGroupPage() {
     setStudents((prev) => prev.map((student) => (student.id === updated.id ? updated : student)))
   }
 
-  const handleDeleteStudent = (id: string) => {
-    setStudents((prev) => prev.filter((student) => student.id !== id))
-    setExpandedStudentId((prev) => (prev === id ? null : prev))
+  const handleDeleteStudent = (studentId: string) => {
+    setStudents((prev) => prev.filter((student) => student.id !== studentId))
+    setExpandedStudentId((prev) => (prev === studentId ? null : prev))
   }
 
-  const handleToggleExpand = (id: string) => {
-    setExpandedStudentId((prev) => (prev === id ? null : id))
+  const handleToggleExpand = (studentId: string) => {
+    setExpandedStudentId((prev) => (prev === studentId ? null : studentId))
   }
 
   const handleSave = () => {
     if (!canSave) return
 
     const group: Group = {
-      id: crypto.randomUUID(),
+      id: existingGroup?.id ?? crypto.randomUUID(),
       name: groupName.trim(),
       students: students.filter(isCompleteStudent),
     }
 
-    addGroup(group)
-    navigate('/')
+    if (existingGroup) {
+      updateGroup(group)
+      navigate(`/group/${group.id}`)
+    } else {
+      addGroup(group)
+      navigate('/')
+    }
   }
 
   return (
@@ -89,7 +109,9 @@ function AddGroupPage() {
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </button>
-        <h1 className="text-headline font-semibold text-foreground">그룹 추가</h1>
+        <h1 className="text-headline font-semibold text-foreground">
+          {isEditMode ? '그룹 수정' : '그룹 추가'}
+        </h1>
       </div>
 
       <main className="flex flex-col gap-6 px-4 pb-28 pt-4">

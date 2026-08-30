@@ -1,6 +1,41 @@
-import type { Group } from '../types/group'
+import type { Group, SchoolLevel, Semester, Student, Textbook } from '../types/group'
 
 const STORAGE_KEY = 'lesson-log:groups'
+
+interface StoredStudent {
+  id: string
+  name: string
+  schoolLevel?: SchoolLevel
+  grade?: number
+  semester?: Semester
+  textbook?: Textbook
+  textbooks?: Textbook[]
+}
+
+interface StoredGroup {
+  id: string
+  name: string
+  students: StoredStudent[]
+}
+
+function normalizeStudent(student: StoredStudent): Student {
+  return {
+    id: student.id,
+    name: student.name,
+    schoolLevel: student.schoolLevel ?? 'middle',
+    grade: student.grade ?? 1,
+    semester: student.semester ?? 'first',
+    textbooks: student.textbooks ?? (student.textbook ? [student.textbook] : []),
+  }
+}
+
+function normalizeGroup(group: StoredGroup): Group {
+  return {
+    id: group.id,
+    name: group.name,
+    students: group.students.map(normalizeStudent),
+  }
+}
 
 const seedGroups: Group[] = [
   {
@@ -30,7 +65,8 @@ function readGroups(): Group[] | null {
   if (!raw) return null
 
   try {
-    return JSON.parse(raw) as Group[]
+    const parsed = JSON.parse(raw) as StoredGroup[]
+    return parsed.map(normalizeGroup)
   } catch {
     return null
   }
@@ -50,4 +86,16 @@ export function getGroups(): Group[] {
 
 export function addGroup(group: Group): void {
   writeGroups([...getGroups(), group])
+}
+
+export function getGroup(id: string): Group | undefined {
+  return getGroups().find((group) => group.id === id)
+}
+
+export function updateGroup(group: Group): void {
+  writeGroups(getGroups().map((existing) => (existing.id === group.id ? group : existing)))
+}
+
+export function deleteGroup(id: string): void {
+  writeGroups(getGroups().filter((group) => group.id !== id))
 }

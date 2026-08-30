@@ -1,4 +1,5 @@
 import type { SchoolLevel, Semester, Textbook } from '../../types/group'
+import { formatStudentSummary } from '../../utils/formatStudentSummary'
 import {
   GRADE_OPTIONS_BY_SCHOOL_LEVEL,
   SCHOOL_LEVEL_OPTIONS,
@@ -36,18 +37,6 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
       }))
     : []
 
-  const schoolLevelLabel = SCHOOL_LEVEL_OPTIONS.find(
-    (option) => option.value === student.schoolLevel,
-  )?.label
-
-  const semesterLabel = SEMESTER_OPTIONS.find((option) => option.value === student.semester)?.label
-
-  const summaryParts = [
-    schoolLevelLabel && student.grade ? `${schoolLevelLabel} ${student.grade}학년` : null,
-    semesterLabel ?? null,
-    student.textbooks.length > 0 ? student.textbooks.join(', ') : null,
-  ].filter((part): part is string => Boolean(part))
-
   return (
     <div className="rounded-card border border-divider bg-surface">
       <div className="flex items-center gap-2 px-4 py-3.5" onClick={onToggleExpand}>
@@ -56,7 +45,7 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
             {student.name.trim() || '이름 없음'}
           </p>
           <p className="mt-0.5 truncate text-footnote text-foreground-secondary">
-            {summaryParts.length > 0 ? summaryParts.join(' · ') : '정보 입력 필요'}
+            {formatStudentSummary(student)}
           </p>
         </div>
 

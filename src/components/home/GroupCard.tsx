@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Group } from '../../types/group'
 
 interface GroupCardProps {
@@ -6,7 +7,10 @@ interface GroupCardProps {
 
 function GroupCard({ group }: GroupCardProps) {
   return (
-    <div className="flex items-center gap-3 rounded-card border border-divider bg-surface px-4 py-4">
+    <Link
+      to={`/group/${group.id}`}
+      className="flex items-center gap-3 rounded-card border border-divider bg-surface px-4 py-4"
+    >
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="truncate text-headline font-semibold text-foreground">{group.name}</h2>
@@ -29,7 +33,7 @@ function GroupCard({ group }: GroupCardProps) {
       >
         <path d="M9 6l6 6-6 6" />
       </svg>
-    </div>
+    </Link>
   )
 }
 
