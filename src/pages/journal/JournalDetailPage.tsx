@@ -5,7 +5,7 @@ import {
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
-import { getJournal } from '../../storage/journalStorage'
+import { deleteJournal, getJournal } from '../../storage/journalStorage'
 import { formatDateWithWeekday } from '../../utils/formatJournal'
 
 type CopyField = 'title' | 'content'
@@ -69,6 +69,7 @@ function JournalDetailPage() {
   const navigate = useNavigate()
   const [journal] = useState(() => (journalId ? getJournal(journalId) : undefined))
   const [copyStatus, setCopyStatus] = useState<CopyStatus | null>(null)
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const clearStatusTimeoutRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -103,6 +104,11 @@ function JournalDetailPage() {
     clearStatusTimeoutRef.current = window.setTimeout(() => setCopyStatus(null), 2000)
   }
 
+  const handleDelete = () => {
+    deleteJournal(journal.id)
+    navigate('/journal')
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="flex items-center px-2 py-3">
@@ -128,9 +134,33 @@ function JournalDetailPage() {
 
       <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
-          <h1 className="text-title font-semibold text-heading">
-            {journal.title.trim() || '제목 없음'}
-          </h1>
+          <div className="flex items-start justify-between gap-2">
+            <h1 className="min-w-0 flex-1 text-title font-semibold text-heading">
+              {journal.title.trim() || '제목 없음'}
+            </h1>
+            <button
+              type="button"
+              onClick={() => setIsConfirmingDelete(true)}
+              aria-label="일지 삭제"
+              className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
+            >
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+            </button>
+          </div>
           {metaLine && (
             <p className="mt-1 text-subhead text-foreground-secondary">{metaLine}</p>
           )}
@@ -144,31 +174,55 @@ function JournalDetailPage() {
       </main>
 
       <div className={floatingActionBarClassName}>
-        <div className="flex flex-col gap-2">
-          {copyStatus && (
+        {isConfirmingDelete ? (
+          <div className="flex flex-col gap-2">
             <p className="text-center text-footnote text-foreground-secondary">
-              {copyStatus.ok
-                ? `✓ ${copyStatus.field === 'title' ? '제목' : '본문'}이 복사되었습니다.`
-                : '복사에 실패했습니다.'}
+              정말 이 일지를 삭제하시겠어요?
             </p>
-          )}
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => handleCopy('title')}
-              className={`${secondaryActionButtonClassName} flex-1`}
-            >
-              제목 복사
-            </button>
-            <button
-              type="button"
-              onClick={() => handleCopy('content')}
-              className={`${primaryActionButtonClassName} flex-1`}
-            >
-              본문 복사
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setIsConfirmingDelete(false)}
+                className={`${secondaryActionButtonClassName} flex-1`}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="flex h-12 flex-1 items-center justify-center rounded-control bg-heading text-body font-semibold text-background"
+              >
+                삭제
+              </button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {copyStatus && (
+              <p className="text-center text-footnote text-foreground-secondary">
+                {copyStatus.ok
+                  ? `✓ ${copyStatus.field === 'title' ? '제목' : '본문'}이 복사되었습니다.`
+                  : '복사에 실패했습니다.'}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => handleCopy('title')}
+                className={`${secondaryActionButtonClassName} flex-1`}
+              >
+                제목 복사
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopy('content')}
+                className={`${primaryActionButtonClassName} flex-1`}
+              >
+                본문 복사
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

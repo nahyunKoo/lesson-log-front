@@ -28,3 +28,7 @@ export function getJournals(): Journal[] {
 export function getJournal(id: string): Journal | undefined {
   return readJournals().find((journal) => journal.id === id)
 }
+
+export function deleteJournal(id: string): void {
+  writeJournals(readJournals().filter((journal) => journal.id !== id))
+}
