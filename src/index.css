@@ -2,7 +2,7 @@
 
 @theme {
   /* Color */
-  --color-background: #f2f2f7;
+  --color-background: #f7f7f8;
   --color-surface: #fafafa;
   --color-surface-input: #eaeaef;
   --color-foreground: #1c1c1e;
@@ -32,7 +32,7 @@
 
   /* Radius (buttons/inputs vs cards get distinct scale) */
   --radius-control: 0.625rem; /* 10px */
-  --radius-card: 0.75rem; /* 12px */
+  --radius-card: 1rem; /* 16px */
 }
 
 @layer base {

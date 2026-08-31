@@ -20,3 +20,7 @@ function writeJournals(journals: Journal[]): void {
 export function addJournal(journal: Journal): void {
   writeJournals([...readJournals(), journal])
 }
+
+export function getJournals(): Journal[] {
+  return readJournals()
+}

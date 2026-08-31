@@ -8,11 +8,12 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="px-4 pb-2 pt-6">
-        <h1 className="text-title font-semibold text-foreground">수업 관리</h1>
+      <header className="bg-primary-wash px-4 pb-4 pt-6">
+        <h1 className="text-title font-semibold text-foreground">수업</h1>
+        <p className="mt-1 text-subhead text-foreground-secondary">담당 그룹 {groups.length}개</p>
       </header>
 
-      <main className="flex flex-col gap-3 px-4 pb-44 pt-2">
+      <main className="flex flex-col gap-3 px-4 pb-44 pt-4">
         {groups.map((group) => (
           <GroupCard key={group.id} group={group} />
         ))}
