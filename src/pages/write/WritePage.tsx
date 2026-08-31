@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
 import StudentTabs from '../../components/write/StudentTabs'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
-import { getGroup } from '../../storage/groupStorage'
+import { getGroup, getGroups } from '../../storage/groupStorage'
 import { addJournal } from '../../storage/journalStorage'
-import type { Student } from '../../types/group'
+import type { Group, Student } from '../../types/group'
 import type {
   FormattedJournal,
   Journal,
@@ -29,7 +33,19 @@ function createInitialDraft(student: Student): StudentJournalEntryDraft {
 
 function WritePage() {
   const { groupId } = useParams<{ groupId: string }>()
+  // Remount the whole form whenever the selected group changes, so every
+  // piece of per-group state (entries, note, draft, tabs) starts fresh
+  // instead of leaking from the previously selected group.
+  return <WriteForm key={groupId ?? 'none'} groupId={groupId} />
+}
+
+interface WriteFormProps {
+  groupId?: string
+}
+
+function WriteForm({ groupId }: WriteFormProps) {
   const navigate = useNavigate()
+  const [allGroups] = useState(() => getGroups())
   const [group] = useState(() => (groupId ? getGroup(groupId) : undefined))
   const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(() => {
     if (!group) return []
@@ -51,15 +67,9 @@ function WritePage() {
     saveDraft({ groupId, entries, note })
   }, [groupId, entries, note])
 
-  if (!group) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
-        <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
-        <Link to="/" className="text-body font-semibold text-primary">
-          홈으로 돌아가기
-        </Link>
-      </div>
-    )
+  const handleSelectGroup = (nextGroupId: string) => {
+    if (!nextGroupId || nextGroupId === groupId) return
+    navigate(`/write/${nextGroupId}`, { replace: true })
   }
 
   const handleChangeEntry = (updated: StudentJournalEntryDraft) => {
@@ -71,6 +81,8 @@ function WritePage() {
   }
 
   const handlePreview = () => {
+    if (!group) return
+
     const journalEntries: JournalStudentEntry[] = group.students.map((student, index) => ({
       student,
       draft: entries[index],
@@ -91,7 +103,7 @@ function WritePage() {
   }
 
   const handleSave = () => {
-    if (!preview) return
+    if (!preview || !group) return
 
     const journal: Journal = {
       id: generateId(),
@@ -105,15 +117,13 @@ function WritePage() {
     try {
       addJournal(journal)
       if (groupId) deleteDraft(groupId)
-      setEntries(group.students.map(createInitialDraft))
-      setNote('')
-      setPreview(null)
+      navigate(`/journal/${journal.id}`)
     } catch {
-      // saving failed — keep the draft, form values, and preview so the user can retry
+      // saving failed — stay on this page with the draft and preview intact so the user can retry
     }
   }
 
-  const selectedStudent = group.students.find((student) => student.id === selectedStudentId)
+  const selectedStudent = group?.students.find((student) => student.id === selectedStudentId)
   const selectedDraft = entries.find((entry) => entry.studentId === selectedStudentId)
 
   return (
@@ -121,9 +131,9 @@ function WritePage() {
       <div className="flex items-center px-2 py-3">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/journal')}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"
@@ -139,88 +149,117 @@ function WritePage() {
         </button>
       </div>
 
-      <main className="flex flex-col gap-6 px-4 pb-28">
+      <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
-          <h1 className="text-title font-semibold text-foreground">{group.name}</h1>
-          <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
-        </div>
-
-        <StudentTabs
-          students={group.students}
-          selectedStudentId={selectedStudentId}
-          onSelect={setSelectedStudentId}
-        />
-
-        {selectedStudent && selectedDraft && (
-          <StudentJournalEntry
-            student={selectedStudent}
-            draft={selectedDraft}
-            onChange={handleChangeEntry}
-          />
-        )}
-
-        <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
-          <p className="text-headline font-semibold text-foreground">기타사항</p>
-          <textarea
-            value={note}
-            onChange={(event) => {
-              setNote(event.target.value)
-              setPreview(null)
-            }}
-            placeholder="예: 다음 주 화요일 휴강"
-            rows={3}
-            className={`${inputClassName} resize-none`}
-          />
-        </div>
-
-        {missingProgressNames.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-card border border-divider bg-surface px-4 py-4">
-            <p className="text-headline font-semibold text-foreground">진도 입력이 필요합니다</p>
-            {missingProgressNames.map((name) => (
-              <p key={name} className="text-body text-foreground-secondary">
-                {name} 학생의 진도를 입력해주세요.
-              </p>
+          <p className="mb-1.5 text-footnote text-foreground-secondary">그룹</p>
+          <select
+            value={groupId ?? ''}
+            onChange={(event) => handleSelectGroup(event.target.value)}
+            className={inputClassName}
+          >
+            <option value="" disabled>
+              그룹을 선택하세요
+            </option>
+            {allGroups.map((groupOption: Group) => (
+              <option key={groupOption.id} value={groupOption.id}>
+                {groupOption.name}
+              </option>
             ))}
-          </div>
-        )}
+          </select>
+        </div>
 
-        {preview && (
-          <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
-            <div className="flex items-center justify-between">
-              <p className="text-headline font-semibold text-foreground">미리보기</p>
-              <button
-                type="button"
-                onClick={() => setPreview(null)}
-                className="text-footnote font-medium text-foreground-secondary"
-              >
-                닫기
-              </button>
+        {!group ? (
+          groupId ? (
+            <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
+          ) : (
+            <p className="text-body text-foreground-secondary">
+              위에서 그룹을 선택하면 학생 정보를 불러옵니다.
+            </p>
+          )
+        ) : (
+          <>
+            <p className="text-subhead text-foreground-secondary">{group.students.length}명</p>
+
+            <StudentTabs
+              students={group.students}
+              selectedStudentId={selectedStudentId}
+              onSelect={setSelectedStudentId}
+            />
+
+            {selectedStudent && selectedDraft && (
+              <StudentJournalEntry
+                student={selectedStudent}
+                draft={selectedDraft}
+                onChange={handleChangeEntry}
+              />
+            )}
+
+            <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
+              <p className="text-headline font-semibold text-heading">기타사항</p>
+              <textarea
+                value={note}
+                onChange={(event) => {
+                  setNote(event.target.value)
+                  setPreview(null)
+                }}
+                placeholder="예: 다음 주 화요일 휴강"
+                rows={3}
+                className={`${inputClassName} resize-none`}
+              />
             </div>
 
-            <div>
-              <p className="mb-1.5 text-footnote text-foreground-secondary">제목</p>
-              <p className="text-body text-foreground">{preview.title}</p>
-            </div>
+            {missingProgressNames.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-card border border-divider bg-surface px-4 py-4">
+                <p className="text-headline font-semibold text-heading">진도 입력이 필요합니다</p>
+                {missingProgressNames.map((name) => (
+                  <p key={name} className="text-body text-foreground-secondary">
+                    {name} 학생의 진도를 입력해주세요.
+                  </p>
+                ))}
+              </div>
+            )}
 
-            <div>
-              <p className="mb-1.5 text-footnote text-foreground-secondary">본문</p>
-              <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-foreground">
-                {preview.body}
-              </pre>
-            </div>
-          </div>
+            {preview && (
+              <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-headline font-semibold text-heading">미리보기</p>
+                  <button
+                    type="button"
+                    onClick={() => setPreview(null)}
+                    className="text-footnote font-medium text-foreground-secondary"
+                  >
+                    닫기
+                  </button>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-footnote text-foreground-secondary">제목</p>
+                  <p className="text-body text-heading">{preview.title}</p>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-footnote text-foreground-secondary">본문</p>
+                  <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-heading">
+                    {preview.body}
+                  </pre>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
-        <button
-          type="button"
-          onClick={preview ? handleSave : handlePreview}
-          className="h-12 w-full rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
-        >
-          {preview ? '일지 저장' : '미리보기'}
-        </button>
-      </div>
+      {group && (
+        <div className={floatingActionBarClassName}>
+          <button
+            type="button"
+            onClick={preview ? handleSave : handlePreview}
+            className={`${primaryActionButtonClassName} w-full`}
+          >
+            {preview ? '일지 저장' : '미리보기'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

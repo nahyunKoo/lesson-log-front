@@ -1,4 +1,4 @@
-import type { Group, SchoolLevel, Semester, Student, Textbook } from '../types/group'
+import type { Group, GroupSchedule, SchoolLevel, Semester, Student, Textbook } from '../types/group'
 
 const STORAGE_KEY = 'lesson-log:groups'
 
@@ -16,6 +16,7 @@ interface StoredGroup {
   id: string
   name: string
   students: StoredStudent[]
+  schedule?: GroupSchedule
 }
 
 function normalizeStudent(student: StoredStudent): Student {
@@ -29,11 +30,24 @@ function normalizeStudent(student: StoredStudent): Student {
   }
 }
 
+function normalizeSchedule(schedule: StoredGroup['schedule']): GroupSchedule | undefined {
+  if (!schedule) return undefined
+  if (!Array.isArray(schedule.days)) return undefined
+  if (!schedule.startTime || !schedule.endTime) return undefined
+
+  return {
+    days: schedule.days,
+    startTime: schedule.startTime,
+    endTime: schedule.endTime,
+  }
+}
+
 function normalizeGroup(group: StoredGroup): Group {
   return {
     id: group.id,
     name: group.name,
     students: group.students.map(normalizeStudent),
+    schedule: normalizeSchedule(group.schedule),
   }
 }
 

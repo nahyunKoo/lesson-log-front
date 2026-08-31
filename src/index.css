@@ -2,10 +2,11 @@
 
 @theme {
   /* Color */
-  --color-background: #f2f2f7;
+  --color-background: #f7f7f8;
   --color-surface: #fafafa;
   --color-surface-input: #eaeaef;
   --color-foreground: #1c1c1e;
+  --color-heading: #34453f;
   --color-foreground-secondary: #8e8e93;
   --color-divider: #e5e5ea;
   --color-primary: #2f7d68;
@@ -31,8 +32,8 @@
   --text-caption--line-height: 1.4;
 
   /* Radius (buttons/inputs vs cards get distinct scale) */
-  --radius-control: 0.625rem; /* 10px */
-  --radius-card: 0.75rem; /* 12px */
+  --radius-control: 0.8rem; /* 10px */
+  --radius-card: 1rem; /* 16px */
 }
 
 @layer base {

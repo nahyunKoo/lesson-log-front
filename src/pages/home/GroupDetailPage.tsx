@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentInfoRow from '../../components/home/StudentInfoRow'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+  secondaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
+import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
 
 function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -32,7 +38,7 @@ function GroupDetailPage() {
           type="button"
           onClick={() => navigate('/')}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"
@@ -50,7 +56,15 @@ function GroupDetailPage() {
 
       <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
-          <h1 className="text-title font-semibold text-foreground">{group.name}</h1>
+          <h1 className="text-title font-semibold text-heading">{group.name}</h1>
+          {group.schedule && (
+            <p className="mt-1 text-subhead text-foreground-secondary">
+              {WEEKDAY_ORDER.filter((day) => group.schedule?.days.includes(day))
+                .map((day) => WEEKDAY_LABEL_BY_VALUE[day])
+                .join(' · ')}{' '}
+              {group.schedule.startTime}–{group.schedule.endTime}
+            </p>
+          )}
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
         </div>
 
@@ -61,7 +75,7 @@ function GroupDetailPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+      <div className={floatingActionBarClassName}>
         {isConfirmingDelete ? (
           <div className="flex flex-col gap-2">
             <p className="text-center text-footnote text-foreground-secondary">
@@ -71,14 +85,14 @@ function GroupDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsConfirmingDelete(false)}
-                className="h-12 flex-1 rounded-control border border-divider bg-surface text-body font-semibold text-foreground"
+                className={`${secondaryActionButtonClassName} flex-1`}
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={handleDelete}
-                className="h-12 flex-1 rounded-control bg-foreground text-body font-semibold text-background"
+                className="flex h-12 flex-1 items-center justify-center rounded-control bg-heading text-body font-semibold text-background"
               >
                 삭제
               </button>
@@ -86,37 +100,13 @@ function GroupDetailPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <div className="flex flex-col items-end gap-1">
-              <span className="text-caption text-foreground-secondary">업무일지 작성</span>
-              <Link
-                to={`/write/${group.id}`}
-                aria-label="일지 작성"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white"
-              >
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </Link>
-            </div>
-
-            <Link
-              to={`/group/${group.id}/edit`}
-              className="flex h-12 w-full items-center justify-center rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
-            >
+            <Link to={`/group/${group.id}/edit`} className={`${primaryActionButtonClassName} w-full`}>
               그룹 수정
             </Link>
             <button
               type="button"
               onClick={() => setIsConfirmingDelete(true)}
-              className="h-12 w-full text-body font-semibold text-foreground-secondary"
+              className="flex h-11 w-full items-center justify-center text-body font-semibold text-heading"
             >
               그룹 삭제
             </button>
