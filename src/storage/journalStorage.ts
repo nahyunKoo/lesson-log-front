@@ -24,3 +24,7 @@ export function addJournal(journal: Journal): void {
 export function getJournals(): Journal[] {
   return readJournals()
 }
+
+export function getJournal(id: string): Journal | undefined {
+  return readJournals().find((journal) => journal.id === id)
+}

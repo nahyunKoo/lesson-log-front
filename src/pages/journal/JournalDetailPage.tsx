@@ -1,8 +1,33 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { getJournal } from '../../storage/journalStorage'
+import { formatDateWithWeekday } from '../../utils/formatJournal'
+
+function getMetaLine(createdAt: string, groupName: string): string {
+  const date = new Date(createdAt)
+  const dateLabel = Number.isNaN(date.getTime()) ? null : formatDateWithWeekday(date)
+  const trimmedGroupName = groupName.trim()
+
+  return [dateLabel, trimmedGroupName].filter(Boolean).join(' · ')
+}
 
 function JournalDetailPage() {
   const { journalId } = useParams<{ journalId: string }>()
   const navigate = useNavigate()
+  const [journal] = useState(() => (journalId ? getJournal(journalId) : undefined))
+
+  if (!journal) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
+        <p className="text-body text-foreground-secondary">일지를 찾을 수 없습니다.</p>
+        <Link to="/journal" className="text-body font-semibold text-primary">
+          업무일지 목록으로 돌아가기
+        </Link>
+      </div>
+    )
+  }
+
+  const metaLine = getMetaLine(journal.createdAt, journal.groupName)
 
   return (
     <div className="min-h-screen bg-background">
@@ -27,8 +52,21 @@ function JournalDetailPage() {
         </button>
       </div>
 
-      <main className="px-4">
-        <p className="text-body text-foreground-secondary">준비 중입니다. (id: {journalId})</p>
+      <main className="flex flex-col gap-6 px-4 pb-10">
+        <div>
+          <h1 className="text-title font-semibold text-heading">
+            {journal.title.trim() || '제목 없음'}
+          </h1>
+          {metaLine && (
+            <p className="mt-1 text-subhead text-foreground-secondary">{metaLine}</p>
+          )}
+        </div>
+
+        <div className="rounded-card border border-divider bg-surface px-4 py-4">
+          <pre className="whitespace-pre-wrap break-words font-sans text-body text-heading">
+            {journal.content.trim() || '내용이 없습니다.'}
+          </pre>
+        </div>
       </main>
     </div>
   )
