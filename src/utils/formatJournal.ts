@@ -1,6 +1,6 @@
 import type { SchoolLevel, Semester, Student } from '../types/group'
 import type { FormattedJournal, HomeworkRangeDraft, JournalStudentEntry } from '../types/journal'
-import { getHomeworkRowKeys } from './journalOptions'
+import { getHomeworkRowKeys, PRINT_HOMEWORK_KEY } from './journalOptions'
 
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -37,13 +37,20 @@ function formatProgressLine(student: Student, progressUnit: string): string | nu
 function formatHomeworkLine(
   student: Student,
   homeworkByBook: Record<string, HomeworkRangeDraft>,
+  hasPrintHomework: boolean,
 ): string {
   return getHomeworkRowKeys(student)
     .map((key) => {
       const entry = homeworkByBook[key]
       const start = entry?.start.trim()
       const end = entry?.end.trim()
-      return start && end ? `${key} p.${start}~${end}` : null
+      const range = start && end ? `${key} p.${start}~${end}` : null
+
+      if (key === PRINT_HOMEWORK_KEY && hasPrintHomework) {
+        return range ?? key
+      }
+
+      return range
     })
     .filter((segment): segment is string => Boolean(segment))
     .join('/')
@@ -59,7 +66,7 @@ function formatStudentBlock(entry: JournalStudentEntry): string {
 
   const statusLabel = draft.homeworkStatus === 'done' ? '숙제 O' : '숙제 X'
   const progressLine = formatProgressLine(student, draft.progressUnit)
-  const homeworkLine = formatHomeworkLine(student, draft.homeworkByBook)
+  const homeworkLine = formatHomeworkLine(student, draft.homeworkByBook, draft.hasPrintHomework)
 
   return [
     `[${name}]`,
