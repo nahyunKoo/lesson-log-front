@@ -12,6 +12,7 @@ export interface StudentJournalEntryDraft {
   homeworkStatus: HomeworkStatus
   progressUnit: string
   homeworkByBook: Record<string, HomeworkRangeDraft>
+  hasPrintHomework: boolean
 }
 
 export interface JournalStudentEntry {

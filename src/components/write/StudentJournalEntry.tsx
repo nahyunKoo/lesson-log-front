@@ -2,17 +2,17 @@ import ChipGroup from '../common/ChipGroup'
 import type { Student } from '../../types/group'
 import type { StudentJournalEntryDraft } from '../../types/journal'
 import { inputClassName } from '../../utils/inputStyles'
-import { getHomeworkRowKeys, HOMEWORK_STATUS_OPTIONS } from '../../utils/journalOptions'
-import { SCHOOL_LEVEL_OPTIONS } from '../../utils/schoolLevelOptions'
+import {
+  getHomeworkRowKeys,
+  HOMEWORK_STATUS_OPTIONS,
+  PRINT_HOMEWORK_KEY,
+} from '../../utils/journalOptions'
 
 interface StudentJournalEntryProps {
   student: Student
   draft: StudentJournalEntryDraft
   onChange: (draft: StudentJournalEntryDraft) => void
 }
-
-const readOnlyValueClassName =
-  'w-full rounded-control bg-surface-input px-4 py-2.5 text-body text-foreground'
 
 const numberInputClassName =
   'w-0 flex-1 rounded-control bg-surface-input px-3 py-2.5 text-center text-body text-foreground placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
@@ -21,10 +21,6 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
   const isAbsent = draft.homeworkStatus === 'absent'
   const showProgress = !isAbsent
   const showHomework = !isAbsent
-
-  const schoolLevelLabel = SCHOOL_LEVEL_OPTIONS.find(
-    (option) => option.value === student.schoolLevel,
-  )?.label
 
   const homeworkRowKeys = getHomeworkRowKeys(student)
 
@@ -61,18 +57,6 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
           <p className="text-subhead font-semibold text-foreground">진도</p>
 
           <div>
-            <p className="mb-1.5 text-footnote text-foreground-secondary">학년</p>
-            <div className={readOnlyValueClassName}>
-              {schoolLevelLabel} {student.grade}학년
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
-            <div className={readOnlyValueClassName}>{student.textbooks.join(', ')}</div>
-          </div>
-
-          <div>
             <p className="mb-1.5 text-footnote text-foreground-secondary">단원</p>
             <input
               type="text"
@@ -91,10 +75,25 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
 
           {homeworkRowKeys.map((key) => {
             const entry = draft.homeworkByBook[key] ?? { start: '', end: '' }
+            const isPrintRow = key === PRINT_HOMEWORK_KEY
 
             return (
               <div key={key} className="flex flex-col gap-1.5">
-                <p className="text-body font-medium text-foreground">{key}</p>
+                {isPrintRow ? (
+                  <label className="flex w-fit items-center gap-2">
+                    <span className="text-body font-medium text-foreground">{key}</span>
+                    <input
+                      type="checkbox"
+                      checked={draft.hasPrintHomework}
+                      onChange={(event) =>
+                        onChange({ ...draft, hasPrintHomework: event.target.checked })
+                      }
+                      className="h-5 w-5 accent-primary"
+                    />
+                  </label>
+                ) : (
+                  <p className="text-body font-medium text-foreground">{key}</p>
+                )}
                 <div className="flex items-center gap-2">
                   <input
                     type="text"

@@ -23,6 +23,7 @@ function createInitialDraft(student: Student): StudentJournalEntryDraft {
     homeworkStatus: 'done',
     progressUnit: '',
     homeworkByBook: createEmptyHomeworkEntries(student),
+    hasPrintHomework: false,
   }
 }
 
@@ -36,12 +37,14 @@ function WritePage() {
 
     return group.students.map((student) => {
       const savedEntry = savedDraft?.entries.find((entry) => entry.studentId === student.id)
-      return savedEntry ?? createInitialDraft(student)
+      if (!savedEntry) return createInitialDraft(student)
+      return { ...savedEntry, hasPrintHomework: savedEntry.hasPrintHomework ?? false }
     })
   })
   const [note, setNote] = useState(() => (groupId ? (getDraft(groupId)?.note ?? '') : ''))
   const [preview, setPreview] = useState<FormattedJournal | null>(null)
   const [selectedStudentId, setSelectedStudentId] = useState(() => group?.students[0]?.id ?? '')
+  const [missingProgressNames, setMissingProgressNames] = useState<string[]>([])
 
   useEffect(() => {
     if (!groupId) return
@@ -64,6 +67,7 @@ function WritePage() {
       prev.map((entry) => (entry.studentId === updated.studentId ? updated : entry)),
     )
     setPreview(null)
+    setMissingProgressNames([])
   }
 
   const handlePreview = () => {
@@ -72,6 +76,17 @@ function WritePage() {
       draft: entries[index],
     }))
 
+    const missingNames = journalEntries
+      .filter(({ draft }) => draft.homeworkStatus !== 'absent' && draft.progressUnit.trim() === '')
+      .map(({ student }) => student.name)
+
+    if (missingNames.length > 0) {
+      setMissingProgressNames(missingNames)
+      setPreview(null)
+      return
+    }
+
+    setMissingProgressNames([])
     setPreview(formatJournal(group.name, journalEntries, note))
   }
 
@@ -157,6 +172,17 @@ function WritePage() {
             className={`${inputClassName} resize-none`}
           />
         </div>
+
+        {missingProgressNames.length > 0 && (
+          <div className="flex flex-col gap-2 rounded-card border border-divider bg-surface px-4 py-4">
+            <p className="text-headline font-semibold text-foreground">진도 입력이 필요합니다</p>
+            {missingProgressNames.map((name) => (
+              <p key={name} className="text-body text-foreground-secondary">
+                {name} 학생의 진도를 입력해주세요.
+              </p>
+            ))}
+          </div>
+        )}
 
         {preview && (
           <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
