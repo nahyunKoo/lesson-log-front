@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
 import StudentTabs from '../../components/write/StudentTabs'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
@@ -147,7 +151,7 @@ function WriteForm({ groupId }: WriteFormProps) {
         </button>
       </div>
 
-      <main className="flex flex-col gap-6 px-4 pb-28">
+      <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
           <p className="mb-1.5 text-footnote text-foreground-secondary">그룹</p>
           <select
@@ -248,11 +252,11 @@ function WriteForm({ groupId }: WriteFormProps) {
       </main>
 
       {group && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+        <div className={floatingActionBarClassName}>
           <button
             type="button"
             onClick={preview ? handleSave : handlePreview}
-            className="h-12 w-full rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
+            className={`${primaryActionButtonClassName} w-full`}
           >
             {preview ? '일지 저장' : '미리보기'}
           </button>

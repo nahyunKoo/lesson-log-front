@@ -1,5 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+  secondaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
 import type { Group, Student } from '../../types/group'
@@ -115,7 +120,7 @@ function AddGroupPage() {
         </h1>
       </div>
 
-      <main className="flex flex-col gap-6 px-4 pb-28 pt-4">
+      <main className="flex flex-col gap-6 px-4 pb-32 pt-4">
         <div>
           <label className="mb-1.5 block text-footnote text-foreground-secondary">그룹 이름</label>
           <input
@@ -144,19 +149,19 @@ function AddGroupPage() {
           <button
             type="button"
             onClick={handleAddStudent}
-            className="flex h-12 w-full items-center justify-center rounded-control border border-divider bg-surface text-body font-semibold text-primary"
+            className={`${secondaryActionButtonClassName} w-full`}
           >
             + 학생 추가
           </button>
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+      <div className={floatingActionBarClassName}>
         <button
           type="button"
           disabled={!canSave}
           onClick={handleSave}
-          className="h-12 w-full rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed disabled:opacity-40"
+          className={`${primaryActionButtonClassName} w-full disabled:opacity-40`}
         >
           저장
         </button>
