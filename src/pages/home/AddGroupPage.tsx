@@ -96,7 +96,7 @@ function AddGroupPage() {
           type="button"
           onClick={() => navigate(parentPath)}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"
@@ -110,7 +110,7 @@ function AddGroupPage() {
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </button>
-        <h1 className="text-headline font-semibold text-foreground">
+        <h1 className="text-headline font-semibold text-heading">
           {isEditMode ? '그룹 수정' : '그룹 추가'}
         </h1>
       </div>

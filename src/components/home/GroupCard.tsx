@@ -13,7 +13,7 @@ function GroupCard({ group }: GroupCardProps) {
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="truncate text-headline font-semibold text-foreground">{group.name}</h2>
+          <h2 className="truncate text-headline font-semibold text-heading">{group.name}</h2>
           <span className="shrink-0 text-subhead text-foreground-secondary">
             {group.students.length}명
           </span>

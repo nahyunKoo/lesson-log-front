@@ -32,7 +32,7 @@ function GroupDetailPage() {
           type="button"
           onClick={() => navigate('/')}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"
@@ -50,7 +50,7 @@ function GroupDetailPage() {
 
       <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
-          <h1 className="text-title font-semibold text-foreground">{group.name}</h1>
+          <h1 className="text-title font-semibold text-heading">{group.name}</h1>
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
         </div>
 
@@ -71,14 +71,14 @@ function GroupDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsConfirmingDelete(false)}
-                className="h-12 flex-1 rounded-control border border-divider bg-surface text-body font-semibold text-foreground"
+                className="h-12 flex-1 rounded-control border border-divider bg-surface text-body font-semibold text-heading"
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={handleDelete}
-                className="h-12 flex-1 rounded-control bg-foreground text-body font-semibold text-background"
+                className="h-12 flex-1 rounded-control bg-heading text-body font-semibold text-background"
               >
                 삭제
               </button>

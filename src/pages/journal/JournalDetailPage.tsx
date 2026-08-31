@@ -11,7 +11,7 @@ function JournalDetailPage() {
           type="button"
           onClick={() => navigate('/journal')}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"

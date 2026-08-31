@@ -131,7 +131,7 @@ function WriteForm({ groupId }: WriteFormProps) {
           type="button"
           onClick={() => navigate('/journal')}
           aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
           <svg
             className="h-5 w-5"
@@ -193,7 +193,7 @@ function WriteForm({ groupId }: WriteFormProps) {
             )}
 
             <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
-              <p className="text-headline font-semibold text-foreground">기타사항</p>
+              <p className="text-headline font-semibold text-heading">기타사항</p>
               <textarea
                 value={note}
                 onChange={(event) => {
@@ -208,7 +208,7 @@ function WriteForm({ groupId }: WriteFormProps) {
 
             {missingProgressNames.length > 0 && (
               <div className="flex flex-col gap-2 rounded-card border border-divider bg-surface px-4 py-4">
-                <p className="text-headline font-semibold text-foreground">진도 입력이 필요합니다</p>
+                <p className="text-headline font-semibold text-heading">진도 입력이 필요합니다</p>
                 {missingProgressNames.map((name) => (
                   <p key={name} className="text-body text-foreground-secondary">
                     {name} 학생의 진도를 입력해주세요.
@@ -220,7 +220,7 @@ function WriteForm({ groupId }: WriteFormProps) {
             {preview && (
               <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-headline font-semibold text-foreground">미리보기</p>
+                  <p className="text-headline font-semibold text-heading">미리보기</p>
                   <button
                     type="button"
                     onClick={() => setPreview(null)}
@@ -232,12 +232,12 @@ function WriteForm({ groupId }: WriteFormProps) {
 
                 <div>
                   <p className="mb-1.5 text-footnote text-foreground-secondary">제목</p>
-                  <p className="text-body text-foreground">{preview.title}</p>
+                  <p className="text-body text-heading">{preview.title}</p>
                 </div>
 
                 <div>
                   <p className="mb-1.5 text-footnote text-foreground-secondary">본문</p>
-                  <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-foreground">
+                  <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-heading">
                     {preview.body}
                   </pre>
                 </div>

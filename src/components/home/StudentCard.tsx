@@ -39,7 +39,7 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
     <div className="rounded-card border border-divider bg-surface">
       <div className="flex items-center gap-2 px-4 py-3.5" onClick={onToggleExpand}>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-headline font-semibold text-foreground">
+          <p className="truncate text-headline font-semibold text-heading">
             {student.name.trim() || '이름 없음'}
           </p>
           <p className="mt-0.5 truncate text-footnote text-foreground-secondary">

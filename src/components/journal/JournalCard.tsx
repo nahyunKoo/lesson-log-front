@@ -25,7 +25,7 @@ function JournalCard({ journal }: JournalCardProps) {
       className="flex items-center gap-3 rounded-card border border-divider bg-surface px-4 py-4"
     >
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-headline font-semibold text-foreground">
+        <h2 className="truncate text-headline font-semibold text-heading">
           {getDateLabel(journal)}
         </h2>
         <p className="mt-1 truncate text-footnote text-foreground-secondary">

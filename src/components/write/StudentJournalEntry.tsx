@@ -15,7 +15,7 @@ interface StudentJournalEntryProps {
 }
 
 const numberInputClassName =
-  'w-0 flex-1 rounded-control bg-surface-input px-3 py-2.5 text-center text-body text-foreground placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
+  'w-0 flex-1 rounded-control bg-surface-input px-3 py-2.5 text-center text-body text-heading placeholder:text-foreground-secondary focus:border focus:border-primary focus:outline-none'
 
 function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryProps) {
   const isAbsent = draft.homeworkStatus === 'absent'
@@ -36,7 +36,7 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
 
   return (
     <div className="flex flex-col gap-4 rounded-card border border-divider bg-surface px-4 py-4">
-      <p className="text-headline font-semibold text-foreground">{student.name}</p>
+      <p className="text-headline font-semibold text-heading">{student.name}</p>
 
       <div>
         <p className="mb-1.5 text-footnote text-foreground-secondary">숙제 상태</p>
@@ -54,7 +54,7 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
 
       {showProgress && (
         <div className="flex flex-col gap-3">
-          <p className="text-subhead font-semibold text-foreground">진도</p>
+          <p className="text-subhead font-semibold text-heading">진도</p>
 
           <div>
             <p className="mb-1.5 text-footnote text-foreground-secondary">단원</p>
@@ -71,7 +71,7 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
 
       {showHomework && (
         <div className="flex flex-col gap-4">
-          <p className="text-subhead font-semibold text-foreground">숙제</p>
+          <p className="text-subhead font-semibold text-heading">숙제</p>
 
           {homeworkRowKeys.map((key) => {
             const entry = draft.homeworkByBook[key] ?? { start: '', end: '' }
@@ -81,7 +81,7 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
               <div key={key} className="flex flex-col gap-1.5">
                 {isPrintRow ? (
                   <label className="flex w-fit items-center gap-2">
-                    <span className="text-body font-medium text-foreground">{key}</span>
+                    <span className="text-body font-medium text-heading">{key}</span>
                     <input
                       type="checkbox"
                       checked={draft.hasPrintHomework}
@@ -92,7 +92,7 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
                     />
                   </label>
                 ) : (
-                  <p className="text-body font-medium text-foreground">{key}</p>
+                  <p className="text-body font-medium text-heading">{key}</p>
                 )}
                 <div className="flex items-center gap-2">
                   <input
