@@ -1,11 +1,25 @@
 import { Link } from 'react-router-dom'
-import type { Group } from '../../types/group'
+import type { Group, GroupSchedule } from '../../types/group'
+import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
 
 interface GroupCardProps {
   group: Group
 }
 
+function formatScheduleLine(schedule: GroupSchedule | undefined): string | null {
+  if (!schedule) return null
+
+  const dayLabels = WEEKDAY_ORDER.filter((day) => schedule.days.includes(day)).map(
+    (day) => WEEKDAY_LABEL_BY_VALUE[day],
+  )
+  const timeText = `${schedule.startTime}–${schedule.endTime}`
+
+  return dayLabels.length > 0 ? `${dayLabels.join(' · ')}  ${timeText}` : timeText
+}
+
 function GroupCard({ group }: GroupCardProps) {
+  const scheduleLine = formatScheduleLine(group.schedule)
+
   return (
     <Link
       to={`/group/${group.id}`}
@@ -18,6 +32,9 @@ function GroupCard({ group }: GroupCardProps) {
             {group.students.length}명
           </span>
         </div>
+        {scheduleLine && (
+          <p className="mt-1 truncate text-caption text-foreground-secondary">{scheduleLine}</p>
+        )}
         <p className="mt-1 truncate text-footnote text-foreground-secondary">
           {group.students.map((student) => student.name).join(', ')}
         </p>

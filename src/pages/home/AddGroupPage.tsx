@@ -5,11 +5,13 @@ import {
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
+import MultiChipGroup from '../../components/home/MultiChipGroup'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
-import type { Group, Student } from '../../types/group'
+import type { Group, GroupSchedule, Student, Weekday } from '../../types/group'
 import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
+import { WEEKDAY_OPTIONS } from '../../utils/scheduleOptions'
 
 function createDraftStudent(): DraftStudent {
   return {
@@ -32,6 +34,19 @@ function isCompleteStudent(student: DraftStudent): student is Student {
   )
 }
 
+// A schedule is only saved once both times are filled in and valid — days
+// selected with no (or incomplete/invalid) times just means "no schedule yet".
+function buildSchedule(
+  days: Weekday[],
+  startTime: string,
+  endTime: string,
+): GroupSchedule | undefined {
+  if (!startTime || !endTime) return undefined
+  if (endTime <= startTime) return undefined
+
+  return { days, startTime, endTime }
+}
+
 function AddGroupPage() {
   const { id } = useParams<{ id: string }>()
   const isEditMode = Boolean(id)
@@ -41,6 +56,11 @@ function AddGroupPage() {
   const [groupName, setGroupName] = useState(existingGroup?.name ?? '')
   const [students, setStudents] = useState<DraftStudent[]>(existingGroup?.students ?? [])
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null)
+  const [scheduleDays, setScheduleDays] = useState<Weekday[]>(existingGroup?.schedule?.days ?? [])
+  const [scheduleStartTime, setScheduleStartTime] = useState(
+    existingGroup?.schedule?.startTime ?? '',
+  )
+  const [scheduleEndTime, setScheduleEndTime] = useState(existingGroup?.schedule?.endTime ?? '')
 
   if (isEditMode && !existingGroup) {
     return (
@@ -53,7 +73,14 @@ function AddGroupPage() {
     )
   }
 
-  const canSave = groupName.trim() !== '' && students.length > 0 && students.every(isCompleteStudent)
+  const hasScheduleTimeRangeError =
+    scheduleStartTime !== '' && scheduleEndTime !== '' && scheduleEndTime <= scheduleStartTime
+
+  const canSave =
+    groupName.trim() !== '' &&
+    students.length > 0 &&
+    students.every(isCompleteStudent) &&
+    !hasScheduleTimeRangeError
 
   const handleAddStudent = () => {
     const draft = createDraftStudent()
@@ -81,6 +108,7 @@ function AddGroupPage() {
       id: existingGroup?.id ?? generateId(),
       name: groupName.trim(),
       students: students.filter(isCompleteStudent),
+      schedule: buildSchedule(scheduleDays, scheduleStartTime, scheduleEndTime),
     }
 
     if (existingGroup) {
@@ -130,6 +158,37 @@ function AddGroupPage() {
             placeholder="예: 고1 수요반"
             className={inputClassName}
           />
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="mb-1.5 text-footnote text-foreground-secondary">수업 요일</p>
+            <MultiChipGroup options={WEEKDAY_OPTIONS} value={scheduleDays} onChange={setScheduleDays} />
+          </div>
+
+          <div>
+            <p className="mb-1.5 text-footnote text-foreground-secondary">수업 시간</p>
+            <div className="flex items-center gap-2">
+              <input
+                type="time"
+                value={scheduleStartTime}
+                onChange={(event) => setScheduleStartTime(event.target.value)}
+                className={`${inputClassName} flex-1`}
+              />
+              <span className="text-body text-foreground-secondary">~</span>
+              <input
+                type="time"
+                value={scheduleEndTime}
+                onChange={(event) => setScheduleEndTime(event.target.value)}
+                className={`${inputClassName} flex-1`}
+              />
+            </div>
+            {hasScheduleTimeRangeError && (
+              <p className="mt-1.5 text-footnote text-foreground-secondary">
+                종료 시간은 시작 시간보다 늦어야 합니다.
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">

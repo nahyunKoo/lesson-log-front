@@ -21,8 +21,17 @@ export interface Student {
   textbooks: Textbook[]
 }
 
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
+
+export interface GroupSchedule {
+  days: Weekday[]
+  startTime: string
+  endTime: string
+}
+
 export interface Group {
   id: string
   name: string
   students: Student[]
+  schedule?: GroupSchedule
 }

@@ -7,6 +7,7 @@ import {
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
+import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
 
 function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -56,6 +57,14 @@ function GroupDetailPage() {
       <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
           <h1 className="text-title font-semibold text-heading">{group.name}</h1>
+          {group.schedule && (
+            <p className="mt-1 text-subhead text-foreground-secondary">
+              {WEEKDAY_ORDER.filter((day) => group.schedule?.days.includes(day))
+                .map((day) => WEEKDAY_LABEL_BY_VALUE[day])
+                .join(' · ')}{' '}
+              {group.schedule.startTime}–{group.schedule.endTime}
+            </p>
+          )}
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
         </div>
 
