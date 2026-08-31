@@ -30,7 +30,7 @@ function GroupDetailPage() {
       <div className="flex items-center px-2 py-3">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/')}
           aria-label="뒤로가기"
           className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground"
         >
