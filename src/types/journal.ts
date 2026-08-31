@@ -23,3 +23,9 @@ export interface FormattedJournal {
   title: string
   body: string
 }
+
+export interface WriteFormDraft {
+  groupId: string
+  entries: StudentJournalEntryDraft[]
+  note: string
+}

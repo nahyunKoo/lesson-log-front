@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
+import { getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup } from '../../storage/groupStorage'
 import type { Student } from '../../types/group'
 import type { FormattedJournal, JournalStudentEntry, StudentJournalEntryDraft } from '../../types/journal'
@@ -21,11 +22,22 @@ function WritePage() {
   const { groupId } = useParams<{ groupId: string }>()
   const navigate = useNavigate()
   const [group] = useState(() => (groupId ? getGroup(groupId) : undefined))
-  const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(
-    () => group?.students.map(createInitialDraft) ?? [],
-  )
-  const [note, setNote] = useState('')
+  const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(() => {
+    if (!group) return []
+    const savedDraft = groupId ? getDraft(groupId) : null
+
+    return group.students.map((student) => {
+      const savedEntry = savedDraft?.entries.find((entry) => entry.studentId === student.id)
+      return savedEntry ?? createInitialDraft(student)
+    })
+  })
+  const [note, setNote] = useState(() => (groupId ? (getDraft(groupId)?.note ?? '') : ''))
   const [preview, setPreview] = useState<FormattedJournal | null>(null)
+
+  useEffect(() => {
+    if (!groupId) return
+    saveDraft({ groupId, entries, note })
+  }, [groupId, entries, note])
 
   if (!group) {
     return (
