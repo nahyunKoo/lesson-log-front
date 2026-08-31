@@ -29,3 +29,12 @@ export interface WriteFormDraft {
   entries: StudentJournalEntryDraft[]
   note: string
 }
+
+export interface Journal {
+  id: string
+  createdAt: string
+  groupId: string
+  groupName: string
+  title: string
+  content: string
+}

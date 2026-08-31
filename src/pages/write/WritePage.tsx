@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
-import { getDraft, saveDraft } from '../../storage/draftStorage'
+import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup } from '../../storage/groupStorage'
+import { addJournal } from '../../storage/journalStorage'
 import type { Student } from '../../types/group'
-import type { FormattedJournal, JournalStudentEntry, StudentJournalEntryDraft } from '../../types/journal'
+import type {
+  FormattedJournal,
+  Journal,
+  JournalStudentEntry,
+  StudentJournalEntryDraft,
+} from '../../types/journal'
 import { formatJournal } from '../../utils/formatJournal'
 import { inputClassName } from '../../utils/inputStyles'
 import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
@@ -54,15 +60,37 @@ function WritePage() {
     setEntries((prev) =>
       prev.map((entry) => (entry.studentId === updated.studentId ? updated : entry)),
     )
+    setPreview(null)
   }
 
-  const handleComplete = () => {
+  const handlePreview = () => {
     const journalEntries: JournalStudentEntry[] = group.students.map((student, index) => ({
       student,
       draft: entries[index],
     }))
 
     setPreview(formatJournal(group.name, journalEntries, note))
+  }
+
+  const handleSave = () => {
+    if (!preview) return
+
+    const journal: Journal = {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      groupId: group.id,
+      groupName: group.name,
+      title: preview.title,
+      content: preview.body,
+    }
+
+    try {
+      addJournal(journal)
+      if (groupId) deleteDraft(groupId)
+      setPreview(null)
+    } catch {
+      // saving failed — keep the draft and preview so the user can retry
+    }
   }
 
   return (
@@ -114,7 +142,10 @@ function WritePage() {
           <p className="text-headline font-semibold text-foreground">기타사항</p>
           <textarea
             value={note}
-            onChange={(event) => setNote(event.target.value)}
+            onChange={(event) => {
+              setNote(event.target.value)
+              setPreview(null)
+            }}
             placeholder="예: 다음 주 화요일 휴강"
             rows={3}
             className={`${inputClassName} resize-none`}
@@ -152,10 +183,10 @@ function WritePage() {
       <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
         <button
           type="button"
-          onClick={handleComplete}
+          onClick={preview ? handleSave : handlePreview}
           className="h-12 w-full rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
         >
-          완료
+          {preview ? '일지 저장' : '미리보기'}
         </button>
       </div>
     </div>
