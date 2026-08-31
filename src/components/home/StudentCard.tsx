@@ -5,7 +5,7 @@ import {
   GRADE_OPTIONS_BY_SCHOOL_LEVEL,
   SCHOOL_LEVEL_OPTIONS,
   SEMESTER_OPTIONS,
-  TEXTBOOK_OPTIONS,
+  TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL,
 } from '../../utils/schoolLevelOptions'
 import ChipGroup from '../common/ChipGroup'
 import MultiChipGroup from './MultiChipGroup'
@@ -99,7 +99,18 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
             <ChipGroup
               options={SCHOOL_LEVEL_OPTIONS}
               value={student.schoolLevel}
-              onChange={(schoolLevel) => onChange({ ...student, schoolLevel, grade: null })}
+              onChange={(schoolLevel) =>
+                onChange({
+                  ...student,
+                  schoolLevel,
+                  grade: null,
+                  textbooks: student.textbooks.filter((textbook) =>
+                    TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL[schoolLevel].some(
+                      (option) => option.value === textbook,
+                    ),
+                  ),
+                })
+              }
             />
           </div>
 
@@ -125,14 +136,16 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
             </div>
           )}
 
-          <div>
-            <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
-            <MultiChipGroup
-              options={TEXTBOOK_OPTIONS}
-              value={student.textbooks}
-              onChange={(textbooks) => onChange({ ...student, textbooks })}
-            />
-          </div>
+          {student.schoolLevel && (
+            <div>
+              <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
+              <MultiChipGroup
+                options={TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL[student.schoolLevel]}
+                value={student.textbooks}
+                onChange={(textbooks) => onChange({ ...student, textbooks })}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

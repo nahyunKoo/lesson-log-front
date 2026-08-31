@@ -2,7 +2,15 @@ export type SchoolLevel = 'elementary' | 'middle' | 'high'
 
 export type Semester = 'first' | 'second'
 
-export type Textbook = '쎈' | '개념원리' | 'RPM' | '개념쎈' | '기타'
+export type Textbook =
+  | '디딤돌 기본+응용'
+  | '최상위'
+  | '최상위S'
+  | '개념원리'
+  | 'RPM'
+  | '개념쎈'
+  | '쎈'
+  | '기타'
 
 export interface Student {
   id: string
