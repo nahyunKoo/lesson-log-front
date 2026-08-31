@@ -1,11 +1,49 @@
 import { Link, useLocation } from 'react-router-dom'
 
 const NAV_ITEMS: { to: string; label: string; paths: string[] }[] = [
-  { to: '/home', label: '수업 관리', paths: ['/', '/home'] },
-  { to: '/journal', label: '업무일지', paths: ['/journal'] },
+  { to: '/home', label: '수업', paths: ['/', '/home'] },
+  { to: '/journal', label: '일지', paths: ['/journal'] },
 ]
 
 const TOP_LEVEL_PATHS = NAV_ITEMS.flatMap((item) => item.paths)
+
+function UsersIcon({ className }: { className: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-1a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  )
+}
+
+function DocumentIcon({ className }: { className: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+      <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z" />
+      <path d="M9 13h6" />
+      <path d="M9 17h6" />
+    </svg>
+  )
+}
 
 function BottomNav() {
   const { pathname } = useLocation()
@@ -13,25 +51,26 @@ function BottomNav() {
   if (!TOP_LEVEL_PATHS.includes(pathname)) return null
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-divider bg-background">
-      <div className="flex h-14">
-        {NAV_ITEMS.map((item) => {
-          const selected = item.paths.includes(pathname)
+    <nav className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex overflow-hidden rounded-card border border-divider bg-surface shadow-sm">
+      {NAV_ITEMS.map((item) => {
+        const selected = item.paths.includes(pathname)
+        const colorClass = selected ? 'text-primary' : 'text-foreground-secondary'
 
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`flex flex-1 items-center justify-center text-body font-medium ${
-                selected ? 'bg-primary text-white' : 'bg-background text-foreground-secondary'
-              }`}
-            >
-              {item.label}
-            </Link>
-          )
-        })}
-      </div>
-      <div style={{ height: 'env(safe-area-inset-bottom)' }} />
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`flex h-16 flex-1 items-center justify-center gap-1.5 text-body font-medium ${colorClass}`}
+          >
+            {item.to === '/home' ? (
+              <UsersIcon className="h-5 w-5" />
+            ) : (
+              <DocumentIcon className="h-5 w-5" />
+            )}
+            {item.label}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

@@ -7,11 +7,11 @@ function JournalListPage() {
         <h1 className="text-title font-semibold text-foreground">업무일지</h1>
       </header>
 
-      <main className="px-4 pb-32 pt-2">
+      <main className="px-4 pb-44 pt-2">
         <p className="text-body text-foreground-secondary">준비 중입니다.</p>
       </main>
 
-      <CircularAddButton to="/write" ariaLabel="업무일지 작성" />
+      <CircularAddButton to="/write" ariaLabel="일지 추가" label="일지 추가" />
     </div>
   )
 }
