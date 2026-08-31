@@ -51,16 +51,19 @@ function BottomNav() {
   if (!TOP_LEVEL_PATHS.includes(pathname)) return null
 
   return (
-    <nav className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex overflow-hidden rounded-card border border-divider bg-surface shadow-sm">
+    <nav className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex gap-1 rounded-card border border-divider bg-surface p-2 shadow-sm">
       {NAV_ITEMS.map((item) => {
         const selected = item.paths.includes(pathname)
-        const colorClass = selected ? 'text-primary' : 'text-foreground-secondary'
 
         return (
           <Link
             key={item.to}
             to={item.to}
-            className={`flex h-16 flex-1 items-center justify-center gap-1.5 text-body font-medium ${colorClass}`}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-control py-2.5 text-body ${
+              selected
+                ? 'bg-primary-wash font-semibold text-primary'
+                : 'font-medium text-foreground-secondary'
+            }`}
           >
             {item.to === '/home' ? (
               <UsersIcon className="h-5 w-5" />
