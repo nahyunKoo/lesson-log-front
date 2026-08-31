@@ -12,7 +12,7 @@ function JournalListPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-primary-wash px-4 pb-4 pt-6">
-        <h1 className="text-title font-semibold text-foreground">업무일지</h1>
+        <h1 className="text-title font-semibold text-heading">업무일지</h1>
         {hasJournals && (
           <p className="mt-1 text-subhead text-foreground-secondary">최근 수업 기록</p>
         )}

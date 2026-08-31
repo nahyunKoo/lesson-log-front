@@ -9,7 +9,7 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-primary-wash px-4 pb-4 pt-6">
-        <h1 className="text-title font-semibold text-foreground">수업</h1>
+        <h1 className="text-title font-semibold text-heading">수업</h1>
         <p className="mt-1 text-subhead text-foreground-secondary">담당 그룹 {groups.length}개</p>
       </header>
 
