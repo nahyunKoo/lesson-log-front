@@ -87,9 +87,11 @@ function WritePage() {
     try {
       addJournal(journal)
       if (groupId) deleteDraft(groupId)
+      setEntries(group.students.map(createInitialDraft))
+      setNote('')
       setPreview(null)
     } catch {
-      // saving failed — keep the draft and preview so the user can retry
+      // saving failed — keep the draft, form values, and preview so the user can retry
     }
   }
 
