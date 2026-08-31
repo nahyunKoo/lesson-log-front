@@ -117,11 +117,9 @@ function WriteForm({ groupId }: WriteFormProps) {
     try {
       addJournal(journal)
       if (groupId) deleteDraft(groupId)
-      setEntries(group.students.map(createInitialDraft))
-      setNote('')
-      setPreview(null)
+      navigate(`/journal/${journal.id}`)
     } catch {
-      // saving failed — keep the draft, form values, and preview so the user can retry
+      // saving failed — stay on this page with the draft and preview intact so the user can retry
     }
   }
 
