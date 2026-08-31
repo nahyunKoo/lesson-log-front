@@ -59,8 +59,7 @@ function formatStudentBlock(entry: JournalStudentEntry): string {
 
   const statusLabel = draft.homeworkStatus === 'done' ? '숙제 O' : '숙제 X'
   const progressLine = formatProgressLine(student, draft.progressUnit)
-  const homeworkLine =
-    draft.homeworkStatus === 'done' ? formatHomeworkLine(student, draft.homeworkByBook) : ''
+  const homeworkLine = formatHomeworkLine(student, draft.homeworkByBook)
 
   return [
     `[${name}]`,

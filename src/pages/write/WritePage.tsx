@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
+import StudentTabs from '../../components/write/StudentTabs'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup } from '../../storage/groupStorage'
 import { addJournal } from '../../storage/journalStorage'
@@ -40,6 +41,7 @@ function WritePage() {
   })
   const [note, setNote] = useState(() => (groupId ? (getDraft(groupId)?.note ?? '') : ''))
   const [preview, setPreview] = useState<FormattedJournal | null>(null)
+  const [selectedStudentId, setSelectedStudentId] = useState(() => group?.students[0]?.id ?? '')
 
   useEffect(() => {
     if (!groupId) return
@@ -96,6 +98,9 @@ function WritePage() {
     }
   }
 
+  const selectedStudent = group.students.find((student) => student.id === selectedStudentId)
+  const selectedDraft = entries.find((entry) => entry.studentId === selectedStudentId)
+
   return (
     <div className="min-h-screen bg-background">
       <div className="flex items-center px-2 py-3">
@@ -125,21 +130,19 @@ function WritePage() {
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
         </div>
 
-        <div className="flex flex-col gap-4">
-          {group.students.map((student) => {
-            const draft = entries.find((entry) => entry.studentId === student.id)
-            if (!draft) return null
+        <StudentTabs
+          students={group.students}
+          selectedStudentId={selectedStudentId}
+          onSelect={setSelectedStudentId}
+        />
 
-            return (
-              <StudentJournalEntry
-                key={student.id}
-                student={student}
-                draft={draft}
-                onChange={handleChangeEntry}
-              />
-            )
-          })}
-        </div>
+        {selectedStudent && selectedDraft && (
+          <StudentJournalEntry
+            student={selectedStudent}
+            draft={selectedDraft}
+            onChange={handleChangeEntry}
+          />
+        )}
 
         <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
           <p className="text-headline font-semibold text-foreground">기타사항</p>
