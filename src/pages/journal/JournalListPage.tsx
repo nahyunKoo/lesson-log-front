@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import CircularAddButton from '../../components/common/CircularAddButton'
+import JournalCard from '../../components/journal/JournalCard'
 import { getJournals } from '../../storage/journalStorage'
 
 function JournalListPage() {
-  const [journals] = useState(() => getJournals())
+  const [journals] = useState(() =>
+    [...getJournals()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  )
   const hasJournals = journals.length > 0
 
   return (
@@ -15,10 +18,12 @@ function JournalListPage() {
         )}
       </header>
 
-      <main className="px-4 pb-44 pt-4">
-        <p className="text-body text-foreground-secondary">
-          {hasJournals ? '준비 중입니다.' : '아직 작성된 일지가 없습니다.'}
-        </p>
+      <main className="flex flex-col gap-3 px-4 pb-44 pt-4">
+        {hasJournals ? (
+          journals.map((journal) => <JournalCard key={journal.id} journal={journal} />)
+        ) : (
+          <p className="text-body text-foreground-secondary">아직 작성된 일지가 없습니다.</p>
+        )}
       </main>
 
       <CircularAddButton to="/write" ariaLabel="일지 추가" label="일지 추가" />

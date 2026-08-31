@@ -15,12 +15,16 @@ const SEMESTER_NUMBERS: Record<Semester, number> = {
   second: 2,
 }
 
-function formatJournalTitle(groupName: string, date: Date): string {
+export function formatDateWithWeekday(date: Date): string {
   const month = date.getMonth() + 1
   const day = date.getDate()
   const weekday = WEEKDAY_LABELS[date.getDay()]
 
-  return `${month}/${day} (${weekday}) ${groupName.trim()} 수업일지`
+  return `${month}/${day} (${weekday})`
+}
+
+function formatJournalTitle(groupName: string, date: Date): string {
+  return `${formatDateWithWeekday(date)} ${groupName.trim()} 수업일지`
 }
 
 function formatProgressLine(student: Student, progressUnit: string): string | null {

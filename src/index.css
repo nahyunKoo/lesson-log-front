@@ -31,7 +31,7 @@
   --text-caption--line-height: 1.4;
 
   /* Radius (buttons/inputs vs cards get distinct scale) */
-  --radius-control: 0.625rem; /* 10px */
+  --radius-control: 0.8rem; /* 10px */
   --radius-card: 1rem; /* 16px */
 }
 
