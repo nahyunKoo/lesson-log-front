@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+  secondaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import { getJournal } from '../../storage/journalStorage'
 import { formatDateWithWeekday } from '../../utils/formatJournal'
 
@@ -138,7 +143,7 @@ function JournalDetailPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+      <div className={floatingActionBarClassName}>
         <div className="flex flex-col gap-2">
           {copyStatus && (
             <p className="text-center text-footnote text-foreground-secondary">
@@ -147,20 +152,22 @@ function JournalDetailPage() {
                 : '복사에 실패했습니다.'}
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => handleCopy('content')}
-            className="flex h-12 w-full items-center justify-center rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
-          >
-            본문 복사
-          </button>
-          <button
-            type="button"
-            onClick={() => handleCopy('title')}
-            className="h-12 w-full rounded-control border border-divider bg-surface text-body font-semibold text-heading"
-          >
-            제목 복사
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => handleCopy('title')}
+              className={`${secondaryActionButtonClassName} flex-1`}
+            >
+              제목 복사
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy('content')}
+              className={`${primaryActionButtonClassName} flex-1`}
+            >
+              본문 복사
+            </button>
+          </div>
         </div>
       </div>
     </div>

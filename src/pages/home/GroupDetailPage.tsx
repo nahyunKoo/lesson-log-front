@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentInfoRow from '../../components/home/StudentInfoRow'
+import {
+  floatingActionBarClassName,
+  primaryActionButtonClassName,
+  secondaryActionButtonClassName,
+} from '../../components/common/detailActionStyles'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
 
 function GroupDetailPage() {
@@ -61,7 +66,7 @@ function GroupDetailPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+      <div className={floatingActionBarClassName}>
         {isConfirmingDelete ? (
           <div className="flex flex-col gap-2">
             <p className="text-center text-footnote text-foreground-secondary">
@@ -71,14 +76,14 @@ function GroupDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsConfirmingDelete(false)}
-                className="h-12 flex-1 rounded-control border border-divider bg-surface text-body font-semibold text-heading"
+                className={`${secondaryActionButtonClassName} flex-1`}
               >
                 취소
               </button>
               <button
                 type="button"
                 onClick={handleDelete}
-                className="h-12 flex-1 rounded-control bg-heading text-body font-semibold text-background"
+                className="flex h-12 flex-1 items-center justify-center rounded-control bg-heading text-body font-semibold text-background"
               >
                 삭제
               </button>
@@ -86,16 +91,13 @@ function GroupDetailPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <Link
-              to={`/group/${group.id}/edit`}
-              className="flex h-12 w-full items-center justify-center rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
-            >
+            <Link to={`/group/${group.id}/edit`} className={`${primaryActionButtonClassName} w-full`}>
               그룹 수정
             </Link>
             <button
               type="button"
               onClick={() => setIsConfirmingDelete(true)}
-              className="h-12 w-full text-body font-semibold text-foreground-secondary"
+              className="flex h-11 w-full items-center justify-center text-body font-semibold text-heading"
             >
               그룹 삭제
             </button>
