@@ -3,11 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
 import type { Group, Student } from '../../types/group'
+import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
 
 function createDraftStudent(): DraftStudent {
   return {
-    id: crypto.randomUUID(),
+    id: generateId(),
     name: '',
     schoolLevel: null,
     grade: null,
@@ -72,7 +73,7 @@ function AddGroupPage() {
     if (!canSave) return
 
     const group: Group = {
-      id: existingGroup?.id ?? crypto.randomUUID(),
+      id: existingGroup?.id ?? generateId(),
       name: groupName.trim(),
       students: students.filter(isCompleteStudent),
     }

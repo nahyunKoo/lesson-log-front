@@ -12,6 +12,7 @@ import type {
   StudentJournalEntryDraft,
 } from '../../types/journal'
 import { formatJournal } from '../../utils/formatJournal'
+import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
 import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
 
@@ -76,7 +77,7 @@ function WritePage() {
     if (!preview) return
 
     const journal: Journal = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       createdAt: new Date().toISOString(),
       groupId: group.id,
       groupName: group.name,
