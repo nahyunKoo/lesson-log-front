@@ -1,7 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getJournal } from '../../storage/journalStorage'
 import { formatDateWithWeekday } from '../../utils/formatJournal'
+
+type CopyField = 'title' | 'content'
+
+interface CopyStatus {
+  field: CopyField
+  ok: boolean
+}
 
 function getMetaLine(createdAt: string, groupName: string): string {
   const date = new Date(createdAt)
@@ -11,10 +18,61 @@ function getMetaLine(createdAt: string, groupName: string): string {
   return [dateLabel, trimmedGroupName].filter(Boolean).join(' · ')
 }
 
+// navigator.clipboard requires a secure context (https or localhost), so it's
+// unavailable when the app is opened over LAN http (e.g. from a phone).
+// document.execCommand('copy') has no such restriction and works everywhere.
+function copyWithExecCommand(text: string): boolean {
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.style.position = 'fixed'
+  textarea.style.top = '0'
+  textarea.style.left = '-9999px'
+  textarea.contentEditable = 'true'
+  textarea.readOnly = false
+  document.body.appendChild(textarea)
+
+  textarea.focus()
+  textarea.select()
+  textarea.setSelectionRange(0, textarea.value.length)
+
+  let succeeded: boolean
+  try {
+    succeeded = document.execCommand('copy')
+  } catch {
+    succeeded = false
+  }
+
+  document.body.removeChild(textarea)
+  return succeeded
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // fall through to the legacy fallback below
+    }
+  }
+
+  return copyWithExecCommand(text)
+}
+
 function JournalDetailPage() {
   const { journalId } = useParams<{ journalId: string }>()
   const navigate = useNavigate()
   const [journal] = useState(() => (journalId ? getJournal(journalId) : undefined))
+  const [copyStatus, setCopyStatus] = useState<CopyStatus | null>(null)
+  const clearStatusTimeoutRef = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    return () => {
+      if (clearStatusTimeoutRef.current !== undefined) {
+        window.clearTimeout(clearStatusTimeoutRef.current)
+      }
+    }
+  }, [])
 
   if (!journal) {
     return (
@@ -28,6 +86,17 @@ function JournalDetailPage() {
   }
 
   const metaLine = getMetaLine(journal.createdAt, journal.groupName)
+
+  const handleCopy = async (field: CopyField) => {
+    const text = field === 'title' ? journal.title : journal.content
+    const ok = await copyToClipboard(text)
+
+    setCopyStatus({ field, ok })
+    if (clearStatusTimeoutRef.current !== undefined) {
+      window.clearTimeout(clearStatusTimeoutRef.current)
+    }
+    clearStatusTimeoutRef.current = window.setTimeout(() => setCopyStatus(null), 2000)
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,7 +121,7 @@ function JournalDetailPage() {
         </button>
       </div>
 
-      <main className="flex flex-col gap-6 px-4 pb-10">
+      <main className="flex flex-col gap-6 px-4 pb-32">
         <div>
           <h1 className="text-title font-semibold text-heading">
             {journal.title.trim() || '제목 없음'}
@@ -68,6 +137,32 @@ function JournalDetailPage() {
           </pre>
         </div>
       </main>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-divider bg-background px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">
+        <div className="flex flex-col gap-2">
+          {copyStatus && (
+            <p className="text-center text-footnote text-foreground-secondary">
+              {copyStatus.ok
+                ? `✓ ${copyStatus.field === 'title' ? '제목' : '본문'}이 복사되었습니다.`
+                : '복사에 실패했습니다.'}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => handleCopy('content')}
+            className="flex h-12 w-full items-center justify-center rounded-control bg-primary text-body font-semibold text-white active:bg-primary-pressed"
+          >
+            본문 복사
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCopy('title')}
+            className="h-12 w-full rounded-control border border-divider bg-surface text-body font-semibold text-heading"
+          >
+            제목 복사
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
