@@ -16,6 +16,7 @@ function App() {
         <Route path="/group/new" element={<AddGroupPage />} />
         <Route path="/group/:id" element={<GroupDetailPage />} />
         <Route path="/group/:id/edit" element={<AddGroupPage />} />
+        <Route path="/write" element={<WritePage />} />
         <Route path="/write/:groupId" element={<WritePage />} />
         <Route path="/journal" element={<JournalListPage />} />
         <Route path="/journal/:journalId" element={<JournalDetailPage />} />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import AddGroupButton from '../../components/home/AddGroupButton'
+import CircularAddButton from '../../components/common/CircularAddButton'
 import GroupCard from '../../components/home/GroupCard'
 import { getGroups } from '../../storage/groupStorage'
 
@@ -12,13 +12,13 @@ function HomePage() {
         <h1 className="text-title font-semibold text-foreground">수업 관리</h1>
       </header>
 
-      <main className="flex flex-col gap-3 px-4 pb-32 pt-2">
+      <main className="flex flex-col gap-3 px-4 pb-20 pt-2">
         {groups.map((group) => (
           <GroupCard key={group.id} group={group} />
         ))}
       </main>
 
-      <AddGroupButton />
+      <CircularAddButton to="/group/new" ariaLabel="그룹 추가" />
     </div>
   )
 }

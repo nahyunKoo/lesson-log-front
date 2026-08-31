@@ -23,7 +23,7 @@ function BottomNav() {
               key={item.to}
               to={item.to}
               className={`flex flex-1 items-center justify-center text-body font-medium ${
-                selected ? 'text-primary' : 'text-foreground-secondary'
+                selected ? 'bg-primary text-white' : 'bg-background text-foreground-secondary'
               }`}
             >
               {item.label}

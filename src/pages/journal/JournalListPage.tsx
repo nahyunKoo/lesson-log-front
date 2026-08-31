@@ -1,3 +1,5 @@
+import CircularAddButton from '../../components/common/CircularAddButton'
+
 function JournalListPage() {
   return (
     <div className="min-h-screen bg-background">
@@ -8,6 +10,8 @@ function JournalListPage() {
       <main className="px-4 pb-32 pt-2">
         <p className="text-body text-foreground-secondary">준비 중입니다.</p>
       </main>
+
+      <CircularAddButton to="/write" ariaLabel="업무일지 작성" />
     </div>
   )
 }
