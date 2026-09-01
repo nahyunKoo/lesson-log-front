@@ -8,7 +8,7 @@ import StudentJournalEntry from '../../components/write/StudentJournalEntry'
 import StudentTabs from '../../components/write/StudentTabs'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup, getGroups } from '../../storage/groupStorage'
-import { addJournal } from '../../storage/journalStorage'
+import { addJournal, getJournal, updateJournal } from '../../storage/journalStorage'
 import type { Group, Student } from '../../types/group'
 import type {
   FormattedJournal,
@@ -34,10 +34,14 @@ function createInitialDraft(student: Student): StudentJournalEntryDraft {
 
 function WritePage() {
   const { groupId } = useParams<{ groupId: string }>()
-  // Remount the whole form whenever the selected group changes, so every
-  // piece of per-group state (entries, note, draft, tabs) starts fresh
-  // instead of leaking from the previously selected group.
-  return <WriteForm key={groupId ?? 'none'} groupId={groupId} />
+  const [searchParams] = useSearchParams()
+  const journalId = searchParams.get('journalId')
+  // Remount the whole form whenever the selected group or the journal being
+  // edited changes, so every piece of per-group state (entries, note, draft,
+  // tabs) starts fresh instead of leaking from the previous selection.
+  return (
+    <WriteForm key={`${groupId ?? 'none'}-${journalId ?? 'new'}`} groupId={groupId} />
+  )
 }
 
 interface WriteFormProps {
@@ -48,23 +52,45 @@ function WriteForm({ groupId }: WriteFormProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  // The date the journal is being written FOR (from the calendar the user
-  // picked it on), distinct from the actual current date — falls back to
-  // today when no date was selected.
-  const [targetDate] = useState(() => parseDateParam(searchParams.get('date')) ?? new Date())
+  const journalId = searchParams.get('journalId')
+  // Present only when editing an existing journal (via "일지 수정"), as
+  // opposed to writing a brand new one.
+  const [editingJournal] = useState(() => (journalId ? getJournal(journalId) : undefined))
+  // The date the journal is FOR (the lesson date) — distinct from the actual
+  // current date. When editing, this stays the journal's original lesson
+  // date; otherwise it comes from the calendar the user picked it on, or
+  // falls back to today.
+  const [targetDate] = useState(() =>
+    editingJournal
+      ? new Date(editingJournal.createdAt)
+      : (parseDateParam(searchParams.get('date')) ?? new Date()),
+  )
   const [allGroups] = useState(() => getGroups())
   const [group] = useState(() => (groupId ? getGroup(groupId) : undefined))
   const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(() => {
     if (!group) return []
-    const savedDraft = groupId ? getDraft(groupId) : null
 
+    if (editingJournal) {
+      return group.students.map((student) => {
+        const existingEntry = editingJournal.entries.find(
+          (entry) => entry.studentId === student.id,
+        )
+        if (!existingEntry) return createInitialDraft(student)
+        return { ...existingEntry, hasPrintHomework: existingEntry.hasPrintHomework ?? false }
+      })
+    }
+
+    const savedDraft = groupId ? getDraft(groupId) : null
     return group.students.map((student) => {
       const savedEntry = savedDraft?.entries.find((entry) => entry.studentId === student.id)
       if (!savedEntry) return createInitialDraft(student)
       return { ...savedEntry, hasPrintHomework: savedEntry.hasPrintHomework ?? false }
     })
   })
-  const [note, setNote] = useState(() => (groupId ? (getDraft(groupId)?.note ?? '') : ''))
+  const [note, setNote] = useState(() => {
+    if (editingJournal) return editingJournal.note
+    return groupId ? (getDraft(groupId)?.note ?? '') : ''
+  })
   const [preview, setPreview] = useState<FormattedJournal | null>(null)
   const [selectedStudentId, setSelectedStudentId] = useState(() => group?.students[0]?.id ?? '')
   const [missingProgressNames, setMissingProgressNames] = useState<string[]>([])
@@ -112,13 +138,40 @@ function WriteForm({ groupId }: WriteFormProps) {
   const handleSave = () => {
     if (!preview || !group) return
 
+    const now = new Date().toISOString()
+
+    if (editingJournal) {
+      const updated: Journal = {
+        ...editingJournal,
+        groupId: group.id,
+        groupName: group.name,
+        title: preview.title,
+        content: preview.body,
+        entries,
+        note,
+        updatedAt: now,
+      }
+
+      try {
+        updateJournal(updated)
+        if (groupId) deleteDraft(groupId)
+        navigate(`/journal/${updated.id}`)
+      } catch {
+        // saving failed — stay on this page with the draft and preview intact so the user can retry
+      }
+      return
+    }
+
     const journal: Journal = {
       id: generateId(),
       createdAt: targetDate.toISOString(),
+      updatedAt: now,
       groupId: group.id,
       groupName: group.name,
       title: preview.title,
       content: preview.body,
+      entries,
+      note,
     }
 
     try {
@@ -138,7 +191,9 @@ function WriteForm({ groupId }: WriteFormProps) {
       <div className="flex items-center px-2 py-3">
         <button
           type="button"
-          onClick={() => navigate('/journal')}
+          onClick={() =>
+            navigate(editingJournal ? `/journal/${editingJournal.id}` : '/journal')
+          }
           aria-label="뒤로가기"
           className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
@@ -162,6 +217,7 @@ function WriteForm({ groupId }: WriteFormProps) {
           <select
             value={groupId ?? ''}
             onChange={(event) => handleSelectGroup(event.target.value)}
+            disabled={Boolean(editingJournal)}
             className={inputClassName}
           >
             <option value="" disabled>

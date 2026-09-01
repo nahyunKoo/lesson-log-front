@@ -34,8 +34,13 @@ export interface WriteFormDraft {
 export interface Journal {
   id: string
   createdAt: string
+  updatedAt: string
   groupId: string
   groupName: string
   title: string
   content: string
+  // Structured per-student form data behind `content`, kept alongside the
+  // rendered text so the write screen can be repopulated exactly for edits.
+  entries: StudentJournalEntryDraft[]
+  note: string
 }

@@ -6,7 +6,7 @@ import {
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
 import { deleteJournal, getJournal } from '../../storage/journalStorage'
-import { formatDateWithWeekday } from '../../utils/formatJournal'
+import { formatUpdatedAt } from '../../utils/formatJournal'
 
 type CopyField = 'title' | 'content'
 
@@ -15,12 +15,10 @@ interface CopyStatus {
   ok: boolean
 }
 
-function getMetaLine(createdAt: string, groupName: string): string {
-  const date = new Date(createdAt)
-  const dateLabel = Number.isNaN(date.getTime()) ? null : formatDateWithWeekday(date)
-  const trimmedGroupName = groupName.trim()
-
-  return [dateLabel, trimmedGroupName].filter(Boolean).join(' · ')
+function getUpdatedAtLabel(updatedAt: string): string | null {
+  const date = new Date(updatedAt)
+  if (Number.isNaN(date.getTime())) return null
+  return `최종 수정 ${formatUpdatedAt(date)}`
 }
 
 // navigator.clipboard requires a secure context (https or localhost), so it's
@@ -91,7 +89,7 @@ function JournalDetailPage() {
     )
   }
 
-  const metaLine = getMetaLine(journal.createdAt, journal.groupName)
+  const updatedAtLabel = getUpdatedAtLabel(journal.updatedAt)
 
   const handleCopy = async (field: CopyField) => {
     const text = field === 'title' ? journal.title : journal.content
@@ -138,31 +136,51 @@ function JournalDetailPage() {
             <h1 className="min-w-0 flex-1 text-title font-semibold text-heading">
               {journal.title.trim() || '제목 없음'}
             </h1>
-            <button
-              type="button"
-              onClick={() => setIsConfirmingDelete(true)}
-              aria-label="일지 삭제"
-              className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
-            >
-              <svg
-                className="h-6 w-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => navigate(`/write/${journal.groupId}?journalId=${journal.id}`)}
+                aria-label="일지 수정"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
               >
-                <path d="M3 6h18" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-              </svg>
-            </button>
+                <svg
+                  className="h-6 w-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsConfirmingDelete(true)}
+                aria-label="일지 삭제"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
+              >
+                <svg
+                  className="h-6 w-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+              </button>
+            </div>
           </div>
-          {metaLine && (
-            <p className="mt-1 text-subhead text-foreground-secondary">{metaLine}</p>
+          {updatedAtLabel && (
+            <p className="mt-1 text-subhead text-foreground-secondary">{updatedAtLabel}</p>
           )}
         </div>
 
