@@ -32,8 +32,10 @@ function SplashScreen() {
           contentPhase === 'show' ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <img src={logo} alt="Lesson Log" className="h-28 w-28 object-contain" />
-        <p className="text-headline font-semibold text-white">Lesson Log</p>
+        <img src={logo} alt="Lesson Log" className="h-[130px] w-[130px] object-contain" />
+        <p className="font-brand text-headline font-medium tracking-wide text-white">
+          Lesson Log
+        </p>
       </div>
     </div>
   )

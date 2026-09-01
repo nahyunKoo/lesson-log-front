@@ -1,0 +1,16 @@
+{
+  "name": "Lesson Log",
+  "short_name": "Lesson Log",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2f7d68",
+  "theme_color": "#2f7d68",
+  "icons": [
+    {
+      "src": "/icons/logo_icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
