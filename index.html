@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>lesson-log</title>
+    <style>
+      /* Matches --color-primary in src/index.css — keep in sync. Paints
+         before any JS/CSS loads, so slower devices (e.g. mobile Safari)
+         never show a white flash before the splash screen mounts. */
+      html,
+      body {
+        background-color: #2f7d68;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
