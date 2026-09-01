@@ -33,7 +33,10 @@ function SplashScreen() {
         }`}
       >
         <img src={logo} alt="Lesson Log" className="h-[130px] w-[130px] object-contain" />
-        <p className="font-brand text-headline font-medium tracking-wide text-white">
+        {/* logo_v3.png has ~30px of transparent padding baked in below the
+            drawn mark, so the flex gap alone reads much wider than it is —
+            pull the text up to compensate without touching the image. */}
+        <p className="font-brand -mt-[26px] text-headline font-medium tracking-wide text-white">
           Lesson Log
         </p>
       </div>
