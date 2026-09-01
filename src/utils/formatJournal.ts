@@ -23,6 +23,15 @@ export function formatDateWithWeekday(date: Date): string {
   return `${month}/${day} (${weekday})`
 }
 
+export function formatUpdatedAt(date: Date): string {
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${month}/${day} ${hours}:${minutes}`
+}
+
 function formatJournalTitle(groupName: string, date: Date): string {
   return `${formatDateWithWeekday(date)} ${groupName.trim()} 수업일지`
 }
@@ -57,7 +66,7 @@ function formatHomeworkLine(
       return range
     })
     .filter((segment): segment is string => Boolean(segment))
-    .join('/')
+    .join(' / ')
 }
 
 function formatStudentBlock(entry: JournalStudentEntry): string {

@@ -17,6 +17,10 @@
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
     sans-serif;
+  /* Rounded system sans for the splash brand wordmark only — distinct from
+     --font-sans used across the rest of the app. ui-rounded/SF Pro Rounded
+     render on Apple platforms; other platforms fall back to a clean sans. */
+  --font-brand: ui-rounded, 'SF Pro Rounded', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --text-title: 1.75rem; /* 28px */
   --text-title--line-height: 1.3;
