@@ -57,7 +57,7 @@ function formatHomeworkLine(
       return range
     })
     .filter((segment): segment is string => Boolean(segment))
-    .join('/')
+    .join(' / ')
 }
 
 function formatStudentBlock(entry: JournalStudentEntry): string {

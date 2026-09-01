@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
@@ -20,6 +20,7 @@ import { formatJournal } from '../../utils/formatJournal'
 import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
 import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
+import { parseDateParam } from '../../utils/weekRange'
 
 function createInitialDraft(student: Student): StudentJournalEntryDraft {
   return {
@@ -45,6 +46,12 @@ interface WriteFormProps {
 
 function WriteForm({ groupId }: WriteFormProps) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  // The date the journal is being written FOR (from the calendar the user
+  // picked it on), distinct from the actual current date — falls back to
+  // today when no date was selected.
+  const [targetDate] = useState(() => parseDateParam(searchParams.get('date')) ?? new Date())
   const [allGroups] = useState(() => getGroups())
   const [group] = useState(() => (groupId ? getGroup(groupId) : undefined))
   const [entries, setEntries] = useState<StudentJournalEntryDraft[]>(() => {
@@ -69,7 +76,7 @@ function WriteForm({ groupId }: WriteFormProps) {
 
   const handleSelectGroup = (nextGroupId: string) => {
     if (!nextGroupId || nextGroupId === groupId) return
-    navigate(`/write/${nextGroupId}`, { replace: true })
+    navigate(`/write/${nextGroupId}${location.search}`, { replace: true })
   }
 
   const handleChangeEntry = (updated: StudentJournalEntryDraft) => {
@@ -99,7 +106,7 @@ function WriteForm({ groupId }: WriteFormProps) {
     }
 
     setMissingProgressNames([])
-    setPreview(formatJournal(group.name, journalEntries, note))
+    setPreview(formatJournal(group.name, journalEntries, note, targetDate))
   }
 
   const handleSave = () => {
@@ -107,7 +114,7 @@ function WriteForm({ groupId }: WriteFormProps) {
 
     const journal: Journal = {
       id: generateId(),
-      createdAt: new Date().toISOString(),
+      createdAt: targetDate.toISOString(),
       groupId: group.id,
       groupName: group.name,
       title: preview.title,
