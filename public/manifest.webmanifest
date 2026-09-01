@@ -7,8 +7,8 @@
   "theme_color": "#2f7d68",
   "icons": [
     {
-      "src": "/icons/logo_v3.png",
-      "sizes": "1024x1024",
+      "src": "/icons/logo_icon.png",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
     }

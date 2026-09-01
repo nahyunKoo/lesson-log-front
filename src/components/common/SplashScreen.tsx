@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import logo from '../../assets/logo_v3.png'
+import logo from '../../assets/logo_v5.png'
 
 type ContentPhase = 'enter' | 'show' | 'hide' | 'done'
 
@@ -28,15 +28,15 @@ function SplashScreen() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-primary">
       <div
-        className={`flex flex-col items-center gap-4 transition-opacity duration-[400ms] ease-in-out ${
+        className={`flex flex-col items-center gap-4 -translate-y-4 transition-opacity duration-[400ms] ease-in-out ${
           contentPhase === 'show' ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <img src={logo} alt="Lesson Log" className="h-[130px] w-[130px] object-contain" />
-        {/* logo_v3.png has ~30px of transparent padding baked in below the
-            drawn mark, so the flex gap alone reads much wider than it is —
-            pull the text up to compensate without touching the image. */}
-        <p className="font-brand -mt-[26px] text-headline font-medium tracking-wide text-white">
+        <img src={logo} alt="Lesson Log" className="h-[170px] w-[170px] object-contain" />
+        {/* logo_v5.png has ~20px of transparent padding baked in below the
+            drawn mark, so the flex gap alone reads wider than it is — pull
+            the text up to compensate without touching the image. */}
+        <p className="font-brand -mt-4 text-headline font-medium tracking-wide text-primary-wash">
           Lesson Log
         </p>
       </div>
