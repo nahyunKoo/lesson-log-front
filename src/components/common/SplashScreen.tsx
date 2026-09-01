@@ -36,7 +36,7 @@ function SplashScreen() {
         {/* logo_v5.png has ~20px of transparent padding baked in below the
             drawn mark, so the flex gap alone reads wider than it is — pull
             the text up to compensate without touching the image. */}
-        <p className="font-brand -mt-4 text-headline font-medium tracking-wide text-primary-wash">
+        <p className="font-brand -mt-8 text-headline font-medium tracking-wide text-primary-wash">
           Lesson Log
         </p>
       </div>
