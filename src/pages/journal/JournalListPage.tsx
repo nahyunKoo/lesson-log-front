@@ -70,6 +70,12 @@ function JournalListPage() {
     setCalendar((current) => ({ weekStart: current.weekStart, filterDate: date }))
   }
 
+  // From the month picker: the date may fall in a different week entirely,
+  // so jump the week view there and filter to that date at the same time.
+  const handleJumpToDate = (date: Date) => {
+    setCalendar({ weekStart: getWeekStart(date), filterDate: date })
+  }
+
   const handleViewAll = () => {
     setCalendar((current) => ({ weekStart: current.weekStart, filterDate: null }))
   }
@@ -89,6 +95,7 @@ function JournalListPage() {
         selectedDate={highlightedDate}
         isViewingAll={isViewingAll}
         onSelectDate={handleSelectDate}
+        onJumpToDate={handleJumpToDate}
         onViewAll={handleViewAll}
         onPrevWeek={handlePrevWeek}
         onNextWeek={handleNextWeek}

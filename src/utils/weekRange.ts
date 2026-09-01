@@ -1,3 +1,5 @@
+const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일']
+
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
@@ -18,6 +20,16 @@ function addDays(date: Date, amount: number): Date {
 
 function getWeekDays(weekStart: Date): Date[] {
   return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
+}
+
+// 6 full weeks (42 days, 월-start) covering the given month plus its
+// leading/trailing days — a fixed grid size keeps the month popover's
+// height stable as the user switches months.
+function getMonthGridDays(year: number, month: number): Date[] {
+  const firstOfMonth = new Date(year, month, 1)
+  const leadingDays = (firstOfMonth.getDay() + 6) % 7
+  const gridStart = addDays(firstOfMonth, -leadingDays)
+  return Array.from({ length: 42 }, (_, index) => addDays(gridStart, index))
 }
 
 function isSameDay(a: Date, b: Date): boolean {
@@ -57,10 +69,12 @@ function parseDateParam(value: string | null): Date | null {
 export {
   addDays,
   formatWeekRangeLabel,
+  getMonthGridDays,
   getWeekDays,
   getWeekStart,
   isSameDay,
   parseDateParam,
   startOfDay,
   toDateParam,
+  WEEKDAY_LABELS,
 }

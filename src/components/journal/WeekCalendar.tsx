@@ -1,12 +1,18 @@
-import { formatWeekRangeLabel, getWeekDays, isSameDay } from '../../utils/weekRange'
-
-const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일']
+import { useEffect, useRef, useState } from 'react'
+import {
+  formatWeekRangeLabel,
+  getWeekDays,
+  isSameDay,
+  WEEKDAY_LABELS,
+} from '../../utils/weekRange'
+import MonthPickerPopover from './MonthPickerPopover'
 
 interface WeekCalendarProps {
   weekStart: Date
   selectedDate: Date | null
   isViewingAll: boolean
   onSelectDate: (date: Date) => void
+  onJumpToDate: (date: Date) => void
   onViewAll: () => void
   onPrevWeek: () => void
   onNextWeek: () => void
@@ -17,12 +23,32 @@ function WeekCalendar({
   selectedDate,
   isViewingAll,
   onSelectDate,
+  onJumpToDate,
   onViewAll,
   onPrevWeek,
   onNextWeek,
 }: WeekCalendarProps) {
   const days = getWeekDays(weekStart)
   const today = new Date()
+
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const pickerContainerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!isPickerOpen) return
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        pickerContainerRef.current &&
+        !pickerContainerRef.current.contains(event.target as Node)
+      ) {
+        setIsPickerOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    return () => document.removeEventListener('mousedown', handlePointerDown)
+  }, [isPickerOpen])
 
   return (
     <div className="border-b border-divider bg-surface px-4 pb-3 pt-3">
@@ -45,7 +71,26 @@ function WeekCalendar({
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </button>
-        <p className="text-subhead font-medium text-heading">{formatWeekRangeLabel(weekStart)}</p>
+        <div ref={pickerContainerRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setIsPickerOpen((open) => !open)}
+            aria-expanded={isPickerOpen}
+            className="rounded-control px-2 py-1 text-subhead font-medium text-heading"
+          >
+            {formatWeekRangeLabel(weekStart)}
+          </button>
+
+          {isPickerOpen && (
+            <MonthPickerPopover
+              initialDate={selectedDate ?? weekStart}
+              onSelectDate={(date) => {
+                onJumpToDate(date)
+                setIsPickerOpen(false)
+              }}
+            />
+          )}
+        </div>
         <button
           type="button"
           onClick={onNextWeek}
@@ -110,7 +155,7 @@ function WeekCalendar({
               : 'border border-divider text-foreground-secondary'
           }`}
         >
-          전체 일지 보기
+          주간 전체 보기
         </button>
       </div>
     </div>
