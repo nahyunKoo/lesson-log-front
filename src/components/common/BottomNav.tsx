@@ -14,7 +14,7 @@ function BottomNav() {
   if (!TOP_LEVEL_PATHS.includes(pathname)) return null
 
   return (
-    <nav className="fixed inset-x-8 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-20 flex gap-1 rounded-full border border-divider bg-surface p-2 shadow-sm">
+    <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-border bg-card px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2">
       {NAV_ITEMS.map((item) => {
         const selected = item.paths.includes(pathname)
 
@@ -22,17 +22,22 @@ function BottomNav() {
           <Link
             key={item.to}
             to={item.to}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2.5 text-body ${
-              selected
-                ? 'bg-primary-wash font-semibold text-primary'
-                : 'font-medium text-foreground-secondary'
+            aria-current={selected ? 'page' : undefined}
+            className={`flex min-h-11 flex-col items-center gap-1 text-caption ${
+              selected ? 'font-semibold text-accent-text' : 'font-medium text-text-muted'
             }`}
           >
-            {item.to === '/home' ? (
-              <UsersIcon className="h-5 w-5" />
-            ) : (
-              <DocumentIcon className="h-5 w-5" />
-            )}
+            <span
+              className={`flex h-[30px] w-14 items-center justify-center rounded-full ${
+                selected ? 'bg-tint' : ''
+              }`}
+            >
+              {item.to === '/home' ? (
+                <UsersIcon className="h-5 w-5" />
+              ) : (
+                <DocumentIcon className="h-5 w-5" />
+              )}
+            </span>
             {item.label}
           </Link>
         )

@@ -1,48 +1,47 @@
 import { Link } from 'react-router-dom'
+import { cardClassName } from '../common/cardStyles'
 import type { Journal } from '../../types/journal'
-import { formatDateWithWeekday } from '../../utils/formatJournal'
+import {
+  getJournalDisplayTitle,
+  getJournalEyebrow,
+  getJournalStudentNames,
+} from '../../utils/journalDisplay'
 
 interface JournalCardProps {
   journal: Journal
 }
 
-function getDateLabel(journal: Journal): string {
-  const date = new Date(journal.createdAt)
-  if (Number.isNaN(date.getTime())) return journal.title.trim() || '날짜 없음'
-  return formatDateWithWeekday(date)
-}
-
-function getSubtitle(journal: Journal): string {
-  const groupName = journal.groupName.trim()
-  if (groupName) return `${groupName} 수업일지`
-  return journal.title.trim() || '제목 없음'
-}
-
 function JournalCard({ journal }: JournalCardProps) {
+  const eyebrow = getJournalEyebrow(journal)
+  const studentNames = getJournalStudentNames(journal)
+
   return (
-    <Link
-      to={`/journal/${journal.id}`}
-      className="flex items-center gap-3 rounded-card border border-divider bg-surface px-4 py-4"
-    >
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate text-headline font-semibold text-heading">
-          {getDateLabel(journal)}
-        </h2>
-        <p className="mt-1 truncate text-footnote text-foreground-secondary">
-          {getSubtitle(journal)}
-        </p>
+    <Link to={`/journal/${journal.id}`} className={cardClassName(false)}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          {eyebrow && (
+            <p className="truncate text-footnote font-semibold text-accent-text">{eyebrow}</p>
+          )}
+          <h2 className="mt-0.5 truncate text-journal-title font-bold text-text">
+            {getJournalDisplayTitle(journal)}
+          </h2>
+          {studentNames && (
+            <p className="mt-0.5 truncate text-callout text-text-muted">{studentNames}</p>
+          )}
+        </div>
+        <svg
+          className="mt-1 h-4 w-4 shrink-0 text-text-faint"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 6l6 6-6 6" />
+        </svg>
       </div>
-      <svg
-        className="h-4 w-4 shrink-0 text-foreground-secondary"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
     </Link>
   )
 }
