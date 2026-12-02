@@ -1,33 +1,64 @@
 import { useState } from 'react'
-import CircularAddButton from '../../components/common/CircularAddButton'
 import EmptyState from '../../components/common/EmptyState'
-import { UsersIcon } from '../../components/common/NavIcons'
+import HeaderActionButton from '../../components/common/HeaderActionButton'
+import PageHeader from '../../components/common/PageHeader'
+import SectionHead from '../../components/common/SectionHead'
 import GroupCard from '../../components/home/GroupCard'
 import { getGroups } from '../../storage/groupStorage'
+import { getTodayWeekday, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
+
+function getTodayHeaderLabel(): string {
+  const today = new Date()
+  const month = today.getMonth() + 1
+  const day = today.getDate()
+  const weekdayLabel = WEEKDAY_FULL_LABEL_BY_VALUE[getTodayWeekday()]
+
+  return `${month}월 ${day}일 ${weekdayLabel}`
+}
 
 function HomePage() {
   const [groups] = useState(() => getGroups())
   const hasGroups = groups.length > 0
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="bg-primary-wash px-4 pb-4 pt-6">
-        <h1 className="flex items-center gap-2 text-title font-semibold text-heading">
-          <UsersIcon className="h-6 w-6" />
-          수업
-        </h1>
-        <p className="mt-1 text-subhead text-foreground-secondary">담당 그룹 {groups.length}개</p>
-      </header>
+  const todayWeekday = getTodayWeekday()
+  const todayGroupCount = groups.filter((group) =>
+    group.schedule?.days.includes(todayWeekday),
+  ).length
+  const totalStudentCount = groups.reduce((sum, group) => sum + group.students.length, 0)
 
-      <main className="flex flex-1 flex-col gap-3 px-4 pb-44 pt-4">
+  return (
+    <div className="flex min-h-screen flex-col bg-bg">
+      <PageHeader
+        eyebrow={getTodayHeaderLabel()}
+        title="수업 관리"
+        subtitle={`오늘 수업 ${todayGroupCount}개 · 전체 학생 ${totalStudentCount}명`}
+        action={
+          <HeaderActionButton to="/group/new" ariaLabel="수업 그룹 추가">
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </HeaderActionButton>
+        }
+      />
+
+      <main className="flex flex-1 flex-col gap-3 px-5 pb-24 pt-1">
+        <SectionHead title="수업 그룹" trailing={`${groups.length}개`} />
+
         {hasGroups ? (
           groups.map((group) => <GroupCard key={group.id} group={group} />)
         ) : (
           <EmptyState title="아직 등록된 그룹이 없습니다" description="새 그룹을 만들어보세요" />
         )}
       </main>
-
-      <CircularAddButton to="/group/new" ariaLabel="그룹 추가" label="그룹 추가" />
     </div>
   )
 }
