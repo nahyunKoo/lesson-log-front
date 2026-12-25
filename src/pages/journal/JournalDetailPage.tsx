@@ -1,18 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import {
-  floatingActionBarClassName,
-  primaryActionButtonClassName,
-  secondaryActionButtonClassName,
-} from '../../components/common/detailActionStyles'
+import ClassFlower from '../../components/flower/ClassFlower'
+import BottomBar, {
+  BottomBarPrimaryButton,
+  BottomBarSecondaryButton,
+} from '../../components/layout/BottomBar'
+import Card from '../../components/layout/Card'
+import Screen from '../../components/layout/Screen'
+import ScreenHeader from '../../components/layout/ScreenHeader'
+import Section from '../../components/layout/Section'
+import { getGroup } from '../../storage/groupStorage'
 import { deleteJournal, getJournal } from '../../storage/journalStorage'
+import type { Journal } from '../../types/journal'
 import { formatUpdatedAt } from '../../utils/formatJournal'
+import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
+import { parseDateParam } from '../../utils/weekRange'
 
 type CopyField = 'title' | 'content'
 
 interface CopyStatus {
   field: CopyField
   ok: boolean
+}
+
+// design-spec.md 4-2: a journal belongs to the class day its classDate says,
+// not the moment it was actually saved (createdAt).
+function getJournalClassDate(journal: Journal): Date {
+  return parseDateParam(journal.classDate) ?? new Date(journal.createdAt)
+}
+
+function formatBigDate(date: Date): string {
+  return `${date.getMonth() + 1}월 ${date.getDate()}일`
 }
 
 function getUpdatedAtLabel(updatedAt: string): string | null {
@@ -62,6 +80,79 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return copyWithExecCommand(text)
 }
 
+function BackIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+function EditIcon() {
+  return (
+    <svg
+      className="h-[18px] w-[18px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    </svg>
+  )
+}
+
+function DeleteIcon() {
+  return (
+    <svg
+      className="h-[18px] w-[18px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
+  )
+}
+
+function CopyIcon() {
+  return (
+    <svg
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  )
+}
+
 function JournalDetailPage() {
   const { journalId } = useParams<{ journalId: string }>()
   const navigate = useNavigate()
@@ -80,15 +171,23 @@ function JournalDetailPage() {
 
   if (!journal) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
-        <p className="text-body text-foreground-secondary">일지를 찾을 수 없습니다.</p>
-        <Link to="/journal" className="text-body font-semibold text-primary">
-          업무일지 목록으로 돌아가기
-        </Link>
-      </div>
+      <Screen>
+        <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+          <p className="text-lg-sm font-semibold text-lg-ink-faint">일지를 찾을 수 없어요</p>
+          <Link to="/journal" className="text-lg-sm font-bold text-lg-action">
+            일지 목록으로 돌아가기
+          </Link>
+        </div>
+      </Screen>
     )
   }
 
+  const group = getGroup(journal.groupId)
+  const color = group?.color ?? 'lav'
+  const classDate = getJournalClassDate(journal)
+  const weekdayLabel = WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(classDate)]
+  const timeLabel = group?.schedule ? `${group.schedule.startTime} – ${group.schedule.endTime}` : null
+  const subtitle = [weekdayLabel, journal.groupName, timeLabel].filter(Boolean).join(' · ')
   const updatedAtLabel = getUpdatedAtLabel(journal.updatedAt)
 
   const handleCopy = async (field: CopyField) => {
@@ -99,7 +198,7 @@ function JournalDetailPage() {
     if (clearStatusTimeoutRef.current !== undefined) {
       window.clearTimeout(clearStatusTimeoutRef.current)
     }
-    clearStatusTimeoutRef.current = window.setTimeout(() => setCopyStatus(null), 2000)
+    clearStatusTimeoutRef.current = window.setTimeout(() => setCopyStatus(null), 1500)
   }
 
   const handleDelete = () => {
@@ -107,142 +206,101 @@ function JournalDetailPage() {
     navigate('/journal')
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="flex items-center px-2 py-3">
-        <button
-          type="button"
-          onClick={() => navigate('/journal')}
-          aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
-        >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        </button>
-      </div>
+  const copyLabel = (field: CopyField, defaultLabel: string): string => {
+    if (copyStatus?.field !== field) return defaultLabel
+    return copyStatus.ok ? '복사됐어요' : '복사 실패'
+  }
 
-      <main className="flex flex-col gap-6 px-4 pb-32">
-        <div>
-          <div className="flex items-start justify-between gap-2">
-            <h1 className="min-w-0 flex-1 text-title font-semibold text-heading">
-              {journal.title.trim() || '제목 없음'}
-            </h1>
-            <div className="flex shrink-0 items-center gap-1">
+  return (
+    <Screen bottom="bar">
+      <div className="rise">
+        <ScreenHeader
+          back={
+            <button
+              type="button"
+              onClick={() => navigate('/journal')}
+              aria-label="뒤로가기"
+              className="lg-float flex h-11 w-11 items-center justify-center rounded-full text-lg-ink-sub"
+            >
+              <BackIcon />
+            </button>
+          }
+          right={
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => navigate(`/write/${journal.groupId}?journalId=${journal.id}`)}
                 aria-label="일지 수정"
-                className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
+                className="lg-float flex h-11 w-11 items-center justify-center rounded-full text-lg-ink-sub"
               >
-                <svg
-                  className="h-6 w-6"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                </svg>
+                <EditIcon />
               </button>
               <button
                 type="button"
                 onClick={() => setIsConfirmingDelete(true)}
                 aria-label="일지 삭제"
-                className="flex h-11 w-11 shrink-0 items-center justify-center text-foreground-secondary"
+                className="lg-float flex h-11 w-11 items-center justify-center rounded-full text-lg-danger"
               >
-                <svg
-                  className="h-6 w-6"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 6h18" />
-                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M10 11v6" />
-                  <path d="M14 11v6" />
-                </svg>
+                <DeleteIcon />
               </button>
             </div>
-          </div>
-          {updatedAtLabel && (
-            <p className="mt-1 text-subhead text-foreground-secondary">{updatedAtLabel}</p>
-          )}
-        </div>
-
-        <div className="rounded-card border border-divider bg-surface px-4 py-4">
-          <pre className="whitespace-pre-wrap break-words font-sans text-body text-heading">
-            {journal.content.trim() || '내용이 없습니다.'}
-          </pre>
-        </div>
-      </main>
-
-      <div className={floatingActionBarClassName}>
-        {isConfirmingDelete ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-center text-footnote text-foreground-secondary">
-              정말 이 일지를 삭제하시겠어요?
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setIsConfirmingDelete(false)}
-                className={`${secondaryActionButtonClassName} flex-1`}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="flex h-12 flex-1 items-center justify-center rounded-control bg-heading text-body font-semibold text-background"
-              >
-                삭제
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {copyStatus && (
-              <p className="text-center text-footnote text-foreground-secondary">
-                {copyStatus.ok
-                  ? `✓ ${copyStatus.field === 'title' ? '제목' : '본문'}이 복사되었습니다.`
-                  : '복사에 실패했습니다.'}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => handleCopy('title')}
-                className={`${secondaryActionButtonClassName} flex-1`}
-              >
-                제목 복사
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCopy('content')}
-                className={`${primaryActionButtonClassName} flex-1`}
-              >
-                본문 복사
-              </button>
-            </div>
-          </div>
-        )}
+          }
+          title={formatBigDate(classDate)}
+          subtitle={subtitle}
+          flower={<ClassFlower color={color} state="bloom" size={48} />}
+        />
       </div>
-    </div>
+
+      <Section title="제목">
+        <div className="rise" style={{ animationDelay: '0.05s' }}>
+          <Card size="md">
+            <p className="whitespace-pre-wrap break-words text-lg-md text-lg-ink" style={{ lineHeight: 1.65 }}>
+              {journal.title}
+            </p>
+          </Card>
+        </div>
+      </Section>
+
+      <Section title="본문" hint={updatedAtLabel ?? undefined}>
+        <div className="rise" style={{ animationDelay: '0.1s' }}>
+          <Card size="md">
+            <p className="whitespace-pre-wrap break-words text-lg-md text-lg-ink" style={{ lineHeight: 1.65 }}>
+              {journal.content}
+            </p>
+          </Card>
+        </div>
+      </Section>
+
+      <BottomBar>
+        {isConfirmingDelete ? (
+          <>
+            <BottomBarSecondaryButton onClick={() => setIsConfirmingDelete(false)}>
+              취소
+            </BottomBarSecondaryButton>
+            <BottomBarSecondaryButton tone="danger" onClick={handleDelete}>
+              정말 삭제
+            </BottomBarSecondaryButton>
+          </>
+        ) : (
+          <>
+            <BottomBarSecondaryButton
+              onClick={() => handleCopy('title')}
+              className="flex items-center justify-center gap-1.5"
+            >
+              <CopyIcon />
+              {copyLabel('title', '제목 복사')}
+            </BottomBarSecondaryButton>
+            <BottomBarPrimaryButton
+              onClick={() => handleCopy('content')}
+              className="flex items-center justify-center gap-1.5"
+            >
+              <CopyIcon />
+              {copyLabel('content', '본문 복사')}
+            </BottomBarPrimaryButton>
+          </>
+        )}
+      </BottomBar>
+    </Screen>
   )
 }
 
