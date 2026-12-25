@@ -11,6 +11,9 @@ interface TodayCardProps {
   group: Group
   state: FlowerState
   today: Date
+  // design-spec.md 3장/5-2: 일지를 막 저장하고 돌아온 직후 한 번만, 이 카드의
+  // 꽃이 피는 연출(bloomIn + 꽃잎 톡)을 재생한다. state가 'bloom'이 아니면 무시.
+  justBloomed?: boolean
 }
 
 // 학생 이름 줄이 한 줄을 넘지 않게 — 3명부터는 앞 2명만 쓰고 "외 N명"으로
@@ -28,7 +31,7 @@ function formatStudentNames(students: Student[]): string {
 // 그룹 수정으로 이동한다 — 안에 "일지 쓰기"라는 또 다른 링크가 있어 진짜
 // <a> 하나로 감쌀 수 없으므로(중첩 링크는 올바른 HTML이 아니다), 바깥은
 // role="link"인 div로 두고 안쪽 WriteJournalLink 클릭은 버블링을 막는다.
-function TodayCard({ group, state, today }: TodayCardProps) {
+function TodayCard({ group, state, today, justBloomed = false }: TodayCardProps) {
   const navigate = useNavigate()
   const color = group.color ?? 'lav'
   const schedule = group.schedule
@@ -55,7 +58,12 @@ function TodayCard({ group, state, today }: TodayCardProps) {
       <Card size="lg" orb={getTodayOrbGradient(color)} className="w-64">
         <div className="flex items-start gap-3">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center">
-            <ClassFlower color={color} state={state} size={56} />
+            <ClassFlower
+              color={color}
+              state={state}
+              size={56}
+              justBloomed={state === 'bloom' && justBloomed}
+            />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
             <span className="text-lg-sm font-bold text-lg-ink-faint">{group.name}</span>
@@ -81,7 +89,7 @@ function TodayCard({ group, state, today }: TodayCardProps) {
           {state === 'bloom' && (
             <div className="flex min-h-[46px] items-center gap-1 text-lg-sm font-bold text-lg-ink-faint">
               <span aria-hidden="true">✓</span>
-              <span>일지 작성 완료</span>
+              <span>{justBloomed ? '일지 작성 완료 · 꽃이 피었어요' : '일지 작성 완료'}</span>
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { useState, type UIEvent } from 'react'
+import { useEffect, useRef, useState, type UIEvent } from 'react'
 import Chip from '../../components/layout/Chip'
 import Card from '../../components/layout/Card'
 import HScroll from '../../components/layout/HScroll'
@@ -10,7 +10,8 @@ import TodayCard from '../../components/home/TodayCard'
 import WeekTile from '../../components/home/WeekTile'
 import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
-import { getFlowerState } from '../../utils/flowerState'
+import { consumeJustBloomed, type JustBloomed } from '../../storage/justBloomed'
+import { countRemainingJournals, getFlowerState } from '../../utils/flowerState'
 import {
   getDaysUntilWeekday,
   getTodayWeekday,
@@ -18,7 +19,7 @@ import {
   WEEKDAY_LABEL_BY_VALUE,
   WEEKDAY_ORDER,
 } from '../../utils/scheduleOptions'
-import { addDays, startOfDay } from '../../utils/weekRange'
+import { addDays, startOfDay, toDateParam } from '../../utils/weekRange'
 import type { Group } from '../../types/group'
 
 const TODAY_CARD_WIDTH = 256
@@ -32,6 +33,18 @@ function HomePage() {
   const [groups] = useState(() => getGroups())
   const [journals] = useState(() => getJournals())
   const [todayPage, setTodayPage] = useState(0)
+  const [justBloomed, setJustBloomedState] = useState<JustBloomed | null>(null)
+  const hasConsumedJustBloomed = useRef(false)
+
+  // design-spec.md 3장: 저장 직후 수업 탭으로 돌아왔을 때 딱 한 번만 그 카드의
+  // 꽃이 피는 연출을 재생한다 — sessionStorage를 읽자마자 지워, 다시 들렀을 땐
+  // 평소의 정지된 꽃으로 돌아온다. 읽기(지우기 포함)는 렌더가 아닌 effect에서,
+  // ref로 한 번만 실행되게 막아 StrictMode의 effect 2회 실행에도 값을 잃지 않는다.
+  useEffect(() => {
+    if (hasConsumedJustBloomed.current) return
+    hasConsumedJustBloomed.current = true
+    setJustBloomedState(consumeJustBloomed())
+  }, [])
 
   const now = new Date()
   const today = startOfDay(now)
@@ -42,7 +55,9 @@ function HomePage() {
     .map((group) => ({ group, state: getFlowerState(group, today, now, journals) }))
     .sort((a, b) => a.group.schedule!.startTime.localeCompare(b.group.schedule!.startTime))
 
-  const remainingCount = todayClasses.filter(({ state }) => state === 'bud').length
+  // design-spec.md 5-2: "남은 일지 N" = 오늘 수업 중 아직 못 쓴 것(bud) + 지난
+  // 수업 중 놓친 것(missed)의 합.
+  const remainingCount = countRemainingJournals(groups, journals, today, now)
 
   // design-spec.md 5-3 ②: "이번 주" — 요일마다 따로가 아니라 그룹당 카드 1개.
   // 오늘 수업이 있는 그룹은 '오늘' 섹션에 이미 나오니 빼고, 남은 그룹마다
@@ -117,7 +132,15 @@ function HomePage() {
         <Section title="오늘" hint={todayHint}>
           <HScroll onScroll={handleTodayScroll}>
             {todayClasses.map(({ group, state }) => (
-              <TodayCard key={group.id} group={group} state={state} today={today} />
+              <TodayCard
+                key={group.id}
+                group={group}
+                state={state}
+                today={today}
+                justBloomed={
+                  justBloomed?.groupId === group.id && justBloomed.date === toDateParam(today)
+                }
+              />
             ))}
           </HScroll>
         </Section>

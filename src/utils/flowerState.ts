@@ -1,7 +1,8 @@
 import type { FlowerState } from '../components/flower/ClassFlower'
 import type { Group } from '../types/group'
 import type { Journal } from '../types/journal'
-import { isSameDay } from './weekRange'
+import { getWeekdayOf } from './scheduleOptions'
+import { addDays, isSameDay, parseDateParam } from './weekRange'
 
 function combineDateAndTime(date: Date, time: string): Date {
   const [hours, minutes] = time.split(':').map(Number)
@@ -10,12 +11,16 @@ function combineDateAndTime(date: Date, time: string): Date {
   return result
 }
 
-// design-spec.md 4-2: written journals are matched to a class day by
-// `createdAt`'s date (there's no `classDate` field yet — out of scope here,
-// only needed once the 일지 tab's past-day calendar is redesigned).
+// design-spec.md 4-2: a journal belongs to the class day its classDate says,
+// not the moment it was actually saved (createdAt) — so writing the next day
+// still lands the flower/calendar on the day the class happened.
+function getJournalClassDate(journal: Journal): Date {
+  return parseDateParam(journal.classDate) ?? new Date(journal.createdAt)
+}
+
 export function getFlowerState(group: Group, date: Date, now: Date, journals: Journal[]): FlowerState {
   const written = journals.some(
-    (journal) => journal.groupId === group.id && isSameDay(new Date(journal.createdAt), date),
+    (journal) => journal.groupId === group.id && isSameDay(getJournalClassDate(journal), date),
   )
   if (written) return 'bloom'
   if (!group.schedule) return 'sprout'
@@ -24,4 +29,33 @@ export function getFlowerState(group: Group, date: Date, now: Date, journals: Jo
   if (now < end) return 'sprout'
   if (isSameDay(date, now)) return 'bud'
   return 'missed'
+}
+
+// "지난 기록" 목록이 과거를 훑는 범위(JournalListPage.RECENT_LOOKBACK_DAYS)와
+// 맞춘, 남은 일지 집계가 거슬러 올라가는 한도.
+const REMAINING_LOOKBACK_DAYS = 21
+
+// design-spec.md 5-2: 수업 탭 "남은 일지 N" 칩 — 오늘 수업 중 아직 못 쓴 것(bud)과
+// 지난 수업 중 놓친 것(missed)을 합친 수.
+export function countRemainingJournals(
+  groups: Group[],
+  journals: Journal[],
+  today: Date,
+  now: Date,
+): number {
+  let count = 0
+
+  for (const group of groups) {
+    if (!group.schedule) continue
+
+    for (let offset = 0; offset <= REMAINING_LOOKBACK_DAYS; offset += 1) {
+      const date = addDays(today, -offset)
+      if (!group.schedule.days.includes(getWeekdayOf(date))) continue
+
+      const state = getFlowerState(group, date, now, journals)
+      if (state === 'bud' || state === 'missed') count += 1
+    }
+  }
+
+  return count
 }
