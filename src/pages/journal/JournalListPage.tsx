@@ -135,7 +135,7 @@ function JournalListPage() {
         />
       </div>
 
-      <div className="mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
+      <div className="relative z-10 mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
         <WeekCalendar
           weekStart={weekStart}
           selectedDate={selectedDate}
