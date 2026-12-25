@@ -45,3 +45,25 @@ export function getFlowerPalette(color: GroupColor): FlowerPalette {
 export function getGroupColorByIndex(index: number): GroupColor {
   return GROUP_COLOR_ORDER[index % GROUP_COLOR_ORDER.length]
 }
+
+// design-spec.md 5-3: 오늘 카드 orb의 "다음 색" — 팔레트 순서상 바로 다음 반 색.
+export function getNextGroupColor(color: GroupColor): GroupColor {
+  const index = GROUP_COLOR_ORDER.indexOf(color)
+  return GROUP_COLOR_ORDER[(index + 1) % GROUP_COLOR_ORDER.length]
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const value = hex.replace('#', '')
+  const r = parseInt(value.slice(0, 2), 16)
+  const g = parseInt(value.slice(2, 4), 16)
+  const b = parseInt(value.slice(4, 6), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+// design-spec.md 5-3: 오늘 카드 오른쪽 위 모서리 그라데이션(.orb) — 반 색 90% →
+// 다음 반 색 50%(55% 지점) → 투명(72% 지점).
+export function getTodayOrbGradient(color: GroupColor): string {
+  const base = getFlowerPalette(color)
+  const next = getFlowerPalette(getNextGroupColor(color))
+  return `radial-gradient(circle at 40% 40%, ${hexToRgba(base.base, 0.9)} 0%, ${hexToRgba(next.base, 0.5)} 55%, transparent 72%)`
+}

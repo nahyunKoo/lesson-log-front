@@ -1,48 +1,59 @@
-import { Link, useLocation } from 'react-router-dom'
-import { DocumentIcon, UsersIcon } from './NavIcons'
+import { useLocation } from 'react-router-dom'
+import { DocumentIcon, HomeIcon } from './NavIcons'
+import FloatingNav from '../layout/FloatingNav'
 
-const NAV_ITEMS: { to: string; label: string; paths: string[] }[] = [
-  { to: '/home', label: '수업', paths: ['/', '/home'] },
-  { to: '/journal', label: '일지', paths: ['/journal'] },
-]
+const TOP_LEVEL_PATHS = ['/', '/home', '/journal']
 
-const TOP_LEVEL_PATHS = NAV_ITEMS.flatMap((item) => item.paths)
+function PlusIcon() {
+  return (
+    <svg
+      className="h-[26px] w-[26px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
 
+// design-spec.md 5-2: 수업/일지 탭이 공유하는 하단 떠 있는 탭 + FAB. 탭에 따라
+// FAB 목적지가 바뀐다(수업 → /group/new, 일지 → /write).
 function BottomNav() {
   const { pathname } = useLocation()
 
   if (!TOP_LEVEL_PATHS.includes(pathname)) return null
 
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-border bg-card px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2">
-      {NAV_ITEMS.map((item) => {
-        const selected = item.paths.includes(pathname)
+  const isJournalTab = pathname === '/journal'
 
-        return (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-current={selected ? 'page' : undefined}
-            className={`flex min-h-11 flex-col items-center gap-1 text-caption ${
-              selected ? 'font-semibold text-accent-text' : 'font-medium text-text-muted'
-            }`}
-          >
-            <span
-              className={`flex h-[30px] w-14 items-center justify-center rounded-full ${
-                selected ? 'bg-tint' : ''
-              }`}
-            >
-              {item.to === '/home' ? (
-                <UsersIcon className="h-5 w-5" />
-              ) : (
-                <DocumentIcon className="h-5 w-5" />
-              )}
-            </span>
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
+  return (
+    <FloatingNav
+      tabs={[
+        {
+          key: 'home',
+          to: '/home',
+          label: '수업',
+          icon: <HomeIcon className="h-5 w-5" />,
+          active: !isJournalTab,
+        },
+        {
+          key: 'journal',
+          to: '/journal',
+          label: '일지',
+          icon: <DocumentIcon className="h-5 w-5" />,
+          active: isJournalTab,
+        },
+      ]}
+      fab={{
+        to: isJournalTab ? '/write' : '/group/new',
+        label: isJournalTab ? '일지 작성' : '수업 그룹 추가',
+        icon: <PlusIcon />,
+      }}
+    />
   )
 }
 
