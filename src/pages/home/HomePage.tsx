@@ -12,12 +12,13 @@ import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { getFlowerState } from '../../utils/flowerState'
 import {
+  getDaysUntilWeekday,
   getTodayWeekday,
   WEEKDAY_FULL_LABEL_BY_VALUE,
   WEEKDAY_LABEL_BY_VALUE,
   WEEKDAY_ORDER,
 } from '../../utils/scheduleOptions'
-import { addDays, getWeekStart, isSameDay, startOfDay, toDateParam } from '../../utils/weekRange'
+import { addDays, startOfDay } from '../../utils/weekRange'
 import type { Group } from '../../types/group'
 
 const TODAY_CARD_WIDTH = 256
@@ -35,7 +36,6 @@ function HomePage() {
   const now = new Date()
   const today = startOfDay(now)
   const todayWeekday = getTodayWeekday()
-  const tomorrow = addDays(today, 1)
 
   const todayClasses = groups
     .filter((group) => group.schedule?.days.includes(todayWeekday))
@@ -44,22 +44,40 @@ function HomePage() {
 
   const remainingCount = todayClasses.filter(({ state }) => state === 'bud').length
 
-  const weekStart = getWeekStart(today)
-  const weekClasses: { group: Group; date: Date; dayLabel: string }[] = []
+  // design-spec.md 5-3 ②: "이번 주" — 요일마다 따로가 아니라 그룹당 카드 1개.
+  // 오늘 수업이 있는 그룹은 '오늘' 섹션에 이미 나오니 빼고, 남은 그룹마다
+  // 가장 가까운 다음 수업일로 가까운 순 정렬한다. 둘째 줄은 "가장 가까운
+  // 다음 수업 · 수업 요일 전체"(요일이 하나뿐이면 요일 목록은 생략).
+  const weekGroups: { group: Group; nextDate: Date; caption: string }[] = []
   for (const group of groups) {
-    if (!group.schedule) continue
-    for (const day of group.schedule.days) {
-      const date = addDays(weekStart, WEEKDAY_ORDER.indexOf(day))
-      if (date <= today) continue
-      const dayLabel = isSameDay(date, tomorrow) ? '내일' : WEEKDAY_LABEL_BY_VALUE[day]
-      weekClasses.push({ group, date, dayLabel })
+    const schedule = group.schedule
+    if (!schedule || schedule.days.includes(todayWeekday)) continue
+
+    let nextDay = schedule.days[0]
+    let nextDaysUntil = 7
+    for (const day of schedule.days) {
+      const daysUntil = getDaysUntilWeekday(day, todayWeekday)
+      if (daysUntil < nextDaysUntil) {
+        nextDaysUntil = daysUntil
+        nextDay = day
+      }
     }
+
+    const nextDate = addDays(today, nextDaysUntil)
+    const nextDayLabel = nextDaysUntil === 1 ? '내일' : WEEKDAY_LABEL_BY_VALUE[nextDay]
+    const timeLabel = `${nextDayLabel} ${schedule.startTime}`
+    const allDaysLabel = WEEKDAY_ORDER.filter((day) => schedule.days.includes(day))
+      .map((day) => WEEKDAY_LABEL_BY_VALUE[day])
+      .join('·')
+    const caption = schedule.days.length > 1 ? `${timeLabel} · ${allDaysLabel}` : timeLabel
+
+    weekGroups.push({ group, nextDate, caption })
   }
-  weekClasses.sort(
-    (a, b) =>
-      a.date.getTime() - b.date.getTime() ||
-      a.group.schedule!.startTime.localeCompare(b.group.schedule!.startTime),
-  )
+  weekGroups.sort((a, b) => a.nextDate.getTime() - b.nextDate.getTime())
+
+  // design-spec.md 5-3: 시간표가 없는 그룹은 "오늘"에도 "이번 주"에도 나올 길이
+  // 없어 그룹 상세로 들어갈 방법이 없었다 — "시간 미정" 섹션으로 보여준다.
+  const unscheduledGroups = groups.filter((group) => !group.schedule)
 
   const handleTodayScroll = (event: UIEvent<HTMLDivElement>) => {
     const index = Math.round(
@@ -105,16 +123,21 @@ function HomePage() {
         </Section>
       )}
 
-      {weekClasses.length > 0 && (
+      {weekGroups.length > 0 && (
         <Section title="이번 주" hint="가까운 순">
           <TileGrid>
-            {weekClasses.map(({ group, date, dayLabel }) => (
-              <WeekTile
-                key={`${group.id}-${toDateParam(date)}`}
-                group={group}
-                dayLabel={dayLabel}
-                time={group.schedule!.startTime}
-              />
+            {weekGroups.map(({ group, caption }) => (
+              <WeekTile key={group.id} group={group} caption={caption} />
+            ))}
+          </TileGrid>
+        </Section>
+      )}
+
+      {unscheduledGroups.length > 0 && (
+        <Section title="시간 미정">
+          <TileGrid>
+            {unscheduledGroups.map((group) => (
+              <WeekTile key={group.id} group={group} caption="시간 미정" />
             ))}
           </TileGrid>
         </Section>

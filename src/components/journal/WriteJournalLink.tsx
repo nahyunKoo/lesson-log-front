@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
+import type { MouseEvent } from 'react'
 
 interface WriteJournalLinkProps {
   to: string
+  /** 카드 전체가 클릭 가능한 곳(TodayCard)에서 바깥 클릭으로 전파되지 않게
+   *  막는 용도. 기본 쓰임(일지 탭 등)에서는 필요 없다. */
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 function PencilIcon() {
@@ -41,10 +45,11 @@ function ArrowIcon() {
 
 // design-spec.md 5-3/5-4 (12-a): 수업 탭 오늘 카드(bud)와 일지 탭 작성 전
 // 카드가 함께 쓰는 "일지 쓰기" 줄. 전체 폭, 위 구분선 + 여백 14, 배경 없음.
-function WriteJournalLink({ to }: WriteJournalLinkProps) {
+function WriteJournalLink({ to, onClick }: WriteJournalLinkProps) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       className="flex items-center justify-between pt-3.5"
       style={{ borderTop: '1px solid var(--color-lg-divider-card)' }}
     >

@@ -46,24 +46,16 @@ export function getGroupColorByIndex(index: number): GroupColor {
   return GROUP_COLOR_ORDER[index % GROUP_COLOR_ORDER.length]
 }
 
-// design-spec.md 5-3: 오늘 카드 orb의 "다음 색" — 팔레트 순서상 바로 다음 반 색.
-export function getNextGroupColor(color: GroupColor): GroupColor {
-  const index = GROUP_COLOR_ORDER.indexOf(color)
-  return GROUP_COLOR_ORDER[(index + 1) % GROUP_COLOR_ORDER.length]
+// design-spec.md 5-3: 오늘 카드 오른쪽 위 모서리 그라데이션(.orb) — 반 색마다
+// 정해둔 두 색 조합. getTodayOrbGradient는 이 표만 읽는다.
+export const TODAY_ORB: Record<GroupColor, { from: string; to: string }> = {
+  lav: { from: 'rgba(178,152,231,.9)', to: 'rgba(245,184,213,.5)' },
+  pink: { from: 'rgba(245,184,213,.95)', to: 'rgba(248,201,168,.5)' },
+  sky: { from: 'rgba(150,205,220,.95)', to: 'rgba(178,152,231,.45)' },
+  peach: { from: 'rgba(246,185,150,.95)', to: 'rgba(247,220,143,.55)' },
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const value = hex.replace('#', '')
-  const r = parseInt(value.slice(0, 2), 16)
-  const g = parseInt(value.slice(2, 4), 16)
-  const b = parseInt(value.slice(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-// design-spec.md 5-3: 오늘 카드 오른쪽 위 모서리 그라데이션(.orb) — 반 색 90% →
-// 다음 반 색 50%(55% 지점) → 투명(72% 지점).
 export function getTodayOrbGradient(color: GroupColor): string {
-  const base = getFlowerPalette(color)
-  const next = getFlowerPalette(getNextGroupColor(color))
-  return `radial-gradient(circle at 40% 40%, ${hexToRgba(base.base, 0.9)} 0%, ${hexToRgba(next.base, 0.5)} 55%, transparent 72%)`
+  const { from, to } = TODAY_ORB[color]
+  return `radial-gradient(circle at 40% 40%, ${from}, ${to} 55%, rgba(255,255,255,0) 72%)`
 }
