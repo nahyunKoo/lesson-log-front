@@ -22,21 +22,46 @@
    * pages outside the redesign's scope (group detail, add group, write,
    * journal detail, etc.), which still read the original tokens above.
    */
-  --color-bg: #f6f7f6;
+
+  /* Redesign Color Tokens — Cotton Candy Skies */
+
+  --color-bg: #f8f8fa;
   --color-card: #ffffff;
-  --color-tint: #eaf2ef;
-  --color-tint-strong: #d3e6df;
-  --color-accent: #2f7d68;
-  --color-accent-text: #24624f;
-  --color-text: #1c2120;
-  --color-text-sub: #3d4442;
-  --color-text-muted: #5f6664;
-  --color-text-faint: #9aa19f;
-  --color-border: #e6e9e7;
-  --color-hairline: #eef0ef;
-  --color-chip: #f0f2f1;
+
+  /* Pastel palette */
+  --color-tint: #f0eafb;
+  --color-tint-strong: #e4d9f7;
+
+  --color-accent: #b298e7;
+  --color-accent-text: #7255a9;
+
+  --color-secondary: #b8e3e9;
+  --color-secondary-strong: #d9f0f3;
+
+  --color-pink: #f5b8d5;
+  --color-pink-soft: #fceaf3;
+
+  --color-pink-light: #f9bedd;
+  --color-pink-light-soft: #fdf0f7;
+
+  /* Text */
+  --color-text: #24232a;
+  --color-text-sub: #555361;
+  --color-text-muted: #858391;
+  --color-text-faint: #aaa8b2;
+
+  /* Border & Surface */
+  --color-border: #eae8ef;
+  --color-hairline: #f1eff4;
+  --color-chip: #f5f3f8;
+
+  /* Status */
   --color-warn-bg: #fbeedd;
   --color-warn-text: #8a4b0f;
+
+  /* Shadow */
+  --shadow-fab: 0 4px 12px rgb(178 152 231 / 0.22);
+
 
   /* Typography */
   --font-sans:
@@ -80,6 +105,229 @@
   --radius-inner: 12px;
   --radius-button: 14px;
   --shadow-fab: 0 4px 12px rgb(47 125 104 / 0.25);
+
+  /*
+   * ===== "최종 3" glass/flower redesign (design-spec.md, current version) =====
+   * This replaces the direction of the tokens/components added just above
+   * (the mint/accent "card/tint/accent/..." set), but per the spec's own
+   * instruction ("기존 토큰은 지우지 말 것") nothing above is removed or
+   * reused — everything here is new, under a dedicated `lg-` prefix, so it
+   * can never collide with any existing token regardless of its name.
+   */
+
+  /* 2-1. Color */
+  --color-lg-ink: #2b2433; /* 본문 글자 */
+  --color-lg-ink-sub: #4a4255; /* 보조 글자(부제, 섹션 제목) */
+  --color-lg-ink-faint: #6f667a; /* 흐린 글자(시간 범위, 학생 이름, 안내) */
+  --color-lg-ink-disabled: #aaa2b3; /* 비활성 아이콘/탭 */
+  --color-lg-dot-upcoming: #d6cede; /* 예정 점(캘린더) */
+  --color-lg-action: #6e1d48; /* 행동 글자, FAB 아이콘, "지난 일지 쓰기" */
+  --color-lg-accent: #b0557f; /* 분홍 강조 글자/아이콘(일지 쓰기 줄) */
+  --color-lg-dot-pending: #e27aaa; /* 남은 일지 점 */
+  --color-lg-dot-week: #b298e7; /* 이번 주 기록 점 */
+  --color-lg-highlight: rgba(245, 184, 213, 0.75); /* 형광펜 밑줄 */
+  --color-lg-divider-card: rgba(214, 143, 180, 0.3); /* 구분선(카드 안) */
+  --color-lg-divider-list: rgba(170, 162, 179, 0.25); /* 목록 구분선 */
+
+  /* Not real "colors" in the Tailwind utility sense (a gradient, a ring
+     shadow) — kept as plain custom properties instead of --color-lg-*. */
+  --lg-bg-gradient: linear-gradient(165deg, #fdf6ef 0%, #fbeee9 45%, #f6e6ee 100%);
+  --lg-dot-pending-ring: 0 0 0 3px rgba(226, 122, 170, 0.2);
+
+  /* 2-4. Radius (999px pill reuses Tailwind's built-in rounded-full) */
+  --radius-lg-xl: 30px; /* 오늘 카드, 일지 '작성 전' 카드 */
+  --radius-lg-lg: 22px; /* 캘린더 띠, 지난 기록 목록 */
+  --radius-lg-md: 20px; /* 이번 주 카드, 완료 줄 */
+  --radius-lg-sm: 16px; /* 캘린더 선택된 날 */
+
+  /* 2-5. Typography */
+  --text-lg-2xl: 2.75rem; /* 44px — 날짜 제목 */
+  --text-lg-2xl--line-height: 1;
+  --text-lg-xl: 2.375rem; /* 38px — 카드 큰 시간 */
+  --text-lg-xl--line-height: 1.05;
+  --text-lg-lg: 1rem; /* 16px — 날짜 부제, 섹션 제목 */
+  --text-lg-md: 0.9375rem; /* 15px — 이번 주 카드 반 이름 */
+  --text-lg-sm: 0.8125rem; /* 13px — 반 이름 라벨, 시간 범위/학생 이름, 칩·탭 라벨 */
+  --text-lg-xs: 0.75rem; /* 12px — 섹션 안내, "내일 15:00" */
+  --text-lg-2xs: 0.6875rem; /* 11px — "화 · 목 · 3명" */
+}
+
+/* 2-3. Glass surfaces */
+@layer components {
+  /* 모든 카드 (오늘 카드, 이번 주 카드, 캘린더, 완료 줄, 일지 카드, 지난 기록 목록) */
+  .lg-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      0 12px 28px -16px rgba(150, 95, 110, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  /* 떠 있는 요소: 상단 칩, 하단 탭 바 */
+  .lg-float {
+    background: rgba(255, 255, 255, 0.52);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      0 14px 34px -14px rgba(150, 95, 110, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  /* + 버튼 */
+  .lg-glass-strong {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 10px 24px -10px rgba(150, 95, 110, 0.32),
+      inset 0 1px 0 #fff;
+  }
+  /* 흰 알약 버튼 (수업 탭 '일지 쓰기', 활성 탭) */
+  .lg-solidpill {
+    background: #fff;
+    box-shadow: 0 6px 14px -8px rgba(150, 95, 110, 0.35);
+  }
+}
+
+/* 3. Animations */
+@keyframes drift1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(28px, 22px) scale(1.08);
+  }
+}
+@keyframes drift2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-24px, 30px) scale(0.94);
+  }
+}
+@keyframes drift3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18px, -26px) scale(1.06);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes spin {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes bloomIn {
+  0% {
+    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+.sway {
+  animation: sway 3.6s ease-in-out infinite;
+} /* 새싹·봉오리 */
+.spin {
+  animation: spin 6s ease-in-out infinite;
+} /* 핀 꽃의 꽃잎 */
+.bloomIn {
+  animation: bloomIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+} /* 막 피어날 때 1회 */
+.pop {
+  animation: pop 1.1s ease-out both;
+  pointer-events: none;
+} /* 꽃잎 톡 */
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+} /* 등장, 요소마다 delay .05s~ */
+.orb {
+  animation: breathe 6s ease-in-out infinite;
+} /* 오늘 카드 모서리 그라데이션 */
+.nudge {
+  animation: nudge 1.8s ease-in-out infinite;
+} /* 일지 쓰기 화살표 */
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .orb,
+  .nudge,
+  .blob,
+  .sway,
+  .spin,
+  .bloomIn,
+  .pop {
+    animation: none !important;
+  }
 }
 
 @layer base {
