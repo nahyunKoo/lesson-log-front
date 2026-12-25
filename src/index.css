@@ -128,17 +128,30 @@
   --color-lg-highlight: rgba(245, 184, 213, 0.75); /* 형광펜 밑줄 */
   --color-lg-divider-card: rgba(214, 143, 180, 0.3); /* 구분선(카드 안) */
   --color-lg-divider-list: rgba(170, 162, 179, 0.25); /* 목록 구분선 */
+  --color-lg-ink-muted: #8f869a; /* 선택형 묶음(SegmentedPills)에서 선택 안 된 글자 — 5-5 */
+  --color-lg-danger: #b35a6e; /* 하단 버튼 바의 삭제 글자 — 5-5 */
 
   /* Not real "colors" in the Tailwind utility sense (a gradient, a ring
      shadow) — kept as plain custom properties instead of --color-lg-*. */
   --lg-bg-gradient: linear-gradient(165deg, #fdf6ef 0%, #fbeee9 45%, #f6e6ee 100%);
   --lg-dot-pending-ring: 0 0 0 3px rgba(226, 122, 170, 0.2);
 
-  /* 2-4. Radius (999px pill reuses Tailwind's built-in rounded-full) */
-  --radius-lg-xl: 30px; /* 오늘 카드, 일지 '작성 전' 카드 */
-  --radius-lg-lg: 22px; /* 캘린더 띠, 지난 기록 목록 */
-  --radius-lg-md: 20px; /* 이번 주 카드, 완료 줄 */
-  --radius-lg-sm: 16px; /* 캘린더 선택된 날 */
+  /* 2-4. Radius (3단계 + 알약). 999px pill은 Tailwind 기본 rounded-full 재사용.
+     Tailwind 기본 테마에 이미 --radius-sm/md/lg(4/6/8px)가 있어서 그 이름을 그대로
+     덮어쓰면 다른 화면의 rounded-sm 등 기존 쓰임새가 전부 바뀌어 버림 → lg- 접두어로 분리. */
+  --radius-lg-sm: 20px; /* 작은 카드: 이번 주 카드, 학생 카드, 완료 줄, 캘린더 띠·목록 카드 */
+  --radius-lg-md: 24px; /* 보통 카드: 일지 쓰기 학생 입력 카드, 텍스트 카드 */
+  --radius-lg-lg: 30px; /* 큰 카드: 오늘 카드, 작성 전 카드 */
+  --radius-lg-sheet: 32px; /* 아래에서 올라오는 시트의 위 모서리 */
+  --radius-lg-cell: 16px; /* 캘린더 날짜 칸, 입력칸 */
+
+  /* 2-7. 간격 (화면 코드는 이 토큰과 layout/ 컴포넌트만 쓰고 숫자를 직접 쓰지 않음) */
+  --spacing-lg-screen-x: 20px; /* 화면 좌우 여백 */
+  --spacing-lg-section: 12px; /* 섹션 안 요소 사이, 카드와 카드 사이 */
+  --spacing-lg-section-gap: 24px; /* 섹션과 다음 섹션 사이 */
+  --spacing-lg-header-top: 20px; /* 화면 맨 위 ~ 윗줄 */
+  --spacing-lg-header: 16px; /* 윗줄 ~ 큰 제목, 큰 제목 ~ 첫 섹션 */
+  --spacing-lg-bottom-safe: 120px; /* 하단 탭/버튼 바에 가리지 않는 본문 아래 여백 */
 
   /* 2-5. Typography */
   --text-lg-2xl: 2.75rem; /* 44px — 날짜 제목 */
@@ -188,6 +201,21 @@
   .lg-solidpill {
     background: #fff;
     box-shadow: 0 6px 14px -8px rgba(150, 95, 110, 0.35);
+  }
+
+  /* 위 네 개(2-3)는 명세 원문 그대로. 아래 둘은 5-0 레이아웃 컴포넌트(HScroll, Field)
+     구현에 필요해서 추가한 보조 클래스로, 2-3의 "모든 카드/떠 있는 요소" 정의는 아님. */
+  .lg-noscrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .lg-noscrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .lg-field {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 2px rgba(150, 95, 110, 0.08);
   }
 }
 
