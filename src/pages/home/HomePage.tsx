@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type UIEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import BouquetScene from '../../components/home/BouquetScene'
+import SelectedGroupInfo from '../../components/home/SelectedGroupInfo'
+import WeekPill from '../../components/home/WeekPill'
 import Chip from '../../components/layout/Chip'
 import Card from '../../components/layout/Card'
 import HScroll from '../../components/layout/HScroll'
@@ -6,12 +9,11 @@ import Screen from '../../components/layout/Screen'
 import ScreenHeader from '../../components/layout/ScreenHeader'
 import Section from '../../components/layout/Section'
 import TileGrid from '../../components/layout/TileGrid'
-import TodayCard from '../../components/home/TodayCard'
 import WeekTile from '../../components/home/WeekTile'
 import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { consumeJustBloomed, type JustBloomed } from '../../storage/justBloomed'
-import { countRemainingJournals, getFlowerState } from '../../utils/flowerState'
+import { countRemainingJournals, getFlowerState, pickDefaultSelectedGroupId } from '../../utils/flowerState'
 import {
   getDaysUntilWeekday,
   getTodayWeekday,
@@ -19,11 +21,13 @@ import {
   WEEKDAY_LABEL_BY_VALUE,
   WEEKDAY_ORDER,
 } from '../../utils/scheduleOptions'
-import { addDays, startOfDay, toDateParam } from '../../utils/weekRange'
+import { addDays, startOfDay } from '../../utils/weekRange'
 import type { Group } from '../../types/group'
 
-const TODAY_CARD_WIDTH = 256
-const TODAY_CARD_GAP = 12
+// 새싹(sprout) 상태의 남은 시간 문구가 1분마다 갱신되게 — 이 값 자체는 쓰지
+// 않고, setInterval이 바뀔 때마다 리렌더만 일으켜 `now = new Date()`를 다시
+// 계산하게 한다.
+const CLOCK_TICK_MS = 60_000
 
 function getTodayTitle(date: Date): string {
   return `${date.getMonth() + 1}월 ${date.getDate()}일`
@@ -32,9 +36,18 @@ function getTodayTitle(date: Date): string {
 function HomePage() {
   const [groups] = useState(() => getGroups())
   const [journals] = useState(() => getJournals())
-  const [todayPage, setTodayPage] = useState(0)
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
   const [justBloomed, setJustBloomedState] = useState<JustBloomed | null>(null)
+  const [, setClockTick] = useState(0)
   const hasConsumedJustBloomed = useRef(false)
+
+  // design-spec.md 꽃병 영역: 새싹 상태의 남은 시간 문구를 1분마다 갱신 — 값
+  // 자체는 쓰지 않고, 바뀔 때마다 리렌더만 일으켜 `now = new Date()`를 다시
+  // 계산하게 한다.
+  useEffect(() => {
+    const id = setInterval(() => setClockTick((tick) => tick + 1), CLOCK_TICK_MS)
+    return () => clearInterval(id)
+  }, [])
 
   // design-spec.md 3장: 저장 직후 수업 탭으로 돌아왔을 때 딱 한 번만 그 카드의
   // 꽃이 피는 연출을 재생한다 — sessionStorage를 읽자마자 지워, 다시 들렀을 땐
@@ -94,27 +107,22 @@ function HomePage() {
   // 없어 그룹 상세로 들어갈 방법이 없었다 — "시간 미정" 섹션으로 보여준다.
   const unscheduledGroups = groups.filter((group) => !group.schedule)
 
-  const handleTodayScroll = (event: UIEvent<HTMLDivElement>) => {
-    const index = Math.round(
-      event.currentTarget.scrollLeft / (TODAY_CARD_WIDTH + TODAY_CARD_GAP),
-    )
-    setTodayPage(Math.min(Math.max(index, 0), Math.max(todayClasses.length - 1, 0)))
-  }
-
-  const todayHint =
-    todayClasses.length <= 1
-      ? undefined
-      : todayPage === 0
-        ? '옆으로 넘겨 보기'
-        : `${todayPage + 1} / ${todayClasses.length}`
+  // design-spec.md 꽃병 영역: 처음 진입 시 기본 선택(일지 안 쓴 반 > 다음 수업
+  // > 마지막 수업). 점을 누르면 그 뒤로는 이 state가 그대로 고정된다.
+  const effectiveSelectedId = selectedGroupId ?? pickDefaultSelectedGroupId(todayClasses)
+  const selectedEntry = todayClasses.find((entry) => entry.group.id === effectiveSelectedId) ?? null
 
   return (
     <Screen bottom="tabs">
       <ScreenHeader
         right={
-          remainingCount > 0 && (
+          remainingCount > 0 ? (
             <Chip dotColor="var(--color-lg-dot-pending)" dotShadow="var(--lg-dot-pending-ring)">
               남은 일지 {remainingCount}
+            </Chip>
+          ) : (
+            <Chip dotColor="var(--color-lg-dot-journal-done)" dotShadow="var(--lg-dot-journal-done-ring)">
+              일지 모두 씀
             </Chip>
           )
         }
@@ -129,31 +137,39 @@ function HomePage() {
           </Card>
         </div>
       ) : (
-        <Section title="오늘" hint={todayHint}>
-          <HScroll onScroll={handleTodayScroll}>
-            {todayClasses.map(({ group, state }) => (
-              <TodayCard
-                key={group.id}
-                group={group}
-                state={state}
+        <div className="mt-lg-section-gap">
+          <BouquetScene
+            classes={todayClasses}
+            selectedGroupId={effectiveSelectedId}
+            onSelect={setSelectedGroupId}
+            today={today}
+            justBloomed={justBloomed}
+          />
+          {selectedEntry && (
+            <div className="mt-2">
+              <SelectedGroupInfo
+                group={selectedEntry.group}
+                state={selectedEntry.state}
+                now={now}
                 today={today}
-                justBloomed={
-                  justBloomed?.groupId === group.id && justBloomed.date === toDateParam(today)
-                }
               />
-            ))}
-          </HScroll>
-        </Section>
+            </div>
+          )}
+        </div>
       )}
 
       {weekGroups.length > 0 && (
-        <Section title="이번 주" hint="가까운 순">
-          <TileGrid>
+        <section className="mt-lg-section-gap">
+          <div className="mb-2 flex items-end justify-between">
+            <h2 className="text-lg-lg font-extrabold text-lg-ink-sub">이번 주</h2>
+            <span className="text-lg-xs text-lg-ink-faint">가까운 순</span>
+          </div>
+          <HScroll>
             {weekGroups.map(({ group, caption }) => (
-              <WeekTile key={group.id} group={group} caption={caption} />
+              <WeekPill key={group.id} group={group} caption={caption} />
             ))}
-          </TileGrid>
-        </Section>
+          </HScroll>
+        </section>
       )}
 
       {unscheduledGroups.length > 0 && (

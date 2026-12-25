@@ -60,6 +60,22 @@ export function countRemainingJournals(
   return count
 }
 
+// 꽃병 영역: 처음 진입 시 기본 선택 — 일지 안 쓴 반(bud) > 다음 수업(가장 가까운
+// sprout, 수업 중 포함) > 마지막 수업 순. `classes`는 시작 시간 오름차순이어야 한다.
+export function pickDefaultSelectedGroupId(
+  classes: { group: Group; state: FlowerState }[],
+): string | null {
+  if (classes.length === 0) return null
+
+  const unwritten = classes.find((entry) => entry.state === 'bud')
+  if (unwritten) return unwritten.group.id
+
+  const upcoming = classes.find((entry) => entry.state === 'sprout')
+  if (upcoming) return upcoming.group.id
+
+  return classes[classes.length - 1].group.id
+}
+
 // design-spec.md 4-3: 그날 작성 완료된 일지들의 반 색을, 수업 시작 시간 순으로 모은 배열.
 // 주간 띠(WeekCalendar)와 월 선택 팝오버(MonthPickerPopover) 양쪽의 날짜 꽃/점 표시가 같이 쓴다.
 export function getDayFlowerColors(day: Date, groups: Group[], journals: Journal[]): GroupColor[] {

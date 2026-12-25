@@ -125,6 +125,8 @@
   --color-lg-accent: #b0557f; /* 분홍 강조 글자/아이콘(일지 쓰기 줄) */
   --color-lg-dot-pending: #e27aaa; /* 남은 일지 점 */
   --color-lg-dot-week: #b298e7; /* 이번 주 기록 점 */
+  --color-lg-dot-journal-done: #8cbf86; /* 수업 탭 "일지 모두 씀" 칩 점 */
+  --color-lg-dot-band-idle: #cfc8d6; /* 꽃병 띠 위, 선택 안 된 점 */
   --color-lg-highlight: rgba(245, 184, 213, 0.75); /* 형광펜 밑줄 */
   --color-lg-divider-card: rgba(214, 143, 180, 0.3); /* 구분선(카드 안) */
   --color-lg-divider-list: rgba(170, 162, 179, 0.25); /* 목록 구분선 */
@@ -142,6 +144,8 @@
      shadow) — kept as plain custom properties instead of --color-lg-*. */
   --lg-bg-gradient: linear-gradient(165deg, #fdf6ef 0%, #fbeee9 45%, #f6e6ee 100%);
   --lg-dot-pending-ring: 0 0 0 3px rgba(226, 122, 170, 0.2);
+  --lg-dot-journal-done-ring: 0 0 0 3px rgba(140, 191, 134, 0.22);
+  --lg-dot-band-selected-ring: 0 0 0 4px rgba(143, 134, 154, 0.18);
   --lg-calendar-glass-bg: linear-gradient(160deg, rgba(255, 250, 251, 0.74), rgba(253, 240, 244, 0.62));
   --lg-calendar-glass-blur: blur(24px) saturate(140%);
   --lg-calendar-glass-shadow: 0 18px 40px -18px rgba(150, 95, 110, 0.35);
@@ -161,7 +165,8 @@
   --spacing-lg-section-gap: 24px; /* 섹션과 다음 섹션 사이 */
   --spacing-lg-header-top: calc(20px + env(safe-area-inset-top)); /* 화면 맨 위(상태 표시줄 아래) ~ 윗줄 */
   --spacing-lg-header: 16px; /* 윗줄 ~ 큰 제목, 큰 제목 ~ 첫 섹션 */
-  --spacing-lg-bottom-safe: 120px; /* 하단 탭/버튼 바에 가리지 않는 본문 아래 여백 */
+  /* docs/bouquet-spec.md 8: 110 + safe-area-inset-bottom — 하단 탭/버튼 바에 가리지 않는 본문 아래 여백 */
+  --spacing-lg-bottom-safe: calc(110px + env(safe-area-inset-bottom));
 
   /* 2-5. Typography */
   --text-lg-2xl: 2.75rem; /* 44px — 날짜 제목 */

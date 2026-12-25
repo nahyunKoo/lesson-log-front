@@ -8,7 +8,8 @@ interface WriteJournalLinkProps {
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
-function PencilIcon() {
+// export: 꽃병 영역의 선택한 반 정보(가운데 정렬 버전)도 같은 연필 아이콘을 쓴다.
+export function PencilIcon() {
   return (
     <svg
       className="h-4 w-4 shrink-0"
