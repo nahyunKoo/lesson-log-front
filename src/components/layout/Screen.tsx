@@ -21,9 +21,8 @@ interface BlobConfig {
   bottom?: number
 }
 
-// design-spec.md 2-6: 화면 공통 배경 색 덩어리 3개. pointer-events 없음.
+// design-spec.md 2-6: 화면 공통 배경 색 덩어리 2개. pointer-events 없음.
 const BLOBS: BlobConfig[] = [
-  { size: 300, color: 'rgba(178,152,231,.32)', blur: 18, duration: 18, keyframe: 'drift1', left: -90, top: 120 },
   { size: 320, color: 'rgba(245,184,213,.36)', blur: 20, duration: 22, keyframe: 'drift2', right: -120, top: -40 },
   { size: 280, color: 'rgba(248,201,168,.32)', blur: 22, duration: 20, keyframe: 'drift3', right: -60, bottom: 80 },
 ]
