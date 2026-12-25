@@ -1,5 +1,5 @@
 import type { FlowerState } from '../components/flower/ClassFlower'
-import type { Group } from '../types/group'
+import type { Group, GroupColor } from '../types/group'
 import type { Journal } from '../types/journal'
 import { getWeekdayOf } from './scheduleOptions'
 import { addDays, isSameDay, parseDateParam } from './weekRange'
@@ -58,4 +58,15 @@ export function countRemainingJournals(
   }
 
   return count
+}
+
+// design-spec.md 4-3: 그날 작성 완료된 일지들의 반 색을, 수업 시작 시간 순으로 모은 배열.
+// 주간 띠(WeekCalendar)와 월 선택 팝오버(MonthPickerPopover) 양쪽의 날짜 꽃/점 표시가 같이 쓴다.
+export function getDayFlowerColors(day: Date, groups: Group[], journals: Journal[]): GroupColor[] {
+  return journals
+    .filter((journal) => isSameDay(new Date(journal.createdAt), day))
+    .map((journal) => ({ group: groups.find((group) => group.id === journal.groupId) }))
+    .filter((entry): entry is { group: Group } => Boolean(entry.group))
+    .sort((a, b) => (a.group.schedule?.startTime ?? '').localeCompare(b.group.schedule?.startTime ?? ''))
+    .map((entry) => entry.group.color ?? 'lav')
 }
