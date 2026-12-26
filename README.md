@@ -9,7 +9,13 @@
 - Tailwind CSS v4
 - ESLint
 
-> 현재는 기본 프로젝트 골격만 갖춘 상태입니다. 화면/기능/데이터 저장 로직은 아직 구현되지 않았습니다.
+> 현재 선생님용 화면이 있고, 데이터는 브라우저의 `localStorage`에 저장합니다.
+
+## Docs
+
+- [제품 기획안](docs/product-plan.md) — 무엇을 왜 만드는지, 첫 버전 범위, 서버와 나누는 일
+- [코드 기준](docs/code-guide.md) — 폴더, 데이터, 주석, PR 규칙
+- [기존 디자인 명세](docs/design-spec.md) — 기획안과 겹치면 기획안이 우선
 
 ## Getting Started
 
