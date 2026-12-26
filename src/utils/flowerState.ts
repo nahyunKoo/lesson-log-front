@@ -1,4 +1,4 @@
-import type { FlowerState } from '../components/flower/ClassFlower'
+import type { FlowerState } from '../types/flower'
 import type { Group, GroupColor } from '../types/group'
 import type { Journal } from '../types/journal'
 import { getWeekdayOf } from './scheduleOptions'

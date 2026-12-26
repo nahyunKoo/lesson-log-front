@@ -1,8 +1,10 @@
 import { Fragment, useState } from 'react'
 import { CalendarFlower } from '../../components/flower/CalendarFlower'
-import { ClassFlower, type FlowerState } from '../../components/flower/ClassFlower'
-import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE } from '../../components/flower/palette'
+import { ClassFlower } from '../../components/flower/ClassFlower'
+import { GROUP_COLOR_PALETTE } from '../../components/flower/palette'
+import type { FlowerState } from '../../types/flower'
 import type { GroupColor } from '../../types/group'
+import { GROUP_COLOR_ORDER } from '../../utils/groupColor'
 
 // Temporary demo page (design-spec.md 6장 3단계) — not linked from any nav,
 // just a throwaway screen to eyeball all states/colors in one place before

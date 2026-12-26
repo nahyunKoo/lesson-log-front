@@ -1,7 +1,8 @@
-import { ClassFlower, type FlowerState } from '../flower/ClassFlower'
+import { ClassFlower } from '../flower/ClassFlower'
 import { Card } from '../layout/Card'
 import { Chip } from '../layout/Chip'
 import { WriteJournalLink } from './WriteJournalLink'
+import type { FlowerState } from '../../types/flower'
 import type { Group } from '../../types/group'
 import { toDateParam } from '../../utils/weekRange'
 

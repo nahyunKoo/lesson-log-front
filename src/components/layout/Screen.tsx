@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type ScreenBottomSpacing = 'tabs' | 'bar' | 'none'
+type ScreenBottomSpacing = 'tabs' | 'bar' | 'none'
 
 interface ScreenProps {
   children: ReactNode

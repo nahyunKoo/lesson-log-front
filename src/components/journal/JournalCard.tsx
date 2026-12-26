@@ -15,7 +15,7 @@ export function JournalCard({ journal }: JournalCardProps) {
   const group = getGroup(journal.groupId)
   const color = group?.color ?? 'lav'
   const timeLabel = group?.schedule?.startTime ?? ''
-  const studentNames = getJournalStudentNames(journal)
+  const studentNames = getJournalStudentNames(journal, group)
 
   return (
     <Link to={`/journal/${journal.id}`} className="block">

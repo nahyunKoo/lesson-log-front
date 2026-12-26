@@ -1,4 +1,5 @@
-import { ClassFlower, type FlowerState } from '../flower/ClassFlower'
+import { ClassFlower } from '../flower/ClassFlower'
+import type { FlowerState } from '../../types/flower'
 import type { Group } from '../../types/group'
 import { toDateParam } from '../../utils/weekRange'
 import type { JustBloomed } from '../../storage/justBloomed'

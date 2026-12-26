@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-export type CardSize = 'sm' | 'md' | 'lg'
+type CardSize = 'sm' | 'md' | 'lg'
 
 // design-spec.md 2-7 "카드 크기 3종": 안쪽 여백 · 모서리.
 const SIZE_CLASS: Record<CardSize, string> = {

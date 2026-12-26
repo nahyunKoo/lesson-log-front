@@ -1,4 +1,4 @@
-export interface SegmentedPillsOption<T extends string> {
+interface SegmentedPillsOption<T extends string> {
   value: T
   label: string
 }

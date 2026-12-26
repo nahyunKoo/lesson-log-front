@@ -47,7 +47,7 @@ export function RecentJournalRow({ item, isLast }: RecentJournalRowProps) {
     const { journal } = item
     const group = getGroup(journal.groupId)
     const color = group?.color ?? 'lav'
-    const studentNames = getJournalStudentNames(journal)
+    const studentNames = getJournalStudentNames(journal, group)
 
     return (
       <Link to={`/journal/${journal.id}`} className={rowClassName} style={rowStyle}>

@@ -5,7 +5,7 @@ import {
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
-import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE, getGroupColorByIndex } from '../../components/flower/palette'
+import { GROUP_COLOR_PALETTE } from '../../components/flower/palette'
 import { MultiChipGroup } from '../../components/home/MultiChipGroup'
 import { StudentCard, type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, getGroups, updateGroup } from '../../storage/groupStorage'
@@ -13,6 +13,7 @@ import type { Group, GroupColor, GroupSchedule, Student, Weekday } from '../../t
 import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
 import { WEEKDAY_OPTIONS } from '../../utils/scheduleOptions'
+import { GROUP_COLOR_ORDER, getGroupColorByIndex } from '../../utils/groupColor'
 
 function createDraftStudent(): DraftStudent {
   return {

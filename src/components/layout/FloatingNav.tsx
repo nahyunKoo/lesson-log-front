@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
-export interface FloatingNavTab {
+interface FloatingNavTab {
   key: string
   to: string
   label: string
@@ -9,7 +9,7 @@ export interface FloatingNavTab {
   active: boolean
 }
 
-export interface FloatingNavFab {
+interface FloatingNavFab {
   to: string
   label: string
   icon: ReactNode

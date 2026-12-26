@@ -28,15 +28,27 @@ export default defineConfig([
       ],
     },
   },
-  {
-    files: ['src/{types,utils,storage,components}/**/*.{ts,tsx}'],
+  ...[
+    { folder: 'types', banned: ['utils', 'storage', 'components', 'pages'] },
+    { folder: 'utils', banned: ['storage', 'components', 'pages'] },
+    { folder: 'storage', banned: ['components', 'pages'] },
+    { folder: 'components', banned: ['pages'] },
+  ].map(({ folder, banned }) => ({
+    files: [`src/${folder}/**/*.{ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['**/pages/**'], message: 'pages는 src/App.tsx에서만 import합니다.' }] },
+        {
+          patterns: [
+            {
+              group: banned.map((name) => `**/${name}/**`),
+              message: `${folder}에서는 ${banned.join(', ')}를 import하지 않아요. docs/code-guide.md 1장을 보세요.`,
+            },
+          ],
+        },
       ],
     },
-  },
+  })),
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/storage/**'],

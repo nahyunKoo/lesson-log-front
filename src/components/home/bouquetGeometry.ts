@@ -4,7 +4,6 @@ import type { CSSProperties } from 'react'
 // 밖), 높이 340. 아래 모든 좌표는 이 scene의 왼쪽 위 기준 px다.
 export const SCENE_WIDTH = 390
 export const SCENE_HEIGHT = 340
-export const SCENE_CENTER_X = 195
 
 // docs/bouquet-spec.md 2: 둥근 띠 — 원 중심/반지름/각도 범위.
 export const BAND_CENTER = { x: 195, y: 200 }
@@ -14,7 +13,7 @@ export const BAND_ARC_MAX_DEG = 128
 export const BAND_DOT_CUT_DEG = 5
 
 // docs/bouquet-spec.md 3: 수업 수별 띠 위 점 각도(시간순, 왼쪽이 음수).
-export const DOT_ANGLES_BY_COUNT: Record<number, number[]> = {
+const DOT_ANGLES_BY_COUNT: Record<number, number[]> = {
   1: [0],
   2: [-42, 42],
   3: [-58, 0, 58],
@@ -33,7 +32,7 @@ interface FlowerSpec {
   otherSize: number
 }
 
-export const FLOWER_SPEC_BY_COUNT: Record<number, FlowerSpec> = {
+const FLOWER_SPEC_BY_COUNT: Record<number, FlowerSpec> = {
   1: { theta: [0], length: [18], selectedSize: 132, otherSize: 0 },
   2: { theta: [-24, 24], length: [14, 14], selectedSize: 142, otherSize: 122 },
   3: { theta: [-36, 0, 36], length: [8, 20, 6], selectedSize: 142, otherSize: 118 },
@@ -67,7 +66,7 @@ export function angleToPoint(
   return { x: centerX + radius * Math.sin(rad), y: centerY - radius * Math.cos(rad) }
 }
 
-export interface DotLabelPlacement {
+interface DotLabelPlacement {
   x: number
   y: number
   transform: string

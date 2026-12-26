@@ -15,7 +15,7 @@ const SEMESTER_NUMBERS: Record<Semester, number> = {
   second: 2,
 }
 
-export function formatDateWithWeekday(date: Date): string {
+function formatDateWithWeekday(date: Date): string {
   const month = date.getMonth() + 1
   const day = date.getDate()
   const weekday = WEEKDAY_LABELS[date.getDay()]

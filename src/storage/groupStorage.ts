@@ -7,7 +7,7 @@ import type {
   Student,
   Textbook,
 } from '../types/group'
-import { getGroupColorByIndex } from '../components/flower/palette'
+import { getGroupColorByIndex } from '../utils/groupColor'
 
 const STORAGE_KEY = 'lesson-log:groups'
 

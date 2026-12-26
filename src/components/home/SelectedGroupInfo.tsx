@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PencilIcon } from '../journal/WriteJournalLink'
-import type { FlowerState } from '../flower/ClassFlower'
+import type { FlowerState } from '../../types/flower'
 import type { Group } from '../../types/group'
 import { formatClassTimeStatus } from '../../utils/classTimeStatus'
 import { formatStudentNames } from '../../utils/formatStudentNames'

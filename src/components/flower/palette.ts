@@ -1,6 +1,6 @@
 import type { GroupColor } from '../../types/group'
 
-export interface FlowerPalette {
+interface FlowerPalette {
   name: string
   base: string
   tint: string
@@ -34,28 +34,6 @@ export const FADED_LEAF_GRADIENT = { tint: '#e8eee6', base: '#cfd8cc' }
 export const FADED_STEM_COLOR = '#b9c2b7'
 export const STAMEN_COLOR = '#f6c45a'
 
-// Auto-assignment order for groups with no color yet: lav → pink → sky →
-// peach → lav … by group array index (groupStorage reads through this).
-export const GROUP_COLOR_ORDER: GroupColor[] = ['lav', 'pink', 'sky', 'peach']
-
 export function getFlowerPalette(color: GroupColor): FlowerPalette {
   return GROUP_COLOR_PALETTE[color]
-}
-
-export function getGroupColorByIndex(index: number): GroupColor {
-  return GROUP_COLOR_ORDER[index % GROUP_COLOR_ORDER.length]
-}
-
-// design-spec.md 5-3: 오늘 카드 오른쪽 위 모서리 그라데이션(.orb) — 반 색마다
-// 정해둔 두 색 조합. getTodayOrbGradient는 이 표만 읽는다.
-export const TODAY_ORB: Record<GroupColor, { from: string; to: string }> = {
-  lav: { from: 'rgba(178,152,231,.9)', to: 'rgba(245,184,213,.5)' },
-  pink: { from: 'rgba(245,184,213,.95)', to: 'rgba(248,201,168,.5)' },
-  sky: { from: 'rgba(150,205,220,.95)', to: 'rgba(178,152,231,.45)' },
-  peach: { from: 'rgba(246,185,150,.95)', to: 'rgba(247,220,143,.55)' },
-}
-
-export function getTodayOrbGradient(color: GroupColor): string {
-  const { from, to } = TODAY_ORB[color]
-  return `radial-gradient(circle at 40% 40%, ${from}, ${to} 55%, rgba(255,255,255,0) 72%)`
 }
