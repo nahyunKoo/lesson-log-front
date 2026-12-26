@@ -122,7 +122,7 @@ function WhiteFlower({
 // docs/design/bouquet-reference: 잎가지·작은 흰 꽃 (z 2) — 반별 꽃보다 먼저
 // (뒤에) 그려서 꽃다발 바닥을 채운다. 가닥 끝점·잎·흰 꽃 위치는 전부 참고
 // 파일의 실제 좌표를 그대로 옮긴 것(공식으로 재계산하지 않음).
-function Greenery() {
+export function Greenery() {
   return (
     <svg
       className="pointer-events-none absolute left-0 top-0"
@@ -158,5 +158,3 @@ function Greenery() {
     </svg>
   )
 }
-
-export default Greenery

@@ -7,7 +7,7 @@ interface BottomBarProps {
 
 // design-spec.md 5-0/5-5: 하위 화면의 하단 버튼 바. 메인 화면 하단 탭과 같은 글라스
 // 바 모양(알약 사이 4)이고, 바 뒤로 배경이 비치지 않게 아래쪽에 옅은 그라데이션을 깐다.
-function BottomBar({ children, className = '' }: BottomBarProps) {
+export function BottomBar({ children, className = '' }: BottomBarProps) {
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-20 pb-lg-nav-bottom pt-6"
@@ -19,8 +19,6 @@ function BottomBar({ children, className = '' }: BottomBarProps) {
     </div>
   )
 }
-
-export default BottomBar
 
 type BottomBarButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 

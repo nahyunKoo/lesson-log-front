@@ -7,8 +7,8 @@ import {
   SEMESTER_OPTIONS,
   TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL,
 } from '../../utils/schoolLevelOptions'
-import ChipGroup from '../common/ChipGroup'
-import MultiChipGroup from './MultiChipGroup'
+import { ChipGroup } from '../common/ChipGroup'
+import { MultiChipGroup } from './MultiChipGroup'
 
 export interface DraftStudent {
   id: string
@@ -27,7 +27,7 @@ interface StudentCardProps {
   onDelete: () => void
 }
 
-function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }: StudentCardProps) {
+export function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }: StudentCardProps) {
   const gradeOptions = student.schoolLevel
     ? GRADE_OPTIONS_BY_SCHOOL_LEVEL[student.schoolLevel].map((grade) => ({
         value: grade,
@@ -151,5 +151,3 @@ function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }
     </div>
   )
 }
-
-export default StudentCard

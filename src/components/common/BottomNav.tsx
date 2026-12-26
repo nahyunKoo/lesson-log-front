@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { DocumentIcon, HomeIcon } from './NavIcons'
-import FloatingNav from '../layout/FloatingNav'
+import { FloatingNav } from '../layout/FloatingNav'
 
 const TOP_LEVEL_PATHS = ['/', '/home', '/journal']
 
@@ -23,7 +23,7 @@ function PlusIcon() {
 
 // design-spec.md 5-2: 수업/일지 탭이 공유하는 하단 떠 있는 탭 + FAB. 탭에 따라
 // FAB 목적지가 바뀐다(수업 → /group/new, 일지 → /write).
-function BottomNav() {
+export function BottomNav() {
   const { pathname } = useLocation()
 
   if (!TOP_LEVEL_PATHS.includes(pathname)) return null
@@ -56,5 +56,3 @@ function BottomNav() {
     />
   )
 }
-
-export default BottomNav

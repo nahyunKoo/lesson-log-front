@@ -6,7 +6,7 @@ interface ChipGroupProps<T extends string | number> {
   onChange: (value: T) => void
 }
 
-function ChipGroup<T extends string | number>({ options, value, onChange }: ChipGroupProps<T>) {
+export function ChipGroup<T extends string | number>({ options, value, onChange }: ChipGroupProps<T>) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((option) => {
@@ -26,5 +26,3 @@ function ChipGroup<T extends string | number>({ options, value, onChange }: Chip
     </div>
   )
 }
-
-export default ChipGroup

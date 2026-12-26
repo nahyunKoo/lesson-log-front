@@ -9,7 +9,7 @@ interface SproutProps {
 }
 
 // design-spec.md 부록 A-1 — 수업 전.
-function Sprout({ color, size = 40, animate = true }: SproutProps) {
+export function Sprout({ color, size = 40, animate = true }: SproutProps) {
   const palette = getFlowerPalette(color)
   const filterId = useId()
   const gradientId = useId()
@@ -97,5 +97,3 @@ function Sprout({ color, size = 40, animate = true }: SproutProps) {
     </svg>
   )
 }
-
-export default Sprout

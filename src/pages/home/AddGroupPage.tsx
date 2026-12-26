@@ -6,8 +6,8 @@ import {
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
 import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE, getGroupColorByIndex } from '../../components/flower/palette'
-import MultiChipGroup from '../../components/home/MultiChipGroup'
-import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
+import { MultiChipGroup } from '../../components/home/MultiChipGroup'
+import { StudentCard, type DraftStudent } from '../../components/home/StudentCard'
 import { addGroup, getGroup, getGroups, updateGroup } from '../../storage/groupStorage'
 import type { Group, GroupColor, GroupSchedule, Student, Weekday } from '../../types/group'
 import { generateId } from '../../utils/generateId'
@@ -48,7 +48,7 @@ function buildSchedule(
   return { days, startTime, endTime }
 }
 
-function AddGroupPage() {
+export function AddGroupPage() {
   const { id } = useParams<{ id: string }>()
   const isEditMode = Boolean(id)
   const navigate = useNavigate()
@@ -258,5 +258,3 @@ function AddGroupPage() {
     </div>
   )
 }
-
-export default AddGroupPage

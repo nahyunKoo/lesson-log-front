@@ -8,7 +8,7 @@ type ContentPhase = 'enter' | 'show' | 'hide' | 'done'
 // always fully opaque for as long as this is mounted (it never fades) so it
 // can never let anything underneath show through — only the logo/text
 // content fades in, holds, then fades out on top of it.
-function SplashScreen() {
+export function SplashScreen() {
   const [contentPhase, setContentPhase] = useState<ContentPhase>('enter')
 
   useEffect(() => {
@@ -43,5 +43,3 @@ function SplashScreen() {
     </div>
   )
 }
-
-export default SplashScreen

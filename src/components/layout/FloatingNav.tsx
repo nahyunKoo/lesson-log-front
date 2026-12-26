@@ -25,7 +25,7 @@ interface FloatingNavProps {
 // 시안대로 탭은 화면 왼쪽(--spacing-lg-screen-x 여백), + 버튼은 오른쪽 끝에 붙인다.
 // 앱에 아직 최대 폭이 없어 지금은 뷰포트 전체 폭을 그대로 쓰지만, 나중에 하나
 // 생기면 이 바도 그 폭 안에 머물러야 한다(같은 wrapper로 감싸면 됨).
-function FloatingNav({ tabs, fab }: FloatingNavProps) {
+export function FloatingNav({ tabs, fab }: FloatingNavProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-lg-screen-x pb-lg-nav-bottom">
       <nav className="lg-float flex w-[200px] gap-1 rounded-full p-[5px]">
@@ -53,5 +53,3 @@ function FloatingNav({ tabs, fab }: FloatingNavProps) {
     </div>
   )
 }
-
-export default FloatingNav

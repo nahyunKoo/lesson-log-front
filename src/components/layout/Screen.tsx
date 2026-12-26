@@ -33,7 +33,7 @@ const BOTTOM_SPACING_CLASS: Record<ScreenBottomSpacing, string> = {
   none: '',
 }
 
-function Screen({ children, bottom = 'none' }: ScreenProps) {
+export function Screen({ children, bottom = 'none' }: ScreenProps) {
   return (
     <div className="relative min-h-screen" style={{ background: 'var(--lg-bg-gradient)' }}>
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -59,5 +59,3 @@ function Screen({ children, bottom = 'none' }: ScreenProps) {
     </div>
   )
 }
-
-export default Screen

@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import Bud from '../../components/flower/Bud'
-import BottomBar, {
+import { Bud } from '../../components/flower/Bud'
+import {
+  BottomBar,
   BottomBarPrimaryButton,
   BottomBarSecondaryButton,
 } from '../../components/layout/BottomBar'
-import Card from '../../components/layout/Card'
-import Screen from '../../components/layout/Screen'
-import ScreenHeader from '../../components/layout/ScreenHeader'
-import Section from '../../components/layout/Section'
-import SegmentedPills from '../../components/layout/SegmentedPills'
-import Sheet from '../../components/layout/Sheet'
-import Chip from '../../components/layout/Chip'
-import StudentJournalEntry from '../../components/write/StudentJournalEntry'
+import { Card } from '../../components/layout/Card'
+import { Screen } from '../../components/layout/Screen'
+import { ScreenHeader } from '../../components/layout/ScreenHeader'
+import { Section } from '../../components/layout/Section'
+import { SegmentedPills } from '../../components/layout/SegmentedPills'
+import { Sheet } from '../../components/layout/Sheet'
+import { Chip } from '../../components/layout/Chip'
+import { StudentJournalEntry } from '../../components/write/StudentJournalEntry'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup, getGroups } from '../../storage/groupStorage'
 import { addJournal, getJournal, updateJournal } from '../../storage/journalStorage'
@@ -79,7 +80,7 @@ function EyeIcon() {
   )
 }
 
-function WritePage() {
+export function WritePage() {
   const { groupId } = useParams<{ groupId: string }>()
   const [searchParams] = useSearchParams()
   const journalId = searchParams.get('journalId')
@@ -425,5 +426,3 @@ function WriteForm({ groupId }: WriteFormProps) {
     </>
   )
 }
-
-export default WritePage

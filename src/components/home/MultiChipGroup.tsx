@@ -6,7 +6,7 @@ interface MultiChipGroupProps<T extends string | number> {
   onChange: (value: T[]) => void
 }
 
-function MultiChipGroup<T extends string | number>({
+export function MultiChipGroup<T extends string | number>({
   options,
   value,
   onChange,
@@ -38,5 +38,3 @@ function MultiChipGroup<T extends string | number>({
     </div>
   )
 }
-
-export default MultiChipGroup

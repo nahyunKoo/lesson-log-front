@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Sprout from '../flower/Sprout'
+import { Sprout } from '../flower/Sprout'
 import type { Group } from '../../types/group'
 
 interface WeekPillProps {
@@ -10,7 +10,7 @@ interface WeekPillProps {
 
 // docs/bouquet-spec.md 8: 이번 주 — 2열 카드 그리드 대신 가로 스크롤 알약.
 // radius 999, padding 10/14/10/10, gap 8, 새싹 24px, 이름+캡션은 한 줄.
-function WeekPill({ group, caption }: WeekPillProps) {
+export function WeekPill({ group, caption }: WeekPillProps) {
   const color = group.color ?? 'lav'
 
   return (
@@ -29,5 +29,3 @@ function WeekPill({ group, caption }: WeekPillProps) {
     </Link>
   )
 }
-
-export default WeekPill

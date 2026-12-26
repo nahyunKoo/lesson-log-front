@@ -19,7 +19,7 @@ interface BudProps {
 }
 
 // design-spec.md 부록 A-2 · A-3 — 수업 끝났지만 일지 전 / 놓친 일지.
-function Bud({ color, size = 40, faded = false, animate = true }: BudProps) {
+export function Bud({ color, size = 40, faded = false, animate = true }: BudProps) {
   const palette = faded ? FADED_PALETTE : getFlowerPalette(color)
   const leafGradient = faded ? FADED_LEAF_GRADIENT : LEAF_GRADIENT
   const stemColor = faded ? FADED_STEM_COLOR : STEM_COLOR
@@ -110,5 +110,3 @@ function Bud({ color, size = 40, faded = false, animate = true }: BudProps) {
     </svg>
   )
 }
-
-export default Bud

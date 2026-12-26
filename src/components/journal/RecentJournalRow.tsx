@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import ClassFlower from '../flower/ClassFlower'
+import { ClassFlower } from '../flower/ClassFlower'
 import { getGroup } from '../../storage/groupStorage'
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
@@ -37,7 +37,7 @@ function ChevronIcon() {
 // design-spec.md 5-4 ③: 지난 기록 목록 — 줄 높이 54, 목록 구분선.
 // 쓴 일지: [핀 꽃] + 날짜(폭 52) + 반 이름 + 학생 + "›". 놓친 일지: [바랜 봉오리] + …
 // + "지난 일지 쓰기"(그 날짜로 일지 쓰기).
-function RecentJournalRow({ item, isLast }: RecentJournalRowProps) {
+export function RecentJournalRow({ item, isLast }: RecentJournalRowProps) {
   const { date } = item
   const { date: dateLabel, weekday } = formatHistoryDateParts(date)
   const rowClassName = `flex h-[54px] items-center gap-2.5 ${isLast ? '' : 'border-b'}`
@@ -90,5 +90,3 @@ function RecentJournalRow({ item, isLast }: RecentJournalRowProps) {
     </div>
   )
 }
-
-export default RecentJournalRow

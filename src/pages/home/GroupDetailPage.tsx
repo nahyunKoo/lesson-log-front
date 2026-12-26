@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import StudentInfoRow from '../../components/home/StudentInfoRow'
+import { StudentInfoRow } from '../../components/home/StudentInfoRow'
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
@@ -9,7 +9,7 @@ import {
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
 import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
 
-function GroupDetailPage() {
+export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [group] = useState(() => (id ? getGroup(id) : undefined))
@@ -116,5 +116,3 @@ function GroupDetailPage() {
     </div>
   )
 }
-
-export default GroupDetailPage

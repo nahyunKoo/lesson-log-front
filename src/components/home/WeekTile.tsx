@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import Sprout from '../flower/Sprout'
-import Card from '../layout/Card'
+import { Sprout } from '../flower/Sprout'
+import { Card } from '../layout/Card'
 import type { Group } from '../../types/group'
 
 interface WeekTileProps {
@@ -12,7 +12,7 @@ interface WeekTileProps {
 // design-spec.md 5-3 ②: 이번 주 카드 — 가로 배치(새싹 | 글자 두 줄), 항상
 // 새싹, 카드 전체가 그룹 수정 링크. 시간표가 없는 그룹의 "시간 미정" 섹션도
 // 같은 카드를 재사용한다.
-function WeekTile({ group, caption }: WeekTileProps) {
+export function WeekTile({ group, caption }: WeekTileProps) {
   const color = group.color ?? 'lav'
 
   return (
@@ -33,5 +33,3 @@ function WeekTile({ group, caption }: WeekTileProps) {
     </Link>
   )
 }
-
-export default WeekTile

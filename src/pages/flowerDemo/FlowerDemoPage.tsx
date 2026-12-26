@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
-import CalendarFlower from '../../components/flower/CalendarFlower'
-import ClassFlower, { type FlowerState } from '../../components/flower/ClassFlower'
+import { CalendarFlower } from '../../components/flower/CalendarFlower'
+import { ClassFlower, type FlowerState } from '../../components/flower/ClassFlower'
 import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE } from '../../components/flower/palette'
 import type { GroupColor } from '../../types/group'
 
@@ -34,7 +34,7 @@ function getAllNonEmptySubsets(colors: GroupColor[]): GroupColor[][] {
 
 const CALENDAR_SUBSETS = getAllNonEmptySubsets(GROUP_COLOR_ORDER)
 
-function FlowerDemoPage() {
+export function FlowerDemoPage() {
   const [justBloomed, setJustBloomed] = useState(false)
 
   return (
@@ -123,5 +123,3 @@ function FlowerDemoPage() {
     </div>
   )
 }
-
-export default FlowerDemoPage

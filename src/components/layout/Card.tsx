@@ -30,7 +30,7 @@ interface CardProps {
 // design-spec.md 2-3/5-0: 모든 카드가 쓰는 글라스 카드 껍데기. orb는 absolute라서
 // DOM 순서와 무관하게 암묵적 스태킹 컨텍스트로 떠 글자를 덮어 버리므로, 실제
 // 내용은 z-[1] 래퍼에 담아 항상 orb 위에 오도록 한다.
-function Card({ size, looseGap = false, orb, className = '', style, children }: CardProps) {
+export function Card({ size, looseGap = false, orb, className = '', style, children }: CardProps) {
   return (
     <div
       className={`lg-card relative flex flex-col overflow-hidden ${SIZE_CLASS[size]} ${className}`}
@@ -51,5 +51,3 @@ function Card({ size, looseGap = false, orb, className = '', style, children }: 
     </div>
   )
 }
-
-export default Card

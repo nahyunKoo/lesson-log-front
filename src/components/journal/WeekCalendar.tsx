@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import CalendarFlower from '../flower/CalendarFlower'
-import Card from '../layout/Card'
+import { CalendarFlower } from '../flower/CalendarFlower'
+import { Card } from '../layout/Card'
 import { getDayFlowerColors } from '../../utils/flowerState'
 import { getWeekdayOf } from '../../utils/scheduleOptions'
 import { formatFullDateWithWeekday, getWeekDays, isSameDay, WEEKDAY_LABELS } from '../../utils/weekRange'
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
-import MonthPickerPopover from './MonthPickerPopover'
+import { MonthPickerPopover } from './MonthPickerPopover'
 
 interface WeekCalendarProps {
   weekStart: Date
@@ -28,7 +28,7 @@ function hasScheduledClass(day: Date, groups: Group[]): boolean {
 // design-spec.md 5-4 ①: 주간 캘린더 띠 — Card sm(안쪽 여백만 6px 예외), 7열 그리드.
 // 각 칸은 요일 → 꽃 자리(쓴 일지 있으면 꽃, 수업만 있으면 점, 없으면 비움) → 날짜.
 // 주 넘기기/월 선택은 명세 5-4가 허용하는 대로 띠 위에 작게 유지(최종 3 이미지에는 없음).
-function WeekCalendar({
+export function WeekCalendar({
   weekStart,
   selectedDate,
   groups,
@@ -228,5 +228,3 @@ function WeekCalendar({
     </div>
   )
 }
-
-export default WeekCalendar

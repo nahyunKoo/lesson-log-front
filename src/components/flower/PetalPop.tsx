@@ -16,7 +16,7 @@ const PETALS: { dx: string; dy: string; r: string; delay: string }[] = [
   { dx: '34px', dy: '16px', r: '110deg', delay: '.40s' },
 ]
 
-function PetalPop({ color }: PetalPopProps) {
+export function PetalPop({ color }: PetalPopProps) {
   const palette = getFlowerPalette(color)
 
   return (
@@ -45,5 +45,3 @@ function PetalPop({ color }: PetalPopProps) {
     </>
   )
 }
-
-export default PetalPop

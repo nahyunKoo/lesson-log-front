@@ -10,7 +10,7 @@ interface SheetProps {
 
 // design-spec.md 5-7-1/5-8: 덮개 + 손잡이 + 머리 + 내용 + 하단 바로 이뤄진, 아래에서
 // 올라오는 시트. 학생 정보 시트와 일지 쓰기 미리보기 시트가 같은 껍데기를 쓴다.
-function Sheet({ open, onClose, header, footer, children }: SheetProps) {
+export function Sheet({ open, onClose, header, footer, children }: SheetProps) {
   if (!open) return null
 
   return (
@@ -43,5 +43,3 @@ function Sheet({ open, onClose, header, footer, children }: SheetProps) {
     </div>
   )
 }
-
-export default Sheet

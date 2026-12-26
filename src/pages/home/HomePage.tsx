@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import BouquetScene from '../../components/home/BouquetScene'
-import SelectedGroupInfo from '../../components/home/SelectedGroupInfo'
-import WeekPill from '../../components/home/WeekPill'
-import Chip from '../../components/layout/Chip'
-import Card from '../../components/layout/Card'
-import HScroll from '../../components/layout/HScroll'
-import Screen from '../../components/layout/Screen'
-import ScreenHeader from '../../components/layout/ScreenHeader'
-import Section from '../../components/layout/Section'
-import TileGrid from '../../components/layout/TileGrid'
-import WeekTile from '../../components/home/WeekTile'
+import { BouquetScene } from '../../components/home/BouquetScene'
+import { SelectedGroupInfo } from '../../components/home/SelectedGroupInfo'
+import { WeekPill } from '../../components/home/WeekPill'
+import { Chip } from '../../components/layout/Chip'
+import { Card } from '../../components/layout/Card'
+import { HScroll } from '../../components/layout/HScroll'
+import { Screen } from '../../components/layout/Screen'
+import { ScreenHeader } from '../../components/layout/ScreenHeader'
+import { Section } from '../../components/layout/Section'
+import { TileGrid } from '../../components/layout/TileGrid'
+import { WeekTile } from '../../components/home/WeekTile'
 import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { consumeJustBloomed, type JustBloomed } from '../../storage/justBloomed'
@@ -33,7 +33,7 @@ function getTodayTitle(date: Date): string {
   return `${date.getMonth() + 1}월 ${date.getDate()}일`
 }
 
-function HomePage() {
+export function HomePage() {
   const [groups] = useState(() => getGroups())
   const [journals] = useState(() => getJournals())
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
@@ -184,5 +184,3 @@ function HomePage() {
     </Screen>
   )
 }
-
-export default HomePage

@@ -17,7 +17,7 @@ interface SelectedGroupInfoProps {
 // 수정으로 이동), 시간(48/800 + " ~ 19:00" 18/700), 상태 줄(한 화면에 맞추려
 // min-height 36, margin-top 2로 줄임; 일지 쓰기는 가운데 정렬 + 연필 왼쪽
 // absolute, 간격 8).
-function SelectedGroupInfo({ group, state, now, today }: SelectedGroupInfoProps) {
+export function SelectedGroupInfo({ group, state, now, today }: SelectedGroupInfoProps) {
   const schedule = group.schedule
   const studentNames = formatStudentNames(group.students)
 
@@ -77,5 +77,3 @@ function SelectedGroupInfo({ group, state, now, today }: SelectedGroupInfoProps)
     </div>
   )
 }
-
-export default SelectedGroupInfo

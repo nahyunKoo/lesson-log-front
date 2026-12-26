@@ -1,11 +1,11 @@
-import ClassFlower, { type FlowerState } from '../flower/ClassFlower'
+import { ClassFlower, type FlowerState } from '../flower/ClassFlower'
 import type { Group } from '../../types/group'
 import { toDateParam } from '../../utils/weekRange'
 import type { JustBloomed } from '../../storage/justBloomed'
-import ClassDot from './ClassDot'
-import Greenery from './Greenery'
-import VaseBack from './VaseBack'
-import VaseFront from './VaseFront'
+import { ClassDot } from './ClassDot'
+import { Greenery } from './Greenery'
+import { VaseBack } from './VaseBack'
+import { VaseFront } from './VaseFront'
 import {
   angleToPoint,
   BAND_ARC_MAX_DEG,
@@ -64,7 +64,7 @@ function getBandArcSegments(dotAngles: number[]): [number, number][] {
 // docs/bouquet-spec.md: 수업 화면 꽃병 영역. 전체 순서(뒤→앞) = 빛 번짐 →
 // 띠 → 화병 뒤 → 잎가지·흰 꽃 → 반별 꽃(선택된 꽃은 그 위) → 화병 앞 →
 // 점·이름. 좌표는 전부 scene(폭 390, 화면 전체 폭 기준) 로컬 px.
-function BouquetScene({ classes, selectedGroupId, onSelect, today, justBloomed }: BouquetSceneProps) {
+export function BouquetScene({ classes, selectedGroupId, onSelect, today, justBloomed }: BouquetSceneProps) {
   const count = classes.length
   const dotAngles = getDotAngles(count)
   const flowerSpec = getFlowerSpec(count)
@@ -223,5 +223,3 @@ function BouquetScene({ classes, selectedGroupId, onSelect, today, justBloomed }
     </div>
   )
 }
-
-export default BouquetScene

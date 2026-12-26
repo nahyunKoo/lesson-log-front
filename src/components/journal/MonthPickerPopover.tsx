@@ -63,7 +63,7 @@ function ChevronIcon({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-function MonthPickerPopover({
+export function MonthPickerPopover({
   initialDate,
   groups,
   journals,
@@ -257,5 +257,3 @@ function MonthPickerPopover({
     </div>
   )
 }
-
-export default MonthPickerPopover

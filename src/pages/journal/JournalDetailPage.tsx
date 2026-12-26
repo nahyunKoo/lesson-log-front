@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import ClassFlower from '../../components/flower/ClassFlower'
-import BottomBar, {
+import { ClassFlower } from '../../components/flower/ClassFlower'
+import {
+  BottomBar,
   BottomBarPrimaryButton,
   BottomBarSecondaryButton,
 } from '../../components/layout/BottomBar'
-import Card from '../../components/layout/Card'
-import Screen from '../../components/layout/Screen'
-import ScreenHeader from '../../components/layout/ScreenHeader'
-import Section from '../../components/layout/Section'
+import { Card } from '../../components/layout/Card'
+import { Screen } from '../../components/layout/Screen'
+import { ScreenHeader } from '../../components/layout/ScreenHeader'
+import { Section } from '../../components/layout/Section'
 import { getGroup } from '../../storage/groupStorage'
 import { deleteJournal, getJournal } from '../../storage/journalStorage'
 import type { Journal } from '../../types/journal'
@@ -153,7 +154,7 @@ function CopyIcon() {
   )
 }
 
-function JournalDetailPage() {
+export function JournalDetailPage() {
   const { journalId } = useParams<{ journalId: string }>()
   const navigate = useNavigate()
   const [journal] = useState(() => (journalId ? getJournal(journalId) : undefined))
@@ -303,5 +304,3 @@ function JournalDetailPage() {
     </Screen>
   )
 }
-
-export default JournalDetailPage

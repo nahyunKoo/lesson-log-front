@@ -11,7 +11,7 @@ interface BloomProps {
 }
 
 // design-spec.md 부록 A-4 — 일지 작성 완료. 꽃잎 6장 + 단색 수술.
-function Bloom({ color, size = 40, spin = true, justBloomed = false }: BloomProps) {
+export function Bloom({ color, size = 40, spin = true, justBloomed = false }: BloomProps) {
   const palette = getFlowerPalette(color)
   const filterId = useId()
   const petalGradientId = useId()
@@ -115,5 +115,3 @@ function Bloom({ color, size = 40, spin = true, justBloomed = false }: BloomProp
     </svg>
   )
 }
-
-export default Bloom

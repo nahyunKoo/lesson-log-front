@@ -11,7 +11,7 @@ interface CalendarFlowerProps {
 
 // design-spec.md 부록 A-5 · 부록 B — 그날 작성 완료된 일지들의 반 색을
 // 모은 캘린더 꽃. 1개면 단색 그라데이션, 2개 이상이면 소용돌이 섞기.
-function CalendarFlower({ colors, size = 28, justBloomed = false }: CalendarFlowerProps) {
+export function CalendarFlower({ colors, size = 28, justBloomed = false }: CalendarFlowerProps) {
   const filterId = useId()
   const blurId = useId()
   const maskId = useId()
@@ -125,5 +125,3 @@ function CalendarFlower({ colors, size = 28, justBloomed = false }: CalendarFlow
     </svg>
   )
 }
-
-export default CalendarFlower

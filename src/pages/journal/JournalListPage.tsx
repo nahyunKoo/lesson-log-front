@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import Card from '../../components/layout/Card'
-import Chip from '../../components/layout/Chip'
-import Screen from '../../components/layout/Screen'
-import ScreenHeader from '../../components/layout/ScreenHeader'
-import Section from '../../components/layout/Section'
-import JournalCard from '../../components/journal/JournalCard'
-import RecentJournalRow, { type RecentJournalItem } from '../../components/journal/RecentJournalRow'
-import UnwrittenClassCard from '../../components/journal/UnwrittenClassCard'
-import WeekCalendar from '../../components/journal/WeekCalendar'
+import { Card } from '../../components/layout/Card'
+import { Chip } from '../../components/layout/Chip'
+import { Screen } from '../../components/layout/Screen'
+import { ScreenHeader } from '../../components/layout/ScreenHeader'
+import { Section } from '../../components/layout/Section'
+import { JournalCard } from '../../components/journal/JournalCard'
+import { RecentJournalRow, type RecentJournalItem } from '../../components/journal/RecentJournalRow'
+import { UnwrittenClassCard } from '../../components/journal/UnwrittenClassCard'
+import { WeekCalendar } from '../../components/journal/WeekCalendar'
 import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { getFlowerState } from '../../utils/flowerState'
@@ -41,7 +41,7 @@ function getInitialState(): JournalListState {
   return { weekStart, selectedDate: getDefaultSelectedDate(weekStart) }
 }
 
-function JournalListPage() {
+export function JournalListPage() {
   const [journals] = useState(() => getJournals())
   const [groups] = useState(() => getGroups())
   const [state, setState] = useState<JournalListState>(getInitialState)
@@ -206,5 +206,3 @@ function JournalListPage() {
     </Screen>
   )
 }
-
-export default JournalListPage

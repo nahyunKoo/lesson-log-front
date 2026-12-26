@@ -13,7 +13,7 @@ interface ScreenHeaderProps {
 
 // design-spec.md 5-0/5-2: 윗줄(뒤로가기 또는 비움 / 칩·아이콘 버튼) + 큰 제목(44/800)
 // + 부제(16/600) + 선택적 꽃.
-function ScreenHeader({ back, right, title, subtitle, flower }: ScreenHeaderProps) {
+export function ScreenHeader({ back, right, title, subtitle, flower }: ScreenHeaderProps) {
   return (
     <header className="pt-lg-header-top">
       <div className="flex min-h-11 items-center justify-between">
@@ -30,5 +30,3 @@ function ScreenHeader({ back, right, title, subtitle, flower }: ScreenHeaderProp
     </header>
   )
 }
-
-export default ScreenHeader

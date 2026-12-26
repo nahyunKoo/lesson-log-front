@@ -20,6 +20,15 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'ExportDefaultDeclaration', message: '이름 있는 내보내기(export function Name)를 사용하세요.' },
+      ],
+    },
+  },
+  {
     files: ['src/{types,utils,storage,components}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [

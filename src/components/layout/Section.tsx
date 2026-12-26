@@ -9,7 +9,7 @@ interface SectionProps {
 
 // design-spec.md 5-0: 섹션 제목(16/800) + 오른쪽 보조 글자(12) + 내용. 내용 간격은
 // --spacing-lg-section, 다음 섹션과는 --spacing-lg-section-gap.
-function Section({ title, hint, children }: SectionProps) {
+export function Section({ title, hint, children }: SectionProps) {
   return (
     <section className="mt-lg-section-gap">
       {(title || hint) && (
@@ -22,5 +22,3 @@ function Section({ title, hint, children }: SectionProps) {
     </section>
   )
 }
-
-export default Section

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import ClassFlower from '../flower/ClassFlower'
-import Card from '../layout/Card'
+import { ClassFlower } from '../flower/ClassFlower'
+import { Card } from '../layout/Card'
 import { getGroup } from '../../storage/groupStorage'
 import type { Journal } from '../../types/journal'
 import { getJournalStudentNames } from '../../utils/journalDisplay'
@@ -11,7 +11,7 @@ interface JournalCardProps {
 
 // design-spec.md 5-4 ②: 작성 완료 줄 — Card sm, 높이 58, 가로 배치.
 // [핀 꽃 30px] + 시간 16/800(폭 46) + 반 이름 15/700 + 학생 13 + 오른쪽 "✓ 완료".
-function JournalCard({ journal }: JournalCardProps) {
+export function JournalCard({ journal }: JournalCardProps) {
   const group = getGroup(journal.groupId)
   const color = group?.color ?? 'lav'
   const timeLabel = group?.schedule?.startTime ?? ''
@@ -37,5 +37,3 @@ function JournalCard({ journal }: JournalCardProps) {
     </Link>
   )
 }
-
-export default JournalCard
