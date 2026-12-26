@@ -1,4 +1,13 @@
-import type { Group, GroupSchedule, SchoolLevel, Semester, Student, Textbook } from '../types/group'
+import type {
+  Group,
+  GroupColor,
+  GroupSchedule,
+  SchoolLevel,
+  Semester,
+  Student,
+  Textbook,
+} from '../types/group'
+import { getGroupColorByIndex } from '../components/flower/palette'
 
 const STORAGE_KEY = 'lesson-log:groups'
 
@@ -17,6 +26,7 @@ interface StoredGroup {
   name: string
   students: StoredStudent[]
   schedule?: GroupSchedule
+  color?: GroupColor
 }
 
 function normalizeStudent(student: StoredStudent): Student {
@@ -42,12 +52,15 @@ function normalizeSchedule(schedule: StoredGroup['schedule']): GroupSchedule | u
   }
 }
 
-function normalizeGroup(group: StoredGroup): Group {
+// design-spec.md 4-1: groups saved before `color` existed get one assigned
+// by their position in storage (lav → pink → sky → peach → lav …).
+function normalizeGroup(group: StoredGroup, index: number): Group {
   return {
     id: group.id,
     name: group.name,
     students: group.students.map(normalizeStudent),
     schedule: normalizeSchedule(group.schedule),
+    color: group.color ?? getGroupColorByIndex(index),
   }
 }
 
@@ -62,6 +75,7 @@ const seedGroups: Group[] = [
       { id: 'student-4', name: '최지우', schoolLevel: 'high', grade: 1, semester: 'second', textbooks: ['쎈'] },
     ],
     schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
+    color: 'lav',
   },
   {
     id: 'group-2',
@@ -73,6 +87,7 @@ const seedGroups: Group[] = [
       { id: 'student-8', name: '배지안', schoolLevel: 'middle', grade: 2, semester: 'second', textbooks: ['기타'] },
     ],
     schedule: { days: ['tue', 'fri'], startTime: '17:00', endTime: '18:30' },
+    color: 'pink',
   },
 ]
 
@@ -82,7 +97,14 @@ function readGroups(): Group[] | null {
 
   try {
     const parsed = JSON.parse(raw) as StoredGroup[]
-    return parsed.map(normalizeGroup)
+    const hadMissingColor = parsed.some((group) => !group.color)
+    const normalized = parsed.map(normalizeGroup)
+
+    // Persist the auto-assigned colors so they stay stable on future reads
+    // instead of being recomputed (and potentially shifting) every time.
+    if (hadMissingColor) writeGroups(normalized)
+
+    return normalized
   } catch {
     return null
   }

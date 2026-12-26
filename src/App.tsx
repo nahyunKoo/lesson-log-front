@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import BottomNav from './components/common/BottomNav'
 import SplashScreen from './components/common/SplashScreen'
+import FlowerDemoPage from './pages/flowerDemo/FlowerDemoPage'
 import AddGroupPage from './pages/home/AddGroupPage'
 import GroupDetailPage from './pages/home/GroupDetailPage'
 import HomePage from './pages/home/HomePage'
@@ -21,6 +22,7 @@ function App() {
         <Route path="/write/:groupId" element={<WritePage />} />
         <Route path="/journal" element={<JournalListPage />} />
         <Route path="/journal/:journalId" element={<JournalDetailPage />} />
+        <Route path="/flower-demo" element={<FlowerDemoPage />} />
       </Routes>
       <BottomNav />
       <SplashScreen />

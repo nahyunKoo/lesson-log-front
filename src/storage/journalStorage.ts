@@ -1,4 +1,5 @@
 import type { Journal, StudentJournalEntryDraft } from '../types/journal'
+import { toDateParam } from '../utils/weekRange'
 
 const STORAGE_KEY = 'lesson-log:journals'
 
@@ -12,10 +13,13 @@ interface StoredJournal {
   content: string
   entries?: StudentJournalEntryDraft[]
   note?: string
+  classDate?: string
 }
 
-// Journals saved before updatedAt/entries/note existed are missing them —
-// fall back gracefully instead of erroring or losing the record.
+// Journals saved before updatedAt/entries/note/classDate existed are missing
+// them — fall back gracefully instead of erroring or losing the record.
+// design-spec.md 4-2: a journal with no classDate yet gets createdAt's own
+// date (the only date info recorded before classDate existed).
 function normalizeJournal(journal: StoredJournal): Journal {
   return {
     id: journal.id,
@@ -27,6 +31,7 @@ function normalizeJournal(journal: StoredJournal): Journal {
     content: journal.content,
     entries: journal.entries ?? [],
     note: journal.note ?? '',
+    classDate: journal.classDate ?? toDateParam(new Date(journal.createdAt)),
   }
 }
 
@@ -36,7 +41,14 @@ function readJournals(): Journal[] {
 
   try {
     const parsed = JSON.parse(raw) as StoredJournal[]
-    return parsed.map(normalizeJournal)
+    const hadMissingClassDate = parsed.some((journal) => !journal.classDate)
+    const normalized = parsed.map(normalizeJournal)
+
+    // Persist the backfilled classDate so it stays stable on future reads,
+    // mirroring groupStorage's auto-assigned-color persistence.
+    if (hadMissingClassDate) writeJournals(normalized)
+
+    return normalized
   } catch {
     return []
   }

@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import {
-  floatingActionBarClassName,
-  primaryActionButtonClassName,
-} from '../../components/common/detailActionStyles'
+import Bud from '../../components/flower/Bud'
+import BottomBar, {
+  BottomBarPrimaryButton,
+  BottomBarSecondaryButton,
+} from '../../components/layout/BottomBar'
+import Card from '../../components/layout/Card'
+import Screen from '../../components/layout/Screen'
+import ScreenHeader from '../../components/layout/ScreenHeader'
+import Section from '../../components/layout/Section'
+import SegmentedPills from '../../components/layout/SegmentedPills'
+import Sheet from '../../components/layout/Sheet'
+import Chip from '../../components/layout/Chip'
 import StudentJournalEntry from '../../components/write/StudentJournalEntry'
-import StudentTabs from '../../components/write/StudentTabs'
 import { deleteDraft, getDraft, saveDraft } from '../../storage/draftStorage'
 import { getGroup, getGroups } from '../../storage/groupStorage'
 import { addJournal, getJournal, updateJournal } from '../../storage/journalStorage'
+import { setJustBloomed } from '../../storage/justBloomed'
 import type { Group, Student } from '../../types/group'
 import type {
   FormattedJournal,
@@ -18,9 +26,9 @@ import type {
 } from '../../types/journal'
 import { formatJournal } from '../../utils/formatJournal'
 import { generateId } from '../../utils/generateId'
-import { inputClassName } from '../../utils/inputStyles'
 import { createEmptyHomeworkEntries } from '../../utils/journalOptions'
-import { parseDateParam } from '../../utils/weekRange'
+import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
+import { parseDateParam, toDateParam } from '../../utils/weekRange'
 
 function createInitialDraft(student: Student): StudentJournalEntryDraft {
   return {
@@ -30,6 +38,45 @@ function createInitialDraft(student: Student): StudentJournalEntryDraft {
     homeworkByBook: createEmptyHomeworkEntries(student),
     hasPrintHomework: false,
   }
+}
+
+function formatHeaderDate(date: Date): string {
+  return `${date.getMonth() + 1}월 ${date.getDate()}일`
+}
+
+function BackIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+function EyeIcon() {
+  return (
+    <svg
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
 }
 
 function WritePage() {
@@ -58,11 +105,11 @@ function WriteForm({ groupId }: WriteFormProps) {
   const [editingJournal] = useState(() => (journalId ? getJournal(journalId) : undefined))
   // The date the journal is FOR (the lesson date) — distinct from the actual
   // current date. When editing, this stays the journal's original lesson
-  // date; otherwise it comes from the calendar the user picked it on, or
-  // falls back to today.
+  // date (classDate); otherwise it comes from the calendar the user picked
+  // it on, or falls back to today.
   const [targetDate] = useState(() =>
     editingJournal
-      ? new Date(editingJournal.createdAt)
+      ? (parseDateParam(editingJournal.classDate) ?? new Date(editingJournal.createdAt))
       : (parseDateParam(searchParams.get('date')) ?? new Date()),
   )
   const [allGroups] = useState(() => getGroups())
@@ -139,6 +186,7 @@ function WriteForm({ groupId }: WriteFormProps) {
     if (!preview || !group) return
 
     const now = new Date().toISOString()
+    const classDate = toDateParam(targetDate)
 
     if (editingJournal) {
       const updated: Journal = {
@@ -165,6 +213,7 @@ function WriteForm({ groupId }: WriteFormProps) {
     const journal: Journal = {
       id: generateId(),
       createdAt: targetDate.toISOString(),
+      classDate,
       updatedAt: now,
       groupId: group.id,
       groupName: group.name,
@@ -177,6 +226,7 @@ function WriteForm({ groupId }: WriteFormProps) {
     try {
       addJournal(journal)
       if (groupId) deleteDraft(groupId)
+      setJustBloomed(group.id, classDate)
       navigate(`/journal/${journal.id}`)
     } catch {
       // saving failed — stay on this page with the draft and preview intact so the user can retry
@@ -185,145 +235,194 @@ function WriteForm({ groupId }: WriteFormProps) {
 
   const selectedStudent = group?.students.find((student) => student.id === selectedStudentId)
   const selectedDraft = entries.find((entry) => entry.studentId === selectedStudentId)
+  const studentIndex = group ? group.students.findIndex((s) => s.id === selectedStudentId) : -1
+  const nextStudent = group && studentIndex >= 0 ? group.students[studentIndex + 1] : undefined
+  const isLastStudent = Boolean(group) && !nextStudent
+
+  const doneCount = entries.filter(
+    (entry) => entry.homeworkStatus === 'absent' || entry.progressUnit.trim() !== '',
+  ).length
+
+  const color = group?.color ?? 'lav'
+  const weekdayLabel = WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(targetDate)]
+  const timeLabel = group?.schedule
+    ? `${group.schedule.startTime} – ${group.schedule.endTime}`
+    : undefined
+  const subtitle = group
+    ? `${formatHeaderDate(targetDate)} ${weekdayLabel}${timeLabel ? ` · ${timeLabel}` : ''}`
+    : undefined
+  const headerTitle = group ? group.name : groupId ? '그룹을 찾을 수 없어요' : '그룹을 선택하세요'
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="flex items-center px-2 py-3">
-        <button
-          type="button"
-          onClick={() =>
-            navigate(editingJournal ? `/journal/${editingJournal.id}` : '/journal')
-          }
-          aria-label="뒤로가기"
-          className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
-        >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        </button>
-      </div>
-
-      <main className="flex flex-col gap-6 px-4 pb-32">
-        <div>
-          <p className="mb-1.5 text-footnote text-foreground-secondary">그룹</p>
-          <select
-            value={groupId ?? ''}
-            onChange={(event) => handleSelectGroup(event.target.value)}
-            disabled={Boolean(editingJournal)}
-            className={inputClassName}
-          >
-            <option value="" disabled>
-              그룹을 선택하세요
-            </option>
-            {allGroups.map((groupOption: Group) => (
-              <option key={groupOption.id} value={groupOption.id}>
-                {groupOption.name}
-              </option>
-            ))}
-          </select>
+    <>
+      <Screen bottom={group ? 'bar' : 'none'}>
+        <div className="rise">
+          <ScreenHeader
+            back={
+              <button
+                type="button"
+                onClick={() => navigate(editingJournal ? `/journal/${editingJournal.id}` : '/journal')}
+                aria-label="뒤로가기"
+                className="lg-float flex h-11 w-11 items-center justify-center rounded-full text-lg-ink-sub"
+              >
+                <BackIcon />
+              </button>
+            }
+            right={
+              group && (
+                <Chip dotColor="var(--color-lg-dot-pending)" dotShadow="var(--lg-dot-pending-ring)">
+                  {doneCount} / {group.students.length} 작성
+                </Chip>
+              )
+            }
+            title={headerTitle}
+            subtitle={subtitle}
+            flower={group && <Bud color={color} size={48} />}
+          />
         </div>
 
-        {!group ? (
-          groupId ? (
-            <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
-          ) : (
-            <p className="text-body text-foreground-secondary">
-              위에서 그룹을 선택하면 학생 정보를 불러옵니다.
-            </p>
-          )
-        ) : (
+        {!group && !groupId && (
+          <div className="mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
+            <Section title="그룹 선택">
+              <div className="flex flex-col gap-lg-section">
+                {allGroups.length === 0 ? (
+                  <Card size="sm">
+                    <p className="text-lg-sm font-semibold text-lg-ink-faint">
+                      만들어둔 그룹이 없어요
+                    </p>
+                  </Card>
+                ) : (
+                  allGroups.map((groupOption: Group) => (
+                    <button
+                      key={groupOption.id}
+                      type="button"
+                      onClick={() => handleSelectGroup(groupOption.id)}
+                      className="lg-card flex items-center gap-3 rounded-lg-sm p-3.5 text-left"
+                    >
+                      <Bud color={groupOption.color ?? 'lav'} size={32} animate={false} />
+                      <span className="text-lg-md font-bold text-lg-ink">{groupOption.name}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </Section>
+          </div>
+        )}
+
+        {groupId && !group && (
+          <div className="mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
+            <Card size="sm">
+              <p className="text-lg-sm font-semibold text-lg-ink-faint">그룹을 찾을 수 없어요</p>
+            </Card>
+          </div>
+        )}
+
+        {group && (
           <>
-            <p className="text-subhead text-foreground-secondary">{group.students.length}명</p>
-
-            <StudentTabs
-              students={group.students}
-              selectedStudentId={selectedStudentId}
-              onSelect={setSelectedStudentId}
-            />
-
-            {selectedStudent && selectedDraft && (
-              <StudentJournalEntry
-                student={selectedStudent}
-                draft={selectedDraft}
-                onChange={handleChangeEntry}
-              />
-            )}
-
-            <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
-              <p className="text-headline font-semibold text-heading">기타사항</p>
-              <textarea
-                value={note}
-                onChange={(event) => {
-                  setNote(event.target.value)
-                  setPreview(null)
-                }}
-                placeholder="예: 다음 주 화요일 휴강"
-                rows={3}
-                className={`${inputClassName} resize-none`}
+            <div className="mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
+              <SegmentedPills
+                options={group.students.map((student) => ({
+                  value: student.id,
+                  label: student.name,
+                }))}
+                value={selectedStudentId}
+                onChange={setSelectedStudentId}
               />
             </div>
 
+            <div className="mt-lg-section rise" style={{ animationDelay: '0.1s' }}>
+              {selectedStudent && selectedDraft && (
+                <Card size="md">
+                  <StudentJournalEntry
+                    student={selectedStudent}
+                    draft={selectedDraft}
+                    onChange={handleChangeEntry}
+                  />
+                </Card>
+              )}
+            </div>
+
+            <div className="rise" style={{ animationDelay: '0.16s' }}>
+              <Section title="반 전체 메모">
+                <textarea
+                  value={note}
+                  onChange={(event) => {
+                    setNote(event.target.value)
+                    setPreview(null)
+                  }}
+                  placeholder="예: 다음 주 화요일 휴강"
+                  rows={3}
+                  className="lg-field h-[84px] w-full resize-none rounded-lg-cell px-4 py-3 text-base text-lg-ink placeholder:text-lg-ink-disabled"
+                />
+              </Section>
+            </div>
+
             {missingProgressNames.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-card border border-divider bg-surface px-4 py-4">
-                <p className="text-headline font-semibold text-heading">진도 입력이 필요합니다</p>
-                {missingProgressNames.map((name) => (
-                  <p key={name} className="text-body text-foreground-secondary">
-                    {name} 학생의 진도를 입력해주세요.
-                  </p>
-                ))}
-              </div>
-            )}
-
-            {preview && (
-              <div className="flex flex-col gap-3 rounded-card border border-divider bg-surface px-4 py-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-headline font-semibold text-heading">미리보기</p>
-                  <button
-                    type="button"
-                    onClick={() => setPreview(null)}
-                    className="text-footnote font-medium text-foreground-secondary"
-                  >
-                    닫기
-                  </button>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-footnote text-foreground-secondary">제목</p>
-                  <p className="text-body text-heading">{preview.title}</p>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-footnote text-foreground-secondary">본문</p>
-                  <pre className="whitespace-pre-wrap break-words rounded-control bg-surface-input px-4 py-3 font-sans text-body text-heading">
-                    {preview.body}
-                  </pre>
-                </div>
+              <div className="mt-lg-section-gap">
+                <p className="text-lg-sm font-bold text-lg-danger">
+                  {missingProgressNames.join(', ')} 학생의 진도를 입력해주세요.
+                </p>
               </div>
             )}
           </>
         )}
-      </main>
+      </Screen>
 
       {group && (
-        <div className={floatingActionBarClassName}>
-          <button
-            type="button"
-            onClick={preview ? handleSave : handlePreview}
-            className={`${primaryActionButtonClassName} w-full`}
+        <BottomBar>
+          {!isLastStudent && (
+            <BottomBarSecondaryButton onClick={handlePreview} className="flex items-center justify-center gap-1.5">
+              <EyeIcon />
+              미리보기
+            </BottomBarSecondaryButton>
+          )}
+          <BottomBarPrimaryButton
+            onClick={isLastStudent ? handlePreview : () => setSelectedStudentId(nextStudent!.id)}
           >
-            {preview ? '일지 저장' : '미리보기'}
-          </button>
-        </div>
+            {isLastStudent ? '미리보기' : `${nextStudent!.name} 쓰기 →`}
+          </BottomBarPrimaryButton>
+        </BottomBar>
       )}
-    </div>
+
+      <Sheet
+        open={preview !== null}
+        onClose={() => setPreview(null)}
+        header={
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-card-title font-extrabold text-lg-ink">미리보기</h2>
+            <span className="pt-1 text-lg-sm font-bold text-lg-ink-faint">
+              보내는 그대로 저장돼요
+            </span>
+          </div>
+        }
+        footer={
+          <div className="flex items-center gap-1">
+            <BottomBarSecondaryButton onClick={() => setPreview(null)}>
+              고치기
+            </BottomBarSecondaryButton>
+            <BottomBarPrimaryButton onClick={handleSave}>✓ 일지 저장</BottomBarPrimaryButton>
+          </div>
+        }
+      >
+        {preview && (
+          <>
+            <Section title="제목">
+              <Card size="md">
+                <p className="text-subhead leading-[1.65] text-lg-ink">{preview.title}</p>
+              </Card>
+            </Section>
+
+            <Section title="본문">
+              <Card size="md">
+                <pre className="whitespace-pre-wrap break-words font-sans text-subhead leading-[1.65] text-lg-ink">
+                  {preview.body}
+                </pre>
+              </Card>
+            </Section>
+          </>
+        )}
+      </Sheet>
+    </>
   )
 }
 

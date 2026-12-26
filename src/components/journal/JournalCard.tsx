@@ -1,47 +1,39 @@
 import { Link } from 'react-router-dom'
-import { cardClassName } from '../common/cardStyles'
+import ClassFlower from '../flower/ClassFlower'
+import Card from '../layout/Card'
+import { getGroup } from '../../storage/groupStorage'
 import type { Journal } from '../../types/journal'
-import {
-  getJournalDisplayTitle,
-  getJournalEyebrow,
-  getJournalStudentNames,
-} from '../../utils/journalDisplay'
+import { getJournalStudentNames } from '../../utils/journalDisplay'
 
 interface JournalCardProps {
   journal: Journal
 }
 
+// design-spec.md 5-4 ②: 작성 완료 줄 — Card sm, 높이 58, 가로 배치.
+// [핀 꽃 30px] + 시간 16/800(폭 46) + 반 이름 15/700 + 학생 13 + 오른쪽 "✓ 완료".
 function JournalCard({ journal }: JournalCardProps) {
-  const eyebrow = getJournalEyebrow(journal)
+  const group = getGroup(journal.groupId)
+  const color = group?.color ?? 'lav'
+  const timeLabel = group?.schedule?.startTime ?? ''
   const studentNames = getJournalStudentNames(journal)
 
   return (
-    <Link to={`/journal/${journal.id}`} className={cardClassName(false)}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          {eyebrow && (
-            <p className="truncate text-footnote font-semibold text-accent-text">{eyebrow}</p>
-          )}
-          <h2 className="mt-0.5 truncate text-journal-title font-bold text-text">
-            {getJournalDisplayTitle(journal)}
-          </h2>
-          {studentNames && (
-            <p className="mt-0.5 truncate text-callout text-text-muted">{studentNames}</p>
-          )}
+    <Link to={`/journal/${journal.id}`} className="block">
+      <Card size="sm" className="min-h-[58px] justify-center">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+            <ClassFlower color={color} state="bloom" size={30} />
+          </div>
+          <span className="w-[46px] shrink-0 text-lg-lg font-extrabold text-lg-ink">
+            {timeLabel}
+          </span>
+          <span className="shrink-0 text-lg-md font-bold text-lg-ink">{journal.groupName}</span>
+          <span className="min-w-0 flex-1 truncate text-lg-sm text-lg-ink-faint">
+            {studentNames}
+          </span>
+          <span className="shrink-0 text-lg-xs font-bold text-lg-ink-faint">✓ 완료</span>
         </div>
-        <svg
-          className="mt-1 h-4 w-4 shrink-0 text-text-faint"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M9 6l6 6-6 6" />
-        </svg>
-      </div>
+      </Card>
     </Link>
   )
 }

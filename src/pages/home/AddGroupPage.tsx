@@ -5,10 +5,11 @@ import {
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
+import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE, getGroupColorByIndex } from '../../components/flower/palette'
 import MultiChipGroup from '../../components/home/MultiChipGroup'
 import StudentCard, { type DraftStudent } from '../../components/home/StudentCard'
-import { addGroup, getGroup, updateGroup } from '../../storage/groupStorage'
-import type { Group, GroupSchedule, Student, Weekday } from '../../types/group'
+import { addGroup, getGroup, getGroups, updateGroup } from '../../storage/groupStorage'
+import type { Group, GroupColor, GroupSchedule, Student, Weekday } from '../../types/group'
 import { generateId } from '../../utils/generateId'
 import { inputClassName } from '../../utils/inputStyles'
 import { WEEKDAY_OPTIONS } from '../../utils/scheduleOptions'
@@ -61,6 +62,9 @@ function AddGroupPage() {
     existingGroup?.schedule?.startTime ?? '',
   )
   const [scheduleEndTime, setScheduleEndTime] = useState(existingGroup?.schedule?.endTime ?? '')
+  const [groupColor, setGroupColor] = useState<GroupColor>(
+    () => existingGroup?.color ?? getGroupColorByIndex(getGroups().length),
+  )
 
   if (isEditMode && !existingGroup) {
     return (
@@ -109,6 +113,7 @@ function AddGroupPage() {
       name: groupName.trim(),
       students: students.filter(isCompleteStudent),
       schedule: buildSchedule(scheduleDays, scheduleStartTime, scheduleEndTime),
+      color: groupColor,
     }
 
     if (existingGroup) {
@@ -158,6 +163,31 @@ function AddGroupPage() {
             placeholder="예: 고1 수요반"
             className={inputClassName}
           />
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-footnote text-foreground-secondary">반 색</p>
+          <div className="flex items-center gap-3">
+            {GROUP_COLOR_ORDER.map((color) => {
+              const palette = GROUP_COLOR_PALETTE[color]
+              const selected = groupColor === color
+
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => setGroupColor(color)}
+                  aria-label={palette.name}
+                  aria-pressed={selected}
+                  className="h-9 w-9 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: palette.base,
+                    boxShadow: selected ? `0 0 0 2px #fff, 0 0 0 4px ${palette.line}` : undefined,
+                  }}
+                />
+              )
+            })}
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">
