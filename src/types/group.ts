@@ -1,9 +1,30 @@
-export type SchoolLevel = 'elementary' | 'middle' | 'high'
+import { z } from 'zod'
 
-export type Semester = 'first' | 'second'
+export const schoolLevelSchema = z.enum(['elementary', 'middle', 'high'])
+export const semesterSchema = z.enum(['first', 'second'])
+export const textbookSchema = z.enum([
+  '디딤돌 기본+응용',
+  '최상위',
+  '최상위S',
+  '개념원리',
+  'RPM',
+  '개념쎈',
+  '쎈',
+  '기타',
+])
+export const groupColorSchema = z.enum(['lav', 'pink', 'sky', 'peach'])
+export const groupScheduleSchema = z.object({
+  days: z.array(z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])),
+  startTime: z.string().min(1),
+  endTime: z.string().min(1),
+})
 
-export type Textbook =
-  '디딤돌 기본+응용' | '최상위' | '최상위S' | '개념원리' | 'RPM' | '개념쎈' | '쎈' | '기타'
+export type SchoolLevel = z.infer<typeof schoolLevelSchema>
+export type Semester = z.infer<typeof semesterSchema>
+export type Textbook = z.infer<typeof textbookSchema>
+export type GroupColor = z.infer<typeof groupColorSchema>
+export type GroupSchedule = z.infer<typeof groupScheduleSchema>
+export type Weekday = GroupSchedule['days'][number]
 
 export interface Student {
   id: string
@@ -13,16 +34,6 @@ export interface Student {
   semester: Semester
   textbooks: Textbook[]
 }
-
-export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
-
-export interface GroupSchedule {
-  days: Weekday[]
-  startTime: string
-  endTime: string
-}
-
-export type GroupColor = 'lav' | 'pink' | 'sky' | 'peach'
 
 export interface Group {
   id: string

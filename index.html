@@ -1,9 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <!-- src/assets is a build-processed path — Vite resolves/hashes this
-         relative reference automatically, so it also works in production. -->
     <link rel="icon" type="image/png" href="./src/assets/logo_icon.png" />
     <link rel="apple-touch-icon" href="./src/assets/logo_icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -13,13 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>lesson-log</title>
     <style>
-      /* Matches --lg-bg-gradient's base tone in src/index.css — keep in sync.
-         Paints before any JS/CSS loads, so slower devices (e.g. mobile
-         Safari) never show a flash of another color before the splash
-         screen mounts. The splash screen itself still uses the old
-         #2f7d68 green (SplashScreen.tsx's bg-primary) — intentionally
-         unchanged here; only the status bar/OS chrome tone moves to match
-         the "Cotton Candy Skies" redesign. */
+      /* src/index.css의 --lg-bg-gradient 바탕색과 같아야 첫 화면이 번쩍이지 않는다. */
       html,
       body {
         background-color: #fdf6ef;

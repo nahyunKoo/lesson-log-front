@@ -1,33 +1,40 @@
-import type {
-  Group,
-  GroupColor,
-  GroupSchedule,
-  SchoolLevel,
-  Semester,
-  Student,
-  Textbook,
+import { z } from 'zod'
+
+import {
+  type Group,
+  groupColorSchema,
+  groupScheduleSchema,
+  schoolLevelSchema,
+  semesterSchema,
+  type Student,
+  textbookSchema,
 } from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
+import { seedGroups } from './seedGroups'
+import { readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:groups'
 
-interface StoredStudent {
-  id: string
-  name: string
-  schoolLevel?: SchoolLevel
-  grade?: number
-  semester?: Semester
-  textbook?: Textbook
-  textbooks?: Textbook[]
-}
+const storedStudentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  schoolLevel: schoolLevelSchema.optional(),
+  grade: z.number().optional(),
+  semester: semesterSchema.optional(),
+  textbook: textbookSchema.optional(),
+  textbooks: z.array(textbookSchema).optional(),
+})
 
-interface StoredGroup {
-  id: string
-  name: string
-  students: StoredStudent[]
-  schedule?: GroupSchedule
-  color?: GroupColor
-}
+const storedGroupSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  students: z.array(storedStudentSchema),
+  schedule: groupScheduleSchema.optional().catch(undefined),
+  color: groupColorSchema.optional(),
+})
+
+type StoredStudent = z.infer<typeof storedStudentSchema>
+type StoredGroup = z.infer<typeof storedGroupSchema>
 
 function normalizeStudent(student: StoredStudent): Student {
   return {
@@ -40,130 +47,21 @@ function normalizeStudent(student: StoredStudent): Student {
   }
 }
 
-function normalizeSchedule(schedule: StoredGroup['schedule']): GroupSchedule | undefined {
-  if (!schedule) return undefined
-  if (!Array.isArray(schedule.days)) return undefined
-  if (!schedule.startTime || !schedule.endTime) return undefined
-
-  return {
-    days: schedule.days,
-    startTime: schedule.startTime,
-    endTime: schedule.endTime,
-  }
-}
-
 function normalizeGroup(group: StoredGroup, index: number): Group {
   return {
-    id: group.id,
-    name: group.name,
+    ...group,
     students: group.students.map(normalizeStudent),
-    schedule: normalizeSchedule(group.schedule),
     color: group.color ?? getGroupColorByIndex(index),
   }
 }
 
-const seedGroups: Group[] = [
-  {
-    id: 'group-1',
-    name: '고1',
-    students: [
-      {
-        id: 'student-1',
-        name: '김민준',
-        schoolLevel: 'high',
-        grade: 1,
-        semester: 'second',
-        textbooks: ['쎈'],
-      },
-      {
-        id: 'student-2',
-        name: '이서연',
-        schoolLevel: 'high',
-        grade: 1,
-        semester: 'second',
-        textbooks: ['개념원리'],
-      },
-      {
-        id: 'student-3',
-        name: '박도윤',
-        schoolLevel: 'high',
-        grade: 1,
-        semester: 'second',
-        textbooks: ['RPM'],
-      },
-      {
-        id: 'student-4',
-        name: '최지우',
-        schoolLevel: 'high',
-        grade: 1,
-        semester: 'second',
-        textbooks: ['쎈'],
-      },
-    ],
-    schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
-    color: 'lav',
-  },
-  {
-    id: 'group-2',
-    name: '중2',
-    students: [
-      {
-        id: 'student-5',
-        name: '정하준',
-        schoolLevel: 'middle',
-        grade: 2,
-        semester: 'second',
-        textbooks: ['개념쎈'],
-      },
-      {
-        id: 'student-6',
-        name: '한소율',
-        schoolLevel: 'middle',
-        grade: 2,
-        semester: 'second',
-        textbooks: ['쎈'],
-      },
-      {
-        id: 'student-7',
-        name: '오은우',
-        schoolLevel: 'middle',
-        grade: 2,
-        semester: 'second',
-        textbooks: ['RPM'],
-      },
-      {
-        id: 'student-8',
-        name: '배지안',
-        schoolLevel: 'middle',
-        grade: 2,
-        semester: 'second',
-        textbooks: ['기타'],
-      },
-    ],
-    schedule: { days: ['tue', 'fri'], startTime: '17:00', endTime: '18:30' },
-    color: 'pink',
-  },
-]
-
-function readGroups(): Group[] | null {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return null
-
-  try {
-    const parsed = JSON.parse(raw) as StoredGroup[]
-    return parsed.map(normalizeGroup)
-  } catch {
-    return null
-  }
-}
-
 function writeGroups(groups: Group[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(groups))
+  writeStoredList(STORAGE_KEY, groups)
 }
 
 export function getGroups(): Group[] {
-  const stored = readGroups()
-  if (stored) return stored
+  const stored = readStoredList(STORAGE_KEY, storedGroupSchema)
+  if (stored) return stored.map(normalizeGroup)
 
   writeGroups(seedGroups)
   return seedGroups

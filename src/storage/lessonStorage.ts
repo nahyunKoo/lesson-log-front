@@ -1,18 +1,22 @@
-import type { LessonEntry } from '../types/lesson'
+import { z } from 'zod'
+
+import { lessonEntrySchema } from '../types/lesson'
+import { readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:lessons'
 
-export interface StoredLesson {
-  groupId: string
-  classDate: string
-  note: string
-  entries: LessonEntry[]
-  updatedAt: string
-}
+const storedLessonSchema = z.object({
+  groupId: z.string(),
+  classDate: z.string(),
+  note: z.string(),
+  entries: z.array(lessonEntrySchema),
+  updatedAt: z.string(),
+})
+
+export type StoredLesson = z.infer<typeof storedLessonSchema>
 
 function readLessons(): StoredLesson[] {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  return raw ? (JSON.parse(raw) as StoredLesson[]) : []
+  return readStoredList(STORAGE_KEY, storedLessonSchema) ?? []
 }
 
 function withoutLesson(groupId: string, classDate: string): StoredLesson[] {
@@ -29,9 +33,9 @@ export function getStoredLesson(groupId: string, classDate: string): StoredLesso
 
 export function storeLesson(lesson: StoredLesson): void {
   const others = withoutLesson(lesson.groupId, lesson.classDate)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...others, lesson]))
+  writeStoredList(STORAGE_KEY, [...others, lesson])
 }
 
 export function deleteStoredLesson(groupId: string, classDate: string): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutLesson(groupId, classDate)))
+  writeStoredList(STORAGE_KEY, withoutLesson(groupId, classDate))
 }

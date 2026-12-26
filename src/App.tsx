@@ -8,6 +8,7 @@ import { GroupDetailPage } from './pages/home/GroupDetailPage'
 import { HomePage } from './pages/home/HomePage'
 import { JournalDetailPage } from './pages/journal/JournalDetailPage'
 import { JournalListPage } from './pages/journal/JournalListPage'
+import { NotFoundPage } from './pages/system/NotFoundPage'
 import { GroupPickerPage } from './pages/write/GroupPickerPage'
 import { LessonPage } from './pages/write/LessonPage'
 import { StudentEntryPage } from './pages/write/StudentEntryPage'
@@ -27,6 +28,7 @@ export function App() {
         <Route path="/journal" element={<JournalListPage />} />
         <Route path="/journal/:journalId" element={<JournalDetailPage />} />
         <Route path="/flower-demo" element={<FlowerDemoPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <BottomNav />
       <SplashScreen />
