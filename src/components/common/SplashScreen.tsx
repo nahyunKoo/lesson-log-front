@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+
 import logo from '../../assets/logo_v5.png'
 
 type ContentPhase = 'enter' | 'show' | 'hide' | 'done'

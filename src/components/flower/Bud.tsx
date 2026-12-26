@@ -1,12 +1,13 @@
 import { useId } from 'react'
+
 import type { GroupColor } from '../../types/group'
 import {
   FADED_LEAF_GRADIENT,
   FADED_PALETTE,
   FADED_STEM_COLOR,
+  getFlowerPalette,
   LEAF_GRADIENT,
   STEM_COLOR,
-  getFlowerPalette,
 } from './palette'
 
 interface BudProps {

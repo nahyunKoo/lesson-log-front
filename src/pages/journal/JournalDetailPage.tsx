@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+
 import { Screen } from '../../components/layout/Screen'
 import { getJournal } from '../../storage/journalStorage'
 import { JournalDetail } from './JournalDetail'

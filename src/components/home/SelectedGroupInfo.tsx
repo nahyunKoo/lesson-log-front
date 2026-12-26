@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { PencilIcon } from '../common/icons'
+
 import type { FlowerState } from '../../types/flower'
 import type { Group } from '../../types/group'
 import { formatClassTimeStatus } from '../../utils/classTimeStatus'
 import { formatStudentNames } from '../../utils/formatStudentNames'
 import { toDateParam } from '../../utils/weekRange'
+import { PencilIcon } from '../common/icons'
 
 interface SelectedGroupInfoProps {
   group: Group

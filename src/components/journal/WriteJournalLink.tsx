@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
 import type { MouseEvent } from 'react'
+import { Link } from 'react-router-dom'
+
 import { ArrowRightIcon, PencilIcon } from '../common/icons'
 
 interface WriteJournalLinkProps {

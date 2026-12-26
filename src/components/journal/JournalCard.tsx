@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { ClassFlower } from '../flower/ClassFlower'
-import { Card } from '../layout/Card'
+
 import { getGroup } from '../../storage/groupStorage'
 import type { Journal } from '../../types/journal'
 import { getJournalStudentNames } from '../../utils/journalDisplay'
+import { ClassFlower } from '../flower/ClassFlower'
+import { Card } from '../layout/Card'
 
 interface JournalCardProps {
   journal: Journal

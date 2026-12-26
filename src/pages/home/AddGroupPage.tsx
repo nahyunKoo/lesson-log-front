@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
@@ -107,8 +108,14 @@ export function AddGroupPage() {
 
       <main className="flex flex-col gap-6 px-4 pb-32 pt-4">
         <div>
-          <label className="mb-1.5 block text-footnote text-foreground-secondary">그룹 이름</label>
+          <label
+            htmlFor="group-name"
+            className="mb-1.5 block text-footnote text-foreground-secondary"
+          >
+            그룹 이름
+          </label>
           <input
+            id="group-name"
             type="text"
             value={groupName}
             onChange={(event) => setGroupName(event.target.value)}

@@ -1,5 +1,6 @@
-import { useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import { useState } from 'react'
+
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import { MonthCalendar } from './MonthCalendar'

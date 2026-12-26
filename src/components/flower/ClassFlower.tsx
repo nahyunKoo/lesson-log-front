@@ -1,9 +1,9 @@
+import type { FlowerState } from '../../types/flower'
+import type { GroupColor } from '../../types/group'
 import { Bloom } from './Bloom'
 import { Bud } from './Bud'
 import { PetalPop } from './PetalPop'
 import { Sprout } from './Sprout'
-import type { FlowerState } from '../../types/flower'
-import type { GroupColor } from '../../types/group'
 
 interface ClassFlowerProps {
   color: GroupColor
