@@ -8,9 +8,6 @@ interface FlowerPalette {
   line: string
 }
 
-// design-spec.md 2-2: the only place group color → palette values are
-// defined. Everything else (flower components, group form, groupStorage's
-// auto-assignment order) reads through this file.
 export const GROUP_COLOR_PALETTE: Record<GroupColor, FlowerPalette> = {
   lav: { name: '라벤더', base: '#c4b0ef', tint: '#ebe3fb', shade: '#9f86dc', line: '#a08bd6' },
   pink: { name: '분홍', base: '#f4b6d3', tint: '#fde6f1', shade: '#df8db5', line: '#d68fb4' },
@@ -18,8 +15,6 @@ export const GROUP_COLOR_PALETTE: Record<GroupColor, FlowerPalette> = {
   peach: { name: '복숭아', base: '#f6c3a1', tint: '#fdeee3', shade: '#e39d72', line: '#d99c77' },
 }
 
-// Not a selectable group color — used only by Bud's `faded` (missed
-// journal) rendering, so it's kept out of the GroupColor type entirely.
 export const FADED_PALETTE: FlowerPalette = {
   name: '바랜',
   base: '#e2dce5',
@@ -29,6 +24,7 @@ export const FADED_PALETTE: FlowerPalette = {
 }
 
 export const LEAF_GRADIENT = { tint: '#cfe8c9', base: '#9ccc95' }
+export const LEAF_COLOR = '#a8d3a0'
 export const STEM_COLOR = '#7fb57c'
 export const FADED_LEAF_GRADIENT = { tint: '#e8eee6', base: '#cfd8cc' }
 export const FADED_STEM_COLOR = '#b9c2b7'

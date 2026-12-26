@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { GroupColor } from '../../types/group'
 import { BLOOM_PETALS, BLOOM_PETAL_SHADES } from './bloomGeometry'
-import { getFlowerPalette, LEAF_GRADIENT, STAMEN_COLOR } from './palette'
+import { getFlowerPalette, LEAF_GRADIENT, STAMEN_COLOR, STEM_COLOR } from './palette'
 
 interface BloomProps {
   color: GroupColor
@@ -10,7 +10,6 @@ interface BloomProps {
   justBloomed?: boolean
 }
 
-// design-spec.md 부록 A-4 — 일지 작성 완료. 꽃잎 6장 + 단색 수술.
 export function Bloom({ color, size = 40, spin = true, justBloomed = false }: BloomProps) {
   const palette = getFlowerPalette(color)
   const filterId = useId()
@@ -53,7 +52,7 @@ export function Bloom({ color, size = 40, spin = true, justBloomed = false }: Bl
       <g className={justBloomed ? 'bloomIn' : undefined} style={{ transformOrigin: '20px 20px' }}>
         <path
           d="M20.2 38 C19.4 34.4 20.6 31 20 27.6"
-          stroke="#7fb57c"
+          stroke={STEM_COLOR}
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"

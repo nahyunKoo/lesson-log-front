@@ -1,6 +1,3 @@
-// design-spec.md 부록 A-4: six petals (and their shade overlays) for the
-// fully-bloomed flower, each a rotated copy of one bezier shape around
-// (20,17). Kept as data so Bloom.tsx can just map over these.
 export interface BloomShapeDatum {
   d: string
   rot: number

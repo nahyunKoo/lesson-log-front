@@ -1,11 +1,4 @@
-// crypto.randomUUID() requires a secure context (https or localhost), so it
-// throws when the dev server is opened over LAN http (e.g. from a phone).
-// crypto.getRandomValues() has no such restriction and works everywhere.
-//
-// The bytes are laid out as an RFC 4122 v4 UUID (version/variant bits set,
-// dash-separated) so the result is a real UUID string — safe to store in a
-// database's native uuid column or validate against a `format: uuid` schema
-// later, not just an opaque hex blob.
+// crypto.randomUUID는 https와 localhost에서만 있어서, 같은 와이파이의 폰(http)으로 열면 오류가 난다.
 export function generateId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   bytes[6] = (bytes[6] & 0x0f) | 0x40

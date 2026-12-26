@@ -9,13 +9,9 @@ import { toDateParam } from '../../utils/weekRange'
 interface UnwrittenClassCardProps {
   group: Group
   date: Date
-  // 'sprout' → 미래 수업(버튼 없음, "예정" 칩). 'bud' / 'missed' → 작성 전 카드
-  // (WriteJournalLink로 그 날짜의 일지 쓰기).
   state: FlowerState
 }
 
-// design-spec.md 5-4 ②: 작성 전 카드(bud/missed) · 미래 수업(sprout) — Card lg,
-// [봉오리/새싹 56px] + "반 · 학생" 13/700 + 시작 시간 38/800 + "~ 끝 시간" 13.
 export function UnwrittenClassCard({ group, date, state }: UnwrittenClassCardProps) {
   const color = group.color ?? 'lav'
   const schedule = group.schedule

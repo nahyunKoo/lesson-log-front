@@ -4,12 +4,9 @@ import type { Group } from '../../types/group'
 
 interface WeekPillProps {
   group: Group
-  /** "내일 15:00 · 월·수"처럼 한 줄로 붙는 캡션. */
   caption: string
 }
 
-// docs/bouquet-spec.md 8: 이번 주 — 2열 카드 그리드 대신 가로 스크롤 알약.
-// radius 999, padding 10/14/10/10, gap 8, 새싹 24px, 이름+캡션은 한 줄.
 export function WeekPill({ group, caption }: WeekPillProps) {
   const color = group.color ?? 'lav'
 

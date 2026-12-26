@@ -5,7 +5,6 @@ interface TileGridProps {
   className?: string
 }
 
-// design-spec.md 5-0: 2열 그리드(gap 10) — 이번 주 카드, 학생 카드.
 export function TileGrid({ children, className = '' }: TileGridProps) {
   return <div className={`grid grid-cols-2 gap-2.5 ${className}`}>{children}</div>
 }

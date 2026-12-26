@@ -1,53 +1,26 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
-import { GROUP_COLOR_PALETTE } from '../../components/flower/palette'
-import { MultiChipGroup } from '../../components/home/MultiChipGroup'
-import { StudentCard, type DraftStudent } from '../../components/home/StudentCard'
+import { ChevronLeftIcon } from '../../components/common/icons'
+import { GroupColorPicker } from '../../components/home/GroupColorPicker'
+import { GroupNotFound } from '../../components/home/GroupNotFound'
+import { GroupScheduleFields } from '../../components/home/GroupScheduleFields'
+import { StudentCard } from '../../components/home/StudentCard'
 import { addGroup, getGroup, getGroups, updateGroup } from '../../storage/groupStorage'
-import type { Group, GroupColor, GroupSchedule, Student, Weekday } from '../../types/group'
+import type { DraftStudent, Group, GroupColor, Weekday } from '../../types/group'
 import { generateId } from '../../utils/generateId'
+import { getGroupColorByIndex } from '../../utils/groupColor'
+import {
+  buildSchedule,
+  createDraftStudent,
+  isCompleteStudent,
+  isTimeRangeInvalid,
+} from '../../utils/groupForm'
 import { inputClassName } from '../../utils/inputStyles'
-import { WEEKDAY_OPTIONS } from '../../utils/scheduleOptions'
-import { GROUP_COLOR_ORDER, getGroupColorByIndex } from '../../utils/groupColor'
-
-function createDraftStudent(): DraftStudent {
-  return {
-    id: generateId(),
-    name: '',
-    schoolLevel: null,
-    grade: null,
-    semester: null,
-    textbooks: [],
-  }
-}
-
-function isCompleteStudent(student: DraftStudent): student is Student {
-  return (
-    student.name.trim() !== '' &&
-    student.schoolLevel !== null &&
-    student.grade !== null &&
-    student.semester !== null &&
-    student.textbooks.length > 0
-  )
-}
-
-// A schedule is only saved once both times are filled in and valid — days
-// selected with no (or incomplete/invalid) times just means "no schedule yet".
-function buildSchedule(
-  days: Weekday[],
-  startTime: string,
-  endTime: string,
-): GroupSchedule | undefined {
-  if (!startTime || !endTime) return undefined
-  if (endTime <= startTime) return undefined
-
-  return { days, startTime, endTime }
-}
 
 export function AddGroupPage() {
   const { id } = useParams<{ id: string }>()
@@ -67,25 +40,13 @@ export function AddGroupPage() {
     () => existingGroup?.color ?? getGroupColorByIndex(getGroups().length),
   )
 
-  if (isEditMode && !existingGroup) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
-        <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
-        <Link to="/" className="text-body font-semibold text-primary">
-          홈으로 돌아가기
-        </Link>
-      </div>
-    )
-  }
-
-  const hasScheduleTimeRangeError =
-    scheduleStartTime !== '' && scheduleEndTime !== '' && scheduleEndTime <= scheduleStartTime
+  if (isEditMode && !existingGroup) return <GroupNotFound />
 
   const canSave =
     groupName.trim() !== '' &&
     students.length > 0 &&
     students.every(isCompleteStudent) &&
-    !hasScheduleTimeRangeError
+    !isTimeRangeInvalid(scheduleStartTime, scheduleEndTime)
 
   const handleAddStudent = () => {
     const draft = createDraftStudent()
@@ -137,17 +98,7 @@ export function AddGroupPage() {
           aria-label="뒤로가기"
           className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
+          <ChevronLeftIcon />
         </button>
         <h1 className="text-headline font-semibold text-heading">
           {isEditMode ? '그룹 수정' : '그룹 추가'}
@@ -166,61 +117,16 @@ export function AddGroupPage() {
           />
         </div>
 
-        <div>
-          <p className="mb-1.5 text-footnote text-foreground-secondary">반 색</p>
-          <div className="flex items-center gap-3">
-            {GROUP_COLOR_ORDER.map((color) => {
-              const palette = GROUP_COLOR_PALETTE[color]
-              const selected = groupColor === color
+        <GroupColorPicker value={groupColor} onChange={setGroupColor} />
 
-              return (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => setGroupColor(color)}
-                  aria-label={palette.name}
-                  aria-pressed={selected}
-                  className="h-9 w-9 shrink-0 rounded-full"
-                  style={{
-                    backgroundColor: palette.base,
-                    boxShadow: selected ? `0 0 0 2px #fff, 0 0 0 4px ${palette.line}` : undefined,
-                  }}
-                />
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div>
-            <p className="mb-1.5 text-footnote text-foreground-secondary">수업 요일</p>
-            <MultiChipGroup options={WEEKDAY_OPTIONS} value={scheduleDays} onChange={setScheduleDays} />
-          </div>
-
-          <div>
-            <p className="mb-1.5 text-footnote text-foreground-secondary">수업 시간</p>
-            <div className="flex items-center gap-2">
-              <input
-                type="time"
-                value={scheduleStartTime}
-                onChange={(event) => setScheduleStartTime(event.target.value)}
-                className={`${inputClassName} flex-1`}
-              />
-              <span className="text-body text-foreground-secondary">~</span>
-              <input
-                type="time"
-                value={scheduleEndTime}
-                onChange={(event) => setScheduleEndTime(event.target.value)}
-                className={`${inputClassName} flex-1`}
-              />
-            </div>
-            {hasScheduleTimeRangeError && (
-              <p className="mt-1.5 text-footnote text-foreground-secondary">
-                종료 시간은 시작 시간보다 늦어야 합니다.
-              </p>
-            )}
-          </div>
-        </div>
+        <GroupScheduleFields
+          days={scheduleDays}
+          startTime={scheduleStartTime}
+          endTime={scheduleEndTime}
+          onChangeDays={setScheduleDays}
+          onChangeStartTime={setScheduleStartTime}
+          onChangeEndTime={setScheduleEndTime}
+        />
 
         <div className="flex flex-col gap-3">
           <span className="text-footnote text-foreground-secondary">학생 ({students.length}명)</span>

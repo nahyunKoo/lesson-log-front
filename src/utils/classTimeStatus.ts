@@ -1,14 +1,6 @@
 import type { GroupSchedule } from '../types/group'
+import { combineDateAndTime } from './weekRange'
 
-function combineDateAndTime(date: Date, time: string): Date {
-  const [hours, minutes] = time.split(':').map(Number)
-  const result = new Date(date)
-  result.setHours(hours, minutes, 0, 0)
-  return result
-}
-
-// 꽃병 영역의 새싹(sprout) 상태 — 남은 시간을 1분 단위로 보여준다.
-// "곧 시작"은 시작 1분 미만, 수업 중엔 끝나기 전까지 "수업 중".
 export function formatClassTimeStatus(now: Date, classDate: Date, schedule: GroupSchedule): string {
   const start = combineDateAndTime(classDate, schedule.startTime)
   const end = combineDateAndTime(classDate, schedule.endTime)

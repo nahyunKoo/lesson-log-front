@@ -11,8 +11,6 @@ interface ClassDotProps {
   groupId?: string
 }
 
-// docs/bouquet-spec.md 3: 띠 위 점 — 반마다 하나, 시간 순서로 고정 위치(선택해도
-// 안 움직임). 누르는 영역은 44px, 보이는 점은 8px(선택 안 됨)/12px(선택됨).
 export function ClassDot({ x, y, angle, selected, name, startTime, onSelect, groupId }: ClassDotProps) {
   const label = getDotLabelPlacement(angle, x, y)
 

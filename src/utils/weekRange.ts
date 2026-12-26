@@ -5,7 +5,6 @@ export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-// Monday-start week boundaries, since the calendar UI shows 월~일.
 export function getWeekStart(date: Date): Date {
   const start = startOfDay(date)
   const mondayOffset = (start.getDay() + 6) % 7
@@ -23,9 +22,7 @@ export function getWeekDays(weekStart: Date): Date[] {
   return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
 }
 
-// 6 full weeks (42 days, 월-start) covering the given month plus its
-// leading/trailing days — a fixed grid size keeps the month popover's
-// height stable as the user switches months.
+// 달마다 달력 높이가 바뀌지 않도록 항상 6주(42일)를 돌려준다.
 export function getMonthGridDays(year: number, month: number): Date[] {
   const firstOfMonth = new Date(year, month, 1)
   const leadingDays = (firstOfMonth.getDay() + 6) % 7
@@ -41,23 +38,28 @@ export function isSameDay(a: Date, b: Date): boolean {
   )
 }
 
-// "11월 30일 월요일" — used for the section head and day-button aria-labels.
-export function formatFullDateWithWeekday(date: Date): string {
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const weekday = WEEKDAY_FULL_LABELS[(date.getDay() + 6) % 7]
-  return `${month}월 ${day}일 ${weekday}`
+export function formatMonthDay(date: Date): string {
+  return `${date.getMonth() + 1}월 ${date.getDate()}일`
 }
 
-// "11.27" / "금" — the compact two-line date used in the 지난 기록 list.
+export function combineDateAndTime(date: Date, time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number)
+  const result = new Date(date)
+  result.setHours(hours, minutes, 0, 0)
+  return result
+}
+
+export function formatFullDateWithWeekday(date: Date): string {
+  return `${formatMonthDay(date)} ${WEEKDAY_FULL_LABELS[(date.getDay() + 6) % 7]}`
+}
+
 export function formatHistoryDateParts(date: Date): { date: string; weekday: string } {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return { date: `${month}.${day}`, weekday: WEEKDAY_LABELS[(date.getDay() + 6) % 7] }
 }
 
-// Local-date-only (YYYY-MM-DD) round trip for passing a calendar-selected
-// date through a URL query param without UTC offset shifting the day.
+// toISOString은 UTC 기준이라 한국 시간 오전 9시 전에는 하루 전 날짜가 된다.
 export function toDateParam(date: Date): string {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')

@@ -12,13 +12,10 @@ import {
 interface BudProps {
   color: GroupColor
   size?: number
-  // design-spec.md 부록 A-3: 놓친 일지는 고정된 회보라색, 흔들리지 않고
-  // 살짝 기울어진 '바랜 봉오리'. `color`는 이때 무시된다.
   faded?: boolean
   animate?: boolean
 }
 
-// design-spec.md 부록 A-2 · A-3 — 수업 끝났지만 일지 전 / 놓친 일지.
 export function Bud({ color, size = 40, faded = false, animate = true }: BudProps) {
   const palette = faded ? FADED_PALETTE : getFlowerPalette(color)
   const leafGradient = faded ? FADED_LEAF_GRADIENT : LEAF_GRADIENT

@@ -2,8 +2,7 @@ import type { Student } from '../types/group'
 import type { HomeworkRangeDraft, HomeworkStatus } from '../types/journal'
 import { TEXTBOOK_OPTIONS } from './schoolLevelOptions'
 
-// design-spec.md 5-8: 선택형 묶음 라벨 — 저장되는 formatJournal 출력(formatJournal.ts의
-// "숙제 O"/"숙제 X")과는 별개로, 화면에 보이는 문구만 이걸 쓴다.
+// 화면 문구만 정한다. 저장되는 일지의 "숙제 O/X"는 formatJournal에 있다.
 export const HOMEWORK_STATUS_OPTIONS: { value: HomeworkStatus; label: string }[] = [
   { value: 'done', label: '했어요' },
   { value: 'not-done', label: '안 했어요' },

@@ -52,8 +52,6 @@ function normalizeSchedule(schedule: StoredGroup['schedule']): GroupSchedule | u
   }
 }
 
-// design-spec.md 4-1: groups saved before `color` existed get one assigned
-// by their position in storage (lav → pink → sky → peach → lav …).
 function normalizeGroup(group: StoredGroup, index: number): Group {
   return {
     id: group.id,
@@ -100,8 +98,7 @@ function readGroups(): Group[] | null {
     const hadMissingColor = parsed.some((group) => !group.color)
     const normalized = parsed.map(normalizeGroup)
 
-    // Persist the auto-assigned colors so they stay stable on future reads
-    // instead of being recomputed (and potentially shifting) every time.
+    // 순서로 정한 색이라 저장해 두지 않으면 반을 지웠을 때 다른 반의 색이 바뀐다.
     if (hadMissingColor) writeGroups(normalized)
 
     return normalized

@@ -1,4 +1,3 @@
-// docs/bouquet-spec.md 4: 화병 뒤 SVG — 원본 그대로, 112×124.
 export function VaseBack() {
   return (
     <svg width="112" height="124" viewBox="0 0 112 124" style={{ overflow: 'visible' }} aria-hidden="true">

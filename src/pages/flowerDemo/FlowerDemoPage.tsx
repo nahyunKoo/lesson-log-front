@@ -6,10 +6,6 @@ import type { FlowerState } from '../../types/flower'
 import type { GroupColor } from '../../types/group'
 import { GROUP_COLOR_ORDER } from '../../utils/groupColor'
 
-// Temporary demo page (design-spec.md 6장 3단계) — not linked from any nav,
-// just a throwaway screen to eyeball all states/colors in one place before
-// wiring flowers into the real HomePage/JournalListPage redesign.
-
 const STATES: FlowerState[] = ['sprout', 'bud', 'bloom', 'missed']
 const STATE_LABELS: Record<FlowerState, string> = {
   sprout: '새싹 · 수업 전',
@@ -18,7 +14,6 @@ const STATE_LABELS: Record<FlowerState, string> = {
   missed: '바랜 봉오리 · 놓침',
 }
 
-// All 15 non-empty subsets of the 4 group colors, smallest → largest.
 function getAllNonEmptySubsets(colors: GroupColor[]): GroupColor[][] {
   const subsets: GroupColor[][] = []
   const total = 1 << colors.length
