@@ -1,6 +1,5 @@
-import type { SchoolLevel, Semester, Student } from '../types/group'
-import type { FormattedJournal, HomeworkRangeDraft, JournalStudentEntry } from '../types/journal'
-import { getHomeworkRowKeys, PRINT_HOMEWORK_KEY } from './journalOptions'
+import type { Group, SchoolLevel, Semester, Student } from '../types/group'
+import type { HomeworkItem, HomeworkResult, LessonEntry } from '../types/lesson'
 
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -13,6 +12,17 @@ const SCHOOL_LEVEL_ABBREVIATIONS: Record<SchoolLevel, string> = {
 const SEMESTER_NUMBERS: Record<Semester, number> = {
   first: 1,
   second: 2,
+}
+
+const RESULT_LABELS: Record<Exclude<HomeworkResult, 'absent'>, string> = {
+  done: '숙제 O',
+  partial: '숙제 △',
+  'not-done': '숙제 X',
+}
+
+interface FormattedJournal {
+  title: string
+  body: string
 }
 
 function formatDateWithWeekday(date: Date): string {
@@ -47,66 +57,51 @@ function formatProgressLine(student: Student, progressUnit: string): string | nu
   return `${abbreviation}${student.grade}-${semesterNumber} ${unit}`
 }
 
-function formatHomeworkLine(
-  student: Student,
-  homeworkByBook: Record<string, HomeworkRangeDraft>,
-  hasPrintHomework: boolean,
-): string {
-  return getHomeworkRowKeys(student)
-    .map((key) => {
-      const entry = homeworkByBook[key]
-      const start = entry?.start.trim()
-      const end = entry?.end.trim()
-      const range = start && end ? `${key} p.${start}~${end}` : null
-
-      if (key === PRINT_HOMEWORK_KEY && hasPrintHomework) {
-        return range ?? key
-      }
-
-      return range
-    })
-    .filter((segment): segment is string => Boolean(segment))
+function formatHomeworkLine(homework: HomeworkItem[]): string {
+  return homework
+    .map(({ title, startPage, endPage }) =>
+      startPage === null || endPage === null ? title : `${title} p.${startPage}~${endPage}`,
+    )
     .join(' / ')
 }
 
-function formatStudentBlock(entry: JournalStudentEntry): string {
-  const { student, draft } = entry
-  const name = student.name.trim()
+function formatStudentBlock(student: Student, entry: LessonEntry): string {
+  const name = `[${student.name.trim()}]`
+  if (entry.previousResult === 'absent') return `${name}\n결석`
 
-  if (draft.homeworkStatus === 'absent') {
-    return [`[${name}]`, '결석'].join('\n')
-  }
-
-  const statusLabel = draft.homeworkStatus === 'done' ? '숙제 O' : '숙제 X'
-  const progressLine = formatProgressLine(student, draft.progressUnit)
-  const homeworkLine = formatHomeworkLine(student, draft.homeworkByBook, draft.hasPrintHomework)
+  const progressLine = formatProgressLine(student, entry.progress)
+  const homeworkLine = formatHomeworkLine(entry.homework)
 
   return [
-    `[${name}]`,
-    statusLabel,
-    progressLine ? `진도: ${progressLine}` : null,
-    homeworkLine ? `숙제: ${homeworkLine}` : null,
+    name,
+    entry.previousResult && RESULT_LABELS[entry.previousResult],
+    progressLine && `진도: ${progressLine}`,
+    homeworkLine && `숙제: ${homeworkLine}`,
   ]
-    .filter((line): line is string => Boolean(line))
+    .filter(Boolean)
     .join('\n')
 }
 
-function formatJournalBody(entries: JournalStudentEntry[], note: string): string {
-  const trimmedNote = note.trim()
-
-  return [trimmedNote || null, ...entries.map(formatStudentBlock)]
-    .filter((part): part is string => Boolean(part))
-    .join('\n\n')
+interface JournalSource {
+  group: Group
+  entries: LessonEntry[]
+  note: string
+  classDate: Date
 }
 
-export function formatJournal(
-  groupName: string,
-  entries: JournalStudentEntry[],
-  note: string,
-  date: Date = new Date(),
-): FormattedJournal {
+export function formatJournal({
+  group,
+  entries,
+  note,
+  classDate,
+}: JournalSource): FormattedJournal {
+  const studentBlocks = group.students.flatMap((student) => {
+    const entry = entries.find(({ studentId }) => studentId === student.id)
+    return entry ? [formatStudentBlock(student, entry)] : []
+  })
+
   return {
-    title: formatJournalTitle(groupName, date),
-    body: formatJournalBody(entries, note),
+    title: formatJournalTitle(group.name, classDate),
+    body: [note.trim(), ...studentBlocks].filter(Boolean).join('\n\n'),
   }
 }

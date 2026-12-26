@@ -74,15 +74,6 @@ export function CloseIcon(props: IconProps) {
   )
 }
 
-export function EyeIcon(props: IconProps) {
-  return (
-    <LineIcon {...props}>
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-    </LineIcon>
-  )
-}
-
 export function EditIcon(props: IconProps) {
   return (
     <LineIcon {...props}>

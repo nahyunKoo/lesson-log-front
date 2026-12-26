@@ -1,19 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+
 import { deleteGroup, getGroup } from './groupStorage'
 
 const STORAGE_KEY = 'lesson-log:groups'
-
-function createMemoryStorage() {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-  }
-}
-
-beforeEach(() => {
-  vi.stubGlobal('localStorage', createMemoryStorage())
-})
 
 describe('groupStorage', () => {
   it('색 없이 저장된 반은 앞 반을 지워도 처음 정해진 색을 유지한다', () => {

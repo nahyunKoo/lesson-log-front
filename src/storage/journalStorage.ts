@@ -1,5 +1,8 @@
-import type { Journal, StudentJournalEntryDraft } from '../types/journal'
+import type { Journal } from '../types/journal'
+import type { LessonEntry } from '../types/lesson'
 import { toDateParam } from '../utils/weekRange'
+import { convertLegacyEntry, isLegacyEntry, type LegacyEntry } from './legacyEntry'
+import { deleteStoredLesson } from './lessonStorage'
 
 const STORAGE_KEY = 'lesson-log:journals'
 
@@ -11,7 +14,7 @@ interface StoredJournal {
   groupName: string
   title: string
   content: string
-  entries?: StudentJournalEntryDraft[]
+  entries?: (LegacyEntry | LessonEntry)[]
   note?: string
   classDate?: string
 }
@@ -25,7 +28,9 @@ function normalizeJournal(journal: StoredJournal): Journal {
     groupName: journal.groupName,
     title: journal.title,
     content: journal.content,
-    entries: journal.entries ?? [],
+    entries: (journal.entries ?? []).map((entry) =>
+      isLegacyEntry(entry) ? convertLegacyEntry(entry) : entry,
+    ),
     note: journal.note ?? '',
     classDate: journal.classDate ?? toDateParam(new Date(journal.createdAt)),
   }
@@ -68,6 +73,7 @@ export function updateJournal(journal: Journal): void {
   writeJournals(readJournals().map((existing) => (existing.id === journal.id ? journal : existing)))
 }
 
-export function deleteJournal(id: string): void {
+export function deleteJournal({ id, groupId, classDate }: Journal): void {
+  deleteStoredLesson(groupId, classDate)
   writeJournals(readJournals().filter((journal) => journal.id !== id))
 }

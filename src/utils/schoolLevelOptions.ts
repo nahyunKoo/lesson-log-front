@@ -34,9 +34,3 @@ export const TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL: Record<
   ],
   high: [{ value: '기타', label: '기타' }],
 }
-
-export const TEXTBOOK_OPTIONS: { value: Textbook; label: string }[] = [
-  ...TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL.elementary,
-  ...TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL.middle,
-  ...TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL.high,
-]
