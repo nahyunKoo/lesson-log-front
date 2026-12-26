@@ -151,13 +151,7 @@ function readGroups(): Group[] | null {
 
   try {
     const parsed = JSON.parse(raw) as StoredGroup[]
-    const hadMissingColor = parsed.some((group) => !group.color)
-    const normalized = parsed.map(normalizeGroup)
-
-    // 순서로 정한 색이라 저장해 두지 않으면 반을 지웠을 때 다른 반의 색이 바뀐다.
-    if (hadMissingColor) writeGroups(normalized)
-
-    return normalized
+    return parsed.map(normalizeGroup)
   } catch {
     return null
   }
