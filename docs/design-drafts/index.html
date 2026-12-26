@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>수업일지 앱 시안 비교</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eeeb,#161c19);--ink:light-dark(#1d2320,#eef3f0);--sub:light-dark(#4f5953,#b3bdb7);--ac:light-dark(#1a7a4c,#7fd0a4);--on:light-dark(#fff,#10291c);--line:light-dark(#bcc7c1,#46514b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,sans-serif;overflow-x:clip;word-break:keep-all}
+header{max-width:1290px;margin:auto;padding:28px 20px 16px}h1{font-size:22px;line-height:1.3;margin:0 0 6px}p{margin:0;color:var(--sub)}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 20px 12px}nav div{max-width:1250px;margin:auto;display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px max(20px,calc((100vw - 1250px)/2)) 40px}
+section{flex:0 0 390px;max-width:calc(100vw - 40px);scroll-snap-align:center}h2{font-size:17px;margin:0}section p{min-height:42px;margin:2px 0 12px;font-size:14px}
+img{display:block;width:100%;border-radius:20px}iframe{display:block;width:100%;height:844px;border:0;border-radius:20px;background:#fff}
+.four{gap:20px;padding-inline:max(20px,calc((100vw - 1640px)/2))}.four section{flex:1 0 310px;max-width:390px}.four iframe{height:800px}
+body:has(.four) header{max-width:1640px}body:has(.four) nav div{max-width:1600px}
+</style></head><body>
+<header><h1>수업일지 앱 시안 비교</h1><p>화면 안을 직접 눌러 볼 수 있습니다. 아래 버튼은 모든 시안을 같은 화면으로 옮깁니다. 이름과 수업은 예시입니다.</p></header>
+<nav aria-label="화면 바꾸기"><div id="nav"></div></nav><main id="m"></main>
+<script>{
+const V=[['teach','선생님 입력'],['chars','캐릭터 초안'],['flow','꽃 없는 뼈대'],['next','홈 새 구성 3안'],['pots','2번 화분: 기존 기능 포함'],['new','새 홈 3안'],['home','첫 시안: 오늘'],['write','일지 쓰기'],['done','저장 직후'],['journal','일지 달력'],['groups','반']];
+const A=[["first-1", "시안 1", "지금 쓸 수업을 큰 면으로 앞세우고, 달력에 그날 수업의 꽃을 모두 보여줍니다."], ["first-2", "시안 2", "오늘 쓸 반 하나를 크게 두고 나머지는 목록으로 뒀습니다. 진도와 숙제는 처음부터 모든 학생에게 적용됩니다."], ["first-3", "시안 3", "지금 쓸 일지와 밀린 일지를 맨 위에 모으고, 쓰는 동안 아래에 완성될 글을 보여줍니다."]];
+const H=[["vase", "1. 꽃병", "오늘 수업이 한 꽃병에 꽂힙니다. 일지를 쓰면 그 반의 꽃이 핍니다."], ["pot", "2. 화분", "반마다 화분이 하나씩 있습니다. 옆으로 넘기며 오늘 수업을 봅니다."], ["week", "3. 이번 주 꽃다발", "일지를 쓸 때마다 꽃이 늘어납니다. 오늘 수업은 아래 목록에 있습니다."]];
+const K=[["teach","1. 반 화면","지난 숙제를 바로 확인합니다. 다 쓴 학생의 캐릭터가 교실로 들어옵니다.","class"],["teach","2. 한 명씩 쓰기","시작 쪽은 지난 숙제 다음 쪽으로 채워집니다. 분량만 누르면 됩니다.","one"],["teach","3. 여러 명에게 넣기","같은 숙제를 받는 학생을 골라 한 번에 넣습니다.","group"]];
+const C=[["fur","A. 털인형","칠판 앞에서 노는 보송한 인형입니다. 옆으로 끌면 돌아갑니다."],["pixel","B. 픽셀","교실을 뛰어다니는 작은 도트 캐릭터입니다."],["doodle","C. 공책 낙서","공책에 그린 낙서가 살아 움직입니다."],["paper","D. 색종이","색종이를 오려 붙인 모양에 팔다리가 달렸습니다."]];
+const F=[["flow","1. 오늘","수업마다 지난 진도가 보입니다. 쓰기를 누르면 바로 일지가 열립니다.","home"],["flow","2. 일지 쓰기","진도와 숙제는 반에 한 번만 씁니다. 다른 학생만 다르게를 눌러 고칩니다.","write"],["flow","3. 학생 기록","저장한 일지가 학생별로 쌓입니다. 꽃은 쓰기 편한지 확인한 뒤에 넣습니다.","student"]];
+const N=[["stem","4. 한 줄기","오늘 수업이 시간 순서대로 한 줄기에 달립니다. 꽃이나 반 이름을 누르면 그 수업이 열립니다.","home"],["poster","5. 한 반씩 크게","한 화면에 한 반만 보입니다. 옆으로 넘기거나 아래 반 이름을 누릅니다.","home"],["garden","6. 이번 주 꽃밭","요일마다 그날 수업의 꽃이 섭니다. 날짜를 누르면 아래 목록이 바뀝니다.","home"]];
+const P=[["pot2","오늘","화분을 옆으로 넘기고, 아래 반 이름을 누르면 반 정보가 열립니다.","home"],["pot2","일지 쓰기","학생마다 쓰는 교재가 나옵니다. 진도와 숙제 범위는 모든 학생에게 한 번에 적용할 수 있습니다.","write"],["pot2","반 정보","반과 학생, 교재를 고치거나 반을 삭제합니다.","group"]];
+const nav=document.getElementById('nav'),m=document.getElementById('m');
+nav.innerHTML=V.map(v=>`<button data-v="${v[0]}" aria-pressed="false">${v[1]}</button>`).join('');
+const show=v=>{nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));m.className=v==='chars'?'four':'';if(v==='chars'){m.innerHTML=C.map(a=>`<section><h2>${a[1]}</h2><p>${a[2]}</p><iframe title="${a[1]} 초안" src="char.html#${a[0]}"></iframe></section>`).join('');m.scrollLeft=0;return}const w=v==='teach'||v==='flow'||v==='new'||v==='pots'||v==='next';m.innerHTML=(v==='teach'?K:v==='flow'?F:v==='next'?N:v==='pots'?P:w?H:A).map(a=>`<section><h2>${a[1]}</h2><p>${a[2]}</p><iframe title="${a[1]} 시안" src="${w&&v!=='flow'&&v!=='teach'?'home-':''}${a[0]}.html#${a[3]||(w?'home':v)}" allow="clipboard-write"></iframe></section>`).join('')+(v==='new'?'<section><h2>기존 홈</h2><p>비교용 그림이라 눌리지 않습니다.</p><img src="old-home.jpg" alt="꽃병을 가운데 둔 기존 홈 화면"></section>':'');m.scrollLeft=0};
+const cur=()=>{const h=location.hash.slice(1);return V.some(v=>v[0]===h)?h:'teach'};
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(cur()===b.dataset.v)show(b.dataset.v);else location.hash=b.dataset.v});
+addEventListener('hashchange',()=>show(cur()));show(cur());
+}</script></body></html>
