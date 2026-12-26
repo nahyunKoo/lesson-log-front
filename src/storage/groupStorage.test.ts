@@ -20,6 +20,6 @@ describe('groupStorage', () => {
     const students = [{ id: 's', name: '김민준', textbook: '쎈' }]
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', name: '중2', students }]))
 
-    expect(getGroup('a')?.students[0].textbooks).toEqual(['쎈'])
+    expect(getGroup('a')?.students[0]?.textbooks).toEqual(['쎈'])
   })
 })

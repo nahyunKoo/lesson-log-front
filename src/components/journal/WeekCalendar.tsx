@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom'
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import { getDayFlowerColors } from '../../utils/flowerState'
-import { getWeekdayOf } from '../../utils/scheduleOptions'
-import { getWeekDays, isSameDay, WEEKDAY_LABELS } from '../../utils/weekRange'
+import { getWeekdayOf, WEEKDAY_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
+import { getWeekDays, isSameDay } from '../../utils/weekRange'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '../common/icons'
 import { Card } from '../layout/Card'
 import { MonthPickerPopover } from './MonthPickerPopover'
@@ -110,11 +110,11 @@ export function WeekCalendar({
 
       <Card size="sm" className="!p-1.5">
         <div className="grid grid-cols-7">
-          {getWeekDays(weekStart).map((day, index) => (
+          {getWeekDays(weekStart).map((day) => (
             <WeekDayButton
               key={day.toISOString()}
               day={day}
-              weekdayLabel={WEEKDAY_LABELS[index]}
+              weekdayLabel={WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(day)]}
               isSelected={isSameDay(day, selectedDate)}
               flowerColors={getDayFlowerColors(day, groups, journals)}
               hasClass={hasScheduledClass(day, groups)}

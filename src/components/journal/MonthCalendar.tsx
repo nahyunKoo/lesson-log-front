@@ -1,7 +1,8 @@
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import { getDayFlowerColors } from '../../utils/flowerState'
-import { getMonthGridDays, isSameDay, startOfDay, WEEKDAY_LABELS } from '../../utils/weekRange'
+import { WEEKDAY_OPTIONS } from '../../utils/scheduleOptions'
+import { getMonthGridDays, isSameDay, startOfDay } from '../../utils/weekRange'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '../common/icons'
 import { getFlowerPalette } from '../flower/palette'
 import { MonthDayButton } from './MonthDayButton'
@@ -67,7 +68,7 @@ export function MonthCalendar({
       </div>
 
       <div className="mt-2 grid grid-cols-7">
-        {WEEKDAY_LABELS.map((label) => (
+        {WEEKDAY_OPTIONS.map(({ label }) => (
           <span
             key={label}
             className="flex h-7 items-center justify-center text-lg-xs font-semibold text-lg-ink-faint"

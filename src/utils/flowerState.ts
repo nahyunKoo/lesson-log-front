@@ -76,7 +76,7 @@ export function pickDefaultSelectedGroupId(classesByStartTime: ClassWithState[])
 
 export function getDayFlowerColors(day: Date, groups: Group[], journals: Journal[]): GroupColor[] {
   return journals
-    .filter((journal) => isSameDay(new Date(journal.createdAt), day))
+    .filter((journal) => isSameDay(getJournalClassDate(journal), day))
     .flatMap((journal) => groups.find((group) => group.id === journal.groupId) ?? [])
     .sort(compareStartTime)
     .map((group) => group.color ?? 'lav')

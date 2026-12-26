@@ -9,7 +9,9 @@ const BAND_ARC_MIN_DEG = -128
 const BAND_ARC_MAX_DEG = 128
 const BAND_DOT_CUT_DEG = 5
 
-const DOT_ANGLES_BY_COUNT: Record<number, number[]> = {
+type FlowerCount = 1 | 2 | 3 | 4 | 5
+
+const DOT_ANGLES_BY_COUNT: Record<FlowerCount, number[]> = {
   1: [0],
   2: [-42, 42],
   3: [-58, 0, 58],
@@ -26,7 +28,7 @@ export interface FlowerSpec {
   otherSize: number
 }
 
-const FLOWER_SPEC_BY_COUNT: Record<number, FlowerSpec> = {
+const FLOWER_SPEC_BY_COUNT: Record<FlowerCount, FlowerSpec> = {
   1: { theta: [0], length: [18], selectedSize: 132, otherSize: 0 },
   2: { theta: [-24, 24], length: [14, 14], selectedSize: 142, otherSize: 122 },
   3: { theta: [-36, 0, 36], length: [8, 20, 6], selectedSize: 142, otherSize: 118 },
@@ -34,8 +36,10 @@ const FLOWER_SPEC_BY_COUNT: Record<number, FlowerSpec> = {
   5: { theta: [-54, -27, 0, 27, 54], length: [2, 12, 20, 12, 2], selectedSize: 120, otherSize: 98 },
 }
 
-function clampCount(count: number): number {
-  return Math.min(Math.max(count, 1), 5)
+function clampCount(count: number): FlowerCount {
+  if (count <= 1) return 1
+  if (count === 2 || count === 3 || count === 4) return count
+  return 5
 }
 
 // 배치 표가 5개까지라 수업이 6개부터는 5개 배치를 다시 쓴다.

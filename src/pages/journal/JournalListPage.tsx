@@ -11,7 +11,7 @@ import { ScreenHeader } from '../../components/layout/ScreenHeader'
 import { Section } from '../../components/layout/Section'
 import { getGroups } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
-import { getFlowerState } from '../../utils/flowerState'
+import { countRemainingJournals, getFlowerState } from '../../utils/flowerState'
 import {
   countJournalsInWeekOf,
   getJournalsOn,
@@ -42,11 +42,7 @@ export function JournalListPage() {
   const now = new Date()
   const today = startOfDay(now)
   const todayWeekday = getWeekdayOf(today)
-  const remainingCount = groups.filter(
-    (group) =>
-      group.schedule?.days.includes(todayWeekday) &&
-      getFlowerState(group, today, now, journals) === 'bud',
-  ).length
+  const remainingCount = countRemainingJournals(groups, journals, today, now)
   const weekJournalCount = countJournalsInWeekOf(today, journals)
 
   const dayJournals = getJournalsOn(selectedDate, journals)

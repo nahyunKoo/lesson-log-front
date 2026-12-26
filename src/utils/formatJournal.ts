@@ -1,7 +1,6 @@
 import type { Group, SchoolLevel, Semester, Student } from '../types/group'
 import type { HomeworkItem, HomeworkResult, LessonEntry } from '../types/lesson'
-
-const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
+import { getWeekdayOf, WEEKDAY_LABEL_BY_VALUE } from './scheduleOptions'
 
 const SCHOOL_LEVEL_ABBREVIATIONS: Record<SchoolLevel, string> = {
   elementary: '초',
@@ -28,7 +27,7 @@ interface FormattedJournal {
 function formatDateWithWeekday(date: Date): string {
   const month = date.getMonth() + 1
   const day = date.getDate()
-  const weekday = WEEKDAY_LABELS[date.getDay()]
+  const weekday = WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(date)]
 
   return `${month}/${day} (${weekday})`
 }

@@ -32,6 +32,6 @@ describe('getMonthGridDays', () => {
     const days = getMonthGridDays(2027, 1)
 
     expect(days).toHaveLength(42)
-    expect(days[0].getDay()).toBe(1)
+    expect(days[0]?.getDay()).toBe(1)
   })
 })

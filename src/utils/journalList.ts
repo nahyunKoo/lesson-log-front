@@ -1,7 +1,8 @@
 import type { Group } from '../types/group'
 import type { Journal } from '../types/journal'
+import { getJournalClassDate } from './journalDate'
 import { getWeekdayOf } from './scheduleOptions'
-import { addDays, getWeekStart, isSameDay, startOfDay } from './weekRange'
+import { addDays, getWeekStart, isSameDay } from './weekRange'
 
 const RECENT_LOOKBACK_DAYS = 21
 const RECENT_LIMIT = 3
@@ -9,12 +10,8 @@ const RECENT_LIMIT = 3
 export type RecentJournalItem =
   { kind: 'written'; date: Date; journal: Journal } | { kind: 'missed'; date: Date; group: Group }
 
-function getCreatedDay(journal: Journal): Date {
-  return startOfDay(new Date(journal.createdAt))
-}
-
 export function getJournalsOn(date: Date, journals: Journal[]): Journal[] {
-  return journals.filter((journal) => isSameDay(getCreatedDay(journal), date))
+  return journals.filter((journal) => isSameDay(getJournalClassDate(journal), date))
 }
 
 export function getUnwrittenGroupsOn(date: Date, groups: Group[], journals: Journal[]): Group[] {
@@ -29,7 +26,7 @@ export function countJournalsInWeekOf(date: Date, journals: Journal[]): number {
   const weekStart = getWeekStart(date)
   const weekEnd = addDays(weekStart, 7)
   return journals.filter((journal) => {
-    const day = getCreatedDay(journal)
+    const day = getJournalClassDate(journal)
     return day >= weekStart && day < weekEnd
   }).length
 }
@@ -43,7 +40,7 @@ export function getRecentJournalItems(
   const written = journals
     .map((journal): RecentJournalItem => ({
       kind: 'written',
-      date: getCreatedDay(journal),
+      date: getJournalClassDate(journal),
       journal,
     }))
     .filter(({ date }) => date < today)

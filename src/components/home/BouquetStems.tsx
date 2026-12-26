@@ -17,7 +17,7 @@ export function BouquetStems({ spec, count }: BouquetStemsProps) {
       style={{ zIndex: 3 }}
     >
       {Array.from({ length: count }, (_, index) => {
-        const { from, to } = stemStubLine(spec.theta[index], spec.length[index])
+        const { from, to } = stemStubLine(spec.theta[index] ?? 0, spec.length[index] ?? 0)
         return (
           <line
             key={index}

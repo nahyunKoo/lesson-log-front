@@ -94,8 +94,8 @@ export function BouquetScene({
         </div>
 
         {classes.map((entry, index) => {
-          const theta = flowerSpec.theta[index]
-          const length = flowerSpec.length[index]
+          const theta = flowerSpec.theta[index] ?? 0
+          const length = flowerSpec.length[index] ?? 0
           const isSelected = entry.group.id === selectedGroupId
           const size = isSelected ? flowerSpec.selectedSize : flowerSpec.otherSize
           const color = entry.group.color ?? 'lav'
@@ -134,7 +134,7 @@ export function BouquetScene({
 
         <div style={{ position: 'absolute', inset: 0, zIndex: 7 }}>
           {classes.map((entry, index) => {
-            const angle = dotAngles[index]
+            const angle = dotAngles[index] ?? 0
             const dot = angleToPoint(BAND_CENTER.x, BAND_CENTER.y, angle, BAND_RADIUS)
 
             return (

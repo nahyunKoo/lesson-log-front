@@ -23,7 +23,7 @@ describe('journalStorage', () => {
     }
     localStorage.setItem('lesson-log:journals', JSON.stringify([legacy]))
 
-    expect(getJournals()[0].entries[0]).toMatchObject({
+    expect(getJournals()[0]?.entries[0]).toMatchObject({
       previousResult: 'not-done',
       progress: '일차함수',
       homework: [
