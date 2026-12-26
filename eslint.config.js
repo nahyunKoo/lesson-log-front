@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import checkFile from 'eslint-plugin-check-file'
@@ -7,6 +9,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+
+import { FILES_USING_OLD_DESIGN, FILES_USING_STORAGE } from './eslint.legacy.js'
 
 const guide = (chapter) => `(docs/code-guide.md ${chapter}장)`
 
@@ -35,13 +39,51 @@ const NO_RAW_COLOR = [`Literal[value=${RAW_COLOR}]`, `TemplateElement[value.raw=
   }),
 )
 
+const OLD_TOKENS = [
+  ...readFileSync('src/index.css', 'utf8').matchAll(
+    /^\s*--(?:color|text|radius|shadow|font)-(?!ui)([a-z0-9]+(?:-[a-z0-9]+)*):/gm,
+  ),
+].map(([, name]) => name)
+const OLD_CLASS = new RegExp(
+  `(?<![\\w-])(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow|rounded|font|placeholder|caret)(?:-[trblxyse]{1,2})?-(${OLD_TOKENS.join('|')})(?![\\w-])`,
+)
+const newDesignOnly = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      oldClass: `'{{ name }}'은 옛 화면용이에요. ui-로 시작하는 색, 글자 크기, 모서리를 쓰세요. ${guide(7)}`,
+    },
+  },
+  create(context) {
+    const check = (node, text) => {
+      const name = OLD_CLASS.exec(text)?.[0]
+      if (name) context.report({ node, messageId: 'oldClass', data: { name } })
+    }
+    return {
+      Literal: (node) => typeof node.value === 'string' && check(node, node.value),
+      TemplateElement: (node) => check(node, node.value.raw),
+    }
+  },
+}
+
+const banFolders = ({ folder, banned }) => ({
+  group: banned.map((name) => `**/${name}/**`),
+  message: `${folder} 폴더에서는 ${banned.join(', ')} 폴더를 가져다 쓸 수 없어요. 필요한 값은 인자나 props로 받으세요. ${guide(1)}`,
+})
+
 const FOLDER_BANS = [
   { folder: 'types', banned: ['utils', 'storage', 'api', 'components', 'pages'] },
   { folder: 'utils', banned: ['storage', 'api', 'components', 'pages'] },
   { folder: 'storage', banned: ['api', 'components', 'pages'] },
   { folder: 'api', banned: ['components', 'pages'] },
-  { folder: 'components', banned: ['pages'] },
 ]
+const COMPONENTS_BAN = banFolders({ folder: 'components', banned: ['pages'] })
+
+const NO_STORAGE_IN_SCREENS = {
+  group: ['groupStorage', 'journalStorage', 'lessonStorage'].map((name) => `**/storage/${name}`),
+  message: `화면에서는 저장소 대신 src/api의 함수를 부르세요. 그래야 서버로 바꿀 때 화면을 안 고쳐요. ${guide(2)}`,
+}
 
 const USE_STORAGE = `화면에서 직접 쓰지 말고 src/storage의 함수를 부르세요. ${guide(2)}`
 const USE_API = `화면에서 직접 쓰지 말고 src/api의 함수를 부르세요. 없으면 거기에 추가하세요. ${guide(2)}`
@@ -131,6 +173,7 @@ export default defineConfig([
       'no-restricted-syntax': ['error', NO_DEFAULT_EXPORT],
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': true }],
       '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/no-floating-promises': [
         'error',
         {
@@ -170,22 +213,32 @@ export default defineConfig([
     files: ['src/pages/home/AddGroupPage.tsx'],
     rules: { complexity: 'off' },
   },
-  ...FOLDER_BANS.map(({ folder, banned }) => ({
-    files: [`src/${folder}/**/*.{ts,tsx}`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: banned.map((name) => `**/${name}/**`),
-              message: `${folder} 폴더에서는 ${banned.join(', ')} 폴더를 가져다 쓸 수 없어요. 필요한 값은 인자나 props로 받으세요. ${guide(1)}`,
-            },
-          ],
-        },
-      ],
-    },
+  ...FOLDER_BANS.map((ban) => ({
+    files: [`src/${ban.folder}/**/*.{ts,tsx}`],
+    rules: { 'no-restricted-imports': ['error', { patterns: [banFolders(ban)] }] },
   })),
+  {
+    files: ['src/components/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [COMPONENTS_BAN] }] },
+  },
+  {
+    files: ['src/components/**/*.{ts,tsx}'],
+    ignores: FILES_USING_STORAGE,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [COMPONENTS_BAN, NO_STORAGE_IN_SCREENS] }],
+    },
+  },
+  {
+    files: ['src/pages/**/*.{ts,tsx}'],
+    ignores: FILES_USING_STORAGE,
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_STORAGE_IN_SCREENS] }] },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: FILES_USING_OLD_DESIGN,
+    plugins: { design: { rules: { 'new-design-only': newDesignOnly } } },
+    rules: { 'design/new-design-only': 'error' },
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/storage/**', 'src/api/**'],
