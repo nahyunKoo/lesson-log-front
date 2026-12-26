@@ -1,0 +1,7 @@
+#!/bin/sh
+echo "올리기 전에 검사해요 (npm run check)"
+npm run check || {
+  echo ""
+  echo "검사에서 막혔어요. npm run fix로 고칠 수 있는 것부터 고치고, 남은 것은 위 안내를 보세요."
+  exit 1
+}

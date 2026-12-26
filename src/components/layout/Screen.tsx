@@ -20,8 +20,8 @@ interface BlobConfig {
 }
 
 const BLOBS: BlobConfig[] = [
-  { size: 320, color: 'rgba(245,184,213,.36)', blur: 20, duration: 22, keyframe: 'drift2', right: -120, top: -40 },
-  { size: 280, color: 'rgba(248,201,168,.32)', blur: 22, duration: 20, keyframe: 'drift3', right: -60, bottom: 80 },
+  { size: 320, color: 'var(--lg-blob-pink)', blur: 20, duration: 22, keyframe: 'drift2', right: -120, top: -40 },
+  { size: 280, color: 'var(--lg-blob-peach)', blur: 22, duration: 20, keyframe: 'drift3', right: -60, bottom: 80 },
 ]
 
 const BOTTOM_SPACING_CLASS: Record<ScreenBottomSpacing, string> = {

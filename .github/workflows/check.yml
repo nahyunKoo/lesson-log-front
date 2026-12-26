@@ -1,0 +1,64 @@
+name: 코드 검사
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 패키지 설치
+        id: install
+        run: npm ci
+
+      - name: PR 제목 (날짜 말고 무엇이 바뀌는지)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|refactor|design|docs|test|chore|ci): .{5,}'; then
+            echo "::error::PR 제목을 '종류: 무엇이 바뀌는지'로 적어 주세요. 예) fix: 저장에 실패하면 안내 보여주기"
+            echo "종류: feat 새 기능, fix 버그, refactor 정리, design 화면 모양, docs 문서, test 테스트, chore 그 밖, ci 검사"
+            exit 1
+          fi
+
+      - name: 코드 모양 (npm run fix로 고쳐져요)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
+
+      - name: 코드 규칙 (린트)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: 안 쓰는 코드와 패키지
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run unused
+
+      - name: 테스트
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test
+
+      - name: 타입 검사와 빌드
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build

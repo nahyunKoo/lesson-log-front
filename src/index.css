@@ -145,6 +145,8 @@
   /* Not real "colors" in the Tailwind utility sense (a gradient, a ring
      shadow) — kept as plain custom properties instead of --color-lg-*. */
   --lg-bg-gradient: linear-gradient(165deg, #fdf6ef 0%, #fbeee9 45%, #f6e6ee 100%);
+  --lg-blob-pink: rgba(245, 184, 213, 0.36);
+  --lg-blob-peach: rgba(248, 201, 168, 0.32);
   --lg-dot-pending-ring: 0 0 0 3px rgba(226, 122, 170, 0.2);
   --lg-dot-journal-done-ring: 0 0 0 3px rgba(140, 191, 134, 0.22);
   --lg-dot-band-selected-ring: 0 0 0 4px rgba(143, 134, 154, 0.18);
