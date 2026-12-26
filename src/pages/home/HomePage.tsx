@@ -56,7 +56,10 @@ export function HomePage() {
               남은 일지 {remainingCount}
             </Chip>
           ) : (
-            <Chip dotColor="var(--color-lg-dot-journal-done)" dotShadow="var(--lg-dot-journal-done-ring)">
+            <Chip
+              dotColor="var(--color-lg-dot-journal-done)"
+              dotShadow="var(--lg-dot-journal-done-ring)"
+            >
               일지 모두 씀
             </Chip>
           )

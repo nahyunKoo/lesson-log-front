@@ -29,7 +29,9 @@ export function WeekDayButton({
         isSelected ? 'bg-white shadow-(--lg-day-selected-shadow)' : ''
       }`}
     >
-      <span className={`text-lg-xs font-semibold ${isSelected ? 'text-lg-ink' : 'text-lg-ink-faint'}`}>
+      <span
+        className={`text-lg-xs font-semibold ${isSelected ? 'text-lg-ink' : 'text-lg-ink-faint'}`}
+      >
         {weekdayLabel}
       </span>
       <span className="flex h-7 w-7 items-center justify-center">

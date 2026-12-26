@@ -38,10 +38,20 @@ export function Greenery() {
       ))}
 
       {BIG_FLOWER_CENTERS.map((center) => (
-        <WhiteFlower key={`${center.x}-${center.y}`} cx={center.x} cy={center.y} spec={BIG_WHITE_FLOWER} />
+        <WhiteFlower
+          key={`${center.x}-${center.y}`}
+          cx={center.x}
+          cy={center.y}
+          spec={BIG_WHITE_FLOWER}
+        />
       ))}
       {SMALL_FLOWER_CENTERS.map((center) => (
-        <WhiteFlower key={`${center.x}-${center.y}`} cx={center.x} cy={center.y} spec={SMALL_WHITE_FLOWER} />
+        <WhiteFlower
+          key={`${center.x}-${center.y}`}
+          cx={center.x}
+          cy={center.y}
+          spec={SMALL_WHITE_FLOWER}
+        />
       ))}
     </svg>
   )

@@ -64,7 +64,11 @@ interface DotLabelPlacement {
   transform: string
 }
 
-export function getDotLabelPlacement(angleDeg: number, dotX: number, dotY: number): DotLabelPlacement {
+export function getDotLabelPlacement(
+  angleDeg: number,
+  dotX: number,
+  dotY: number,
+): DotLabelPlacement {
   const abs = Math.abs(angleDeg)
 
   if (abs < 20) {
@@ -95,7 +99,10 @@ export function flowerBoxStyle(thetaDeg: number, length: number, size: number): 
 }
 
 // 꽃 그림의 줄기가 화병 입구까지 닿지 않아, 입구를 10px 지나는 줄기를 덧그린다.
-export function stemStubLine(thetaDeg: number, length: number): { from: { x: number; y: number }; to: { x: number; y: number } } {
+export function stemStubLine(
+  thetaDeg: number,
+  length: number,
+): { from: { x: number; y: number }; to: { x: number; y: number } } {
   return {
     from: angleToPoint(FLOWER_POINT.x, FLOWER_POINT.y, thetaDeg, length),
     to: angleToPoint(FLOWER_POINT.x, FLOWER_POINT.y, thetaDeg + 180, 10),

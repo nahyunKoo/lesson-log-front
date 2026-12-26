@@ -83,7 +83,10 @@ export function GroupDetailPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <Link to={`/group/${group.id}/edit`} className={`${primaryActionButtonClassName} w-full`}>
+            <Link
+              to={`/group/${group.id}/edit`}
+              className={`${primaryActionButtonClassName} w-full`}
+            >
               그룹 수정
             </Link>
             <button

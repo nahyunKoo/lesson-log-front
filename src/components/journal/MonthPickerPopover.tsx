@@ -44,7 +44,11 @@ export function MonthPickerPopover({
   }
 
   return (
-    <div ref={rootRef} className="lg-calendar-glass overflow-y-auto rounded-[26px] p-3.5" style={style}>
+    <div
+      ref={rootRef}
+      className="lg-calendar-glass overflow-y-auto rounded-[26px] p-3.5"
+      style={style}
+    >
       {mode === 'calendar' && (
         <MonthCalendar
           year={viewYear}

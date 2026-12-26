@@ -34,13 +34,22 @@ interface BouquetSceneProps {
   justBloomed: JustBloomed | null
 }
 
-export function BouquetScene({ classes, selectedGroupId, onSelect, today, justBloomed }: BouquetSceneProps) {
+export function BouquetScene({
+  classes,
+  selectedGroupId,
+  onSelect,
+  today,
+  justBloomed,
+}: BouquetSceneProps) {
   const count = classes.length
   const dotAngles = getDotAngles(count)
   const flowerSpec = getFlowerSpec(count)
 
   return (
-    <div data-testid="bouquet-outer" style={{ height: COMPACT_OUTER_HEIGHT, marginTop: COMPACT_TOP_MARGIN }}>
+    <div
+      data-testid="bouquet-outer"
+      style={{ height: COMPACT_OUTER_HEIGHT, marginTop: COMPACT_TOP_MARGIN }}
+    >
       <div
         className="relative"
         data-testid="bouquet-scene"
@@ -70,7 +79,11 @@ export function BouquetScene({ classes, selectedGroupId, onSelect, today, justBl
 
         <BouquetBand dotAngles={dotAngles} />
 
-        <div className="absolute" data-testid="vase-back" style={{ left: VASE_LEFT, top: VASE_TOP, zIndex: 2 }}>
+        <div
+          className="absolute"
+          data-testid="vase-back"
+          style={{ left: VASE_LEFT, top: VASE_TOP, zIndex: 2 }}
+        >
           <VaseBack />
         </div>
 
@@ -101,12 +114,21 @@ export function BouquetScene({ classes, selectedGroupId, onSelect, today, justBl
               data-size={size}
               style={{ ...flowerBoxStyle(theta, length, size), zIndex: isSelected ? 5 : 4 }}
             >
-              <ClassFlower color={color} state={entry.state} size={size} justBloomed={justBloomedHere} />
+              <ClassFlower
+                color={color}
+                state={entry.state}
+                size={size}
+                justBloomed={justBloomedHere}
+              />
             </div>
           )
         })}
 
-        <div className="absolute" data-testid="vase-front" style={{ left: VASE_LEFT, top: VASE_TOP, zIndex: 6 }}>
+        <div
+          className="absolute"
+          data-testid="vase-front"
+          style={{ left: VASE_LEFT, top: VASE_TOP, zIndex: 6 }}
+        >
           <VaseFront />
         </div>
 

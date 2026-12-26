@@ -11,7 +11,13 @@ interface StudentCardProps {
   onDelete: () => void
 }
 
-export function StudentCard({ student, isExpanded, onToggleExpand, onChange, onDelete }: StudentCardProps) {
+export function StudentCard({
+  student,
+  isExpanded,
+  onToggleExpand,
+  onChange,
+  onDelete,
+}: StudentCardProps) {
   return (
     <div className="rounded-card border border-divider bg-surface">
       <div className="flex items-center gap-2 px-4 py-3.5" onClick={onToggleExpand}>

@@ -20,8 +20,24 @@ interface BlobConfig {
 }
 
 const BLOBS: BlobConfig[] = [
-  { size: 320, color: 'var(--lg-blob-pink)', blur: 20, duration: 22, keyframe: 'drift2', right: -120, top: -40 },
-  { size: 280, color: 'var(--lg-blob-peach)', blur: 22, duration: 20, keyframe: 'drift3', right: -60, bottom: 80 },
+  {
+    size: 320,
+    color: 'var(--lg-blob-pink)',
+    blur: 20,
+    duration: 22,
+    keyframe: 'drift2',
+    right: -120,
+    top: -40,
+  },
+  {
+    size: 280,
+    color: 'var(--lg-blob-peach)',
+    blur: 22,
+    duration: 20,
+    keyframe: 'drift3',
+    right: -60,
+    bottom: 80,
+  },
 ]
 
 const BOTTOM_SPACING_CLASS: Record<ScreenBottomSpacing, string> = {
@@ -52,7 +68,9 @@ export function Screen({ children, bottom = 'none' }: ScreenProps) {
           />
         ))}
       </div>
-      <div className={`relative z-10 px-lg-screen-x ${BOTTOM_SPACING_CLASS[bottom]}`}>{children}</div>
+      <div className={`relative z-10 px-lg-screen-x ${BOTTOM_SPACING_CLASS[bottom]}`}>
+        {children}
+      </div>
     </div>
   )
 }

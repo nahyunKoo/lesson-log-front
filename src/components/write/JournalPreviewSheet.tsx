@@ -20,7 +20,9 @@ export function JournalPreviewSheet({ preview, onClose, onSave }: JournalPreview
       header={
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-card-title font-extrabold text-lg-ink">미리보기</h2>
-          <span className="pt-1 text-lg-sm font-bold text-lg-ink-faint">보내는 그대로 저장돼요</span>
+          <span className="pt-1 text-lg-sm font-bold text-lg-ink-faint">
+            보내는 그대로 저장돼요
+          </span>
         </div>
       }
       footer={

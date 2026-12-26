@@ -29,7 +29,10 @@ export function Sheet({ onClose, header, footer, children }: SheetProps) {
         }}
       >
         <div className="flex justify-center pt-2.5">
-          <span className="h-[5px] w-10 rounded-full" style={{ background: 'var(--color-lg-sheet-handle)' }} />
+          <span
+            className="h-[5px] w-10 rounded-full"
+            style={{ background: 'var(--color-lg-sheet-handle)' }}
+          />
         </div>
         {header && <div className="px-lg-screen-x pt-3">{header}</div>}
         <div className="flex-1 overflow-y-auto px-lg-screen-x py-lg-section">{children}</div>

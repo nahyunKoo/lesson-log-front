@@ -11,7 +11,16 @@ interface ClassDotProps {
   groupId?: string
 }
 
-export function ClassDot({ x, y, angle, selected, name, startTime, onSelect, groupId }: ClassDotProps) {
+export function ClassDot({
+  x,
+  y,
+  angle,
+  selected,
+  name,
+  startTime,
+  onSelect,
+  groupId,
+}: ClassDotProps) {
   const label = getDotLabelPlacement(angle, x, y)
 
   return (

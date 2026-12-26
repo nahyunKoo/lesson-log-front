@@ -16,7 +16,12 @@ function compareStartTime(a: Group, b: Group): number {
   return (a.schedule?.startTime ?? '').localeCompare(b.schedule?.startTime ?? '')
 }
 
-export function getFlowerState(group: Group, date: Date, now: Date, journals: Journal[]): FlowerState {
+export function getFlowerState(
+  group: Group,
+  date: Date,
+  now: Date,
+  journals: Journal[],
+): FlowerState {
   const isWritten = journals.some(
     (journal) => journal.groupId === group.id && isSameDay(getJournalClassDate(journal), date),
   )

@@ -10,7 +10,12 @@ interface SegmentedPillsProps<T extends string> {
   className?: string
 }
 
-export function SegmentedPills<T extends string>({ options, value, onChange, className = '' }: SegmentedPillsProps<T>) {
+export function SegmentedPills<T extends string>({
+  options,
+  value,
+  onChange,
+  className = '',
+}: SegmentedPillsProps<T>) {
   return (
     <div className={`lg-float flex gap-1 rounded-full p-1 ${className}`} role="tablist">
       {options.map((option) => {
