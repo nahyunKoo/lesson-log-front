@@ -14,6 +14,7 @@
 ## Docs
 
 - [제품 기획안](docs/product-plan.md) — 무엇을 왜 만드는지, 첫 버전 범위, 서버와 나누는 일
+- [서버 API](docs/server-api.md) — 서버가 맞춰야 할 요청과 응답 예시
 - [코드 기준](docs/code-guide.md) — 폴더, 데이터, 주석, PR 규칙
 - [기존 디자인 명세](docs/design-spec.md) — 기획안과 겹치면 기획안이 우선
 
@@ -34,7 +35,7 @@ Node 24 이상이 필요해요. VS Code에서 추천 확장을 설치하면 저�
 VITE_API_URL=http://localhost:8080
 ```
 
-주소와 응답 모양은 `src/api/lessons.ts`와 `src/types/lesson.ts`에 있어요. 홈, 일지, 반 화면은 아직 `localStorage`를 직접 써서, 주소를 넣으면 입력 화면만 서버와 연결돼요.
+요청과 응답 예시, 연결하는 방법은 [서버 API](docs/server-api.md)에 있어요. 홈, 일지, 반 화면은 아직 `localStorage`를 직접 써서, 주소를 넣으면 입력 화면만 서버와 연결돼요.
 
 ## Scripts
 

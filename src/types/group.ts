@@ -19,30 +19,31 @@ export const groupScheduleSchema = z.object({
   endTime: z.string().min(1),
 })
 
+const studentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  schoolLevel: schoolLevelSchema,
+  grade: z.number(),
+  semester: semesterSchema,
+  textbooks: z.array(textbookSchema),
+})
+
+export const groupSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  students: z.array(studentSchema),
+  schedule: groupScheduleSchema.optional(),
+  color: groupColorSchema.optional(),
+})
+
 export type SchoolLevel = z.infer<typeof schoolLevelSchema>
 export type Semester = z.infer<typeof semesterSchema>
 export type Textbook = z.infer<typeof textbookSchema>
 export type GroupColor = z.infer<typeof groupColorSchema>
 export type GroupSchedule = z.infer<typeof groupScheduleSchema>
 export type Weekday = GroupSchedule['days'][number]
-
-export interface Student {
-  id: string
-  name: string
-  schoolLevel: SchoolLevel
-  grade: number
-  semester: Semester
-  textbooks: Textbook[]
-}
-
-export interface Group {
-  id: string
-  name: string
-  students: Student[]
-  schedule?: GroupSchedule
-  // 색이 생기기 전에 저장된 반에는 없다. 읽을 때 groupStorage가 채운다.
-  color?: GroupColor
-}
+export type Student = z.infer<typeof studentSchema>
+export type Group = z.infer<typeof groupSchema>
 
 export interface DraftStudent {
   id: string

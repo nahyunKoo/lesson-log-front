@@ -1,21 +1,26 @@
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
+import { fetchGroups } from '../../api/groups'
+import { Button } from '../../components/common/Button'
 import { LinkButton } from '../../components/common/LinkButton'
 import { StateMessage } from '../../components/common/StateMessage'
 import { AppScreen } from '../../components/layout/AppScreen'
-import { getGroups } from '../../storage/groupStorage'
 
 export function GroupPickerPage() {
-  const [groups] = useState(getGroups)
+  const {
+    data: groups,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['groups'],
+    queryFn: fetchGroups,
+    gcTime: 0,
+  })
 
-  return (
-    <AppScreen title="어느 반인가요?" backTo="/journal">
-      {groups.length === 0 ? (
-        <StateMessage message="아직 만든 반이 없어요.">
-          <LinkButton to="/group/new">반 만들기</LinkButton>
-        </StateMessage>
-      ) : (
+  const renderContent = () => {
+    if (groups && groups.length > 0) {
+      return (
         <ul>
           {groups.map(({ id, name, students }) => (
             <li key={id} className="border-b border-ui-line">
@@ -29,7 +34,30 @@ export function GroupPickerPage() {
             </li>
           ))}
         </ul>
-      )}
+      )
+    }
+    if (groups) {
+      return (
+        <StateMessage message="아직 만든 반이 없어요.">
+          <LinkButton to="/group/new">반 만들기</LinkButton>
+        </StateMessage>
+      )
+    }
+    if (isError) {
+      return (
+        <StateMessage message="반 목록을 불러오지 못했어요.">
+          <Button variant="text" onClick={() => void refetch()}>
+            다시 시도
+          </Button>
+        </StateMessage>
+      )
+    }
+    return <StateMessage message="불러오는 중" />
+  }
+
+  return (
+    <AppScreen title="어느 반인가요?" backTo="/journal">
+      {renderContent()}
     </AppScreen>
   )
 }

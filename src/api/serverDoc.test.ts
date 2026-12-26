@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
+
+import serverDoc from '../../docs/server-api.md?raw'
+import { groupSchema } from '../types/group'
+import {
+  completedLessonSchema,
+  lessonEntrySchema,
+  lessonNoteSchema,
+  lessonSchema,
+} from '../types/lesson'
+
+const LESSON = '/api/groups/:groupId/lessons/:date'
+const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
+  'GET /api/groups': z.array(groupSchema),
+  [`GET ${LESSON}`]: lessonSchema,
+  [`PUT ${LESSON}/students/:studentId`]: lessonEntrySchema,
+  [`PUT ${LESSON}/note`]: lessonNoteSchema,
+  [`POST ${LESSON}/complete`]: completedLessonSchema,
+}
+
+const examples = [...serverDoc.matchAll(/^## `(.+)`$[\s\S]*?```json\n([\s\S]*?)```/gm)].map(
+  ([, request = '', json = '']) => ({ request, example: JSON.parse(json) as unknown }),
+)
+
+describe('서버 API 문서', () => {
+  it('화면이 부르는 요청마다 예시가 하나씩 있다', () => {
+    expect(examples.map(({ request }) => request)).toEqual(Object.keys(SCHEMA_BY_REQUEST))
+  })
+
+  it.each(examples)('$request 예시는 화면의 타입과 똑같다', ({ request, example }) => {
+    expect(SCHEMA_BY_REQUEST[request]?.parse(example)).toEqual(example)
+  })
+})

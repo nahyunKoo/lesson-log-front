@@ -42,6 +42,7 @@ export const lessonSchema = z.object({
   hasUnfinishedChanges: z.boolean(),
 })
 
+export const lessonNoteSchema = z.object({ note: z.string() })
 export const completedLessonSchema = z.object({ journalId: z.string() })
 
 export type HomeworkResult = z.infer<typeof homeworkResultSchema>
