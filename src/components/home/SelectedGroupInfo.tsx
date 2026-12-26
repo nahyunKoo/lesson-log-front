@@ -13,9 +13,10 @@ interface SelectedGroupInfoProps {
   today: Date
 }
 
-// docs/bouquet-spec.md 7: 선택한 반 정보 — 이름 줄(14/700 + chevron, 그룹
-// 수정으로 이동), 시간(48/800 + " ~ 19:00" 18/700), 상태 줄(min-height 46,
-// margin-top 6; 일지 쓰기는 가운데 정렬 + 연필 왼쪽 absolute, 간격 8).
+// docs/bouquet-spec.md 7·9: 선택한 반 정보 — 이름 줄(14/700 + chevron, 그룹
+// 수정으로 이동), 시간(48/800 + " ~ 19:00" 18/700), 상태 줄(한 화면에 맞추려
+// min-height 36, margin-top 2로 줄임; 일지 쓰기는 가운데 정렬 + 연필 왼쪽
+// absolute, 간격 8).
 function SelectedGroupInfo({ group, state, now, today }: SelectedGroupInfoProps) {
   const schedule = group.schedule
   const studentNames = formatStudentNames(group.students)
@@ -41,7 +42,7 @@ function SelectedGroupInfo({ group, state, now, today }: SelectedGroupInfoProps)
         </p>
       )}
 
-      <div className="flex items-center justify-center" style={{ minHeight: 46, marginTop: 6 }}>
+      <div className="flex items-center justify-center" style={{ minHeight: 36, marginTop: 2 }}>
         {state === 'bud' && (
           <Link
             to={`/write/${group.id}?date=${toDateParam(today)}`}

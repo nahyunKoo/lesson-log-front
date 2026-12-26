@@ -137,7 +137,7 @@ function HomePage() {
           </Card>
         </div>
       ) : (
-        <div className="mt-lg-section-gap">
+        <div>
           <BouquetScene
             classes={todayClasses}
             selectedGroupId={effectiveSelectedId}

@@ -34,7 +34,7 @@ interface FlowerSpec {
 }
 
 export const FLOWER_SPEC_BY_COUNT: Record<number, FlowerSpec> = {
-  1: { theta: [0], length: [20], selectedSize: 150, otherSize: 0 },
+  1: { theta: [0], length: [18], selectedSize: 132, otherSize: 0 },
   2: { theta: [-24, 24], length: [14, 14], selectedSize: 142, otherSize: 122 },
   3: { theta: [-36, 0, 36], length: [8, 20, 6], selectedSize: 142, otherSize: 118 },
   4: { theta: [-44, -15, 15, 44], length: [6, 16, 16, 6], selectedSize: 130, otherSize: 106 },
@@ -106,5 +106,16 @@ export function flowerBoxStyle(thetaDeg: number, length: number, size: number): 
     transformOrigin: '50% 95%',
     transform: `rotate(${thetaDeg}deg)`,
     transition: 'width .25s, height .25s, left .25s, top .25s',
+  }
+}
+
+// docs/design/bouquet-reference: 꽃 SVG 자체는 줄기가 박스 아래쪽(y≈38/40)에서
+// 끝나 화병 입구(P)까지 못 미친다 — 그 사이를 잇는 굵은 녹색 "줄기 그루터기".
+// 꽃의 아랫끝 A에서 시작해 P를 지나 반대편으로 10px 더 간 점에서 끝나야,
+// 화병 앞 레이어가 덮었을 때 줄기가 입구 그림자 속으로 들어가는 것처럼 보인다.
+export function stemStubLine(thetaDeg: number, length: number): { from: { x: number; y: number }; to: { x: number; y: number } } {
+  return {
+    from: angleToPoint(FLOWER_POINT.x, FLOWER_POINT.y, thetaDeg, length),
+    to: angleToPoint(FLOWER_POINT.x, FLOWER_POINT.y, thetaDeg + 180, 10),
   }
 }

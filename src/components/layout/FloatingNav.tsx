@@ -27,7 +27,7 @@ interface FloatingNavProps {
 // 생기면 이 바도 그 폭 안에 머물러야 한다(같은 wrapper로 감싸면 됨).
 function FloatingNav({ tabs, fab }: FloatingNavProps) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-lg-screen-x pb-[calc(22px+env(safe-area-inset-bottom))]">
+    <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-lg-screen-x pb-lg-nav-bottom">
       <nav className="lg-float flex w-[200px] gap-1 rounded-full p-[5px]">
         {tabs.map((tab) => (
           <Link

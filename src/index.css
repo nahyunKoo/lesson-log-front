@@ -165,8 +165,11 @@
   --spacing-lg-section-gap: 24px; /* 섹션과 다음 섹션 사이 */
   --spacing-lg-header-top: calc(20px + env(safe-area-inset-top)); /* 화면 맨 위(상태 표시줄 아래) ~ 윗줄 */
   --spacing-lg-header: 16px; /* 윗줄 ~ 큰 제목, 큰 제목 ~ 첫 섹션 */
-  /* docs/bouquet-spec.md 8: 110 + safe-area-inset-bottom — 하단 탭/버튼 바에 가리지 않는 본문 아래 여백 */
-  --spacing-lg-bottom-safe: calc(110px + env(safe-area-inset-bottom));
+  /* FloatingNav/BottomBar 공통 바닥 여백 — 둘 다 이 토큰을 쓰게 해서 하단 높이를 통일한다 */
+  --spacing-lg-nav-bottom: max(16px, calc(8px + env(safe-area-inset-bottom)));
+  /* 탭 높이 62 + nav-bottom + 16 — FloatingNav/BottomBar에 본문이 가리지 않는 아래 여백.
+     하드코딩 대신 이 계산값을 써서, 탭 위치가 바뀌면 같이 따라오게 한다. */
+  --spacing-lg-bottom-safe: calc(62px + var(--spacing-lg-nav-bottom) + 16px);
 
   /* 2-5. Typography */
   --text-lg-2xl: 2.75rem; /* 44px — 날짜 제목 */

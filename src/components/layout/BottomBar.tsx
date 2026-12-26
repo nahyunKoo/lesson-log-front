@@ -10,7 +10,7 @@ interface BottomBarProps {
 function BottomBar({ children, className = '' }: BottomBarProps) {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-20 pb-[calc(16px+env(safe-area-inset-bottom))] pt-6"
+      className="fixed inset-x-0 bottom-0 z-20 pb-lg-nav-bottom pt-6"
       style={{ background: 'linear-gradient(180deg, rgba(246,230,238,0), rgba(246,230,238,.85) 40%)' }}
     >
       <div className={`lg-float mx-lg-screen-x flex items-center gap-1 rounded-full p-1 ${className}`}>
