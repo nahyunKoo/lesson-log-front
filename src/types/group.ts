@@ -29,9 +29,6 @@ export interface GroupSchedule {
   endTime: string
 }
 
-// design-spec.md 4-1: a group's flower/accent color. Optional so existing
-// stored groups (created before this field existed) still parse fine —
-// groupStorage auto-assigns one on read and persists it.
 export type GroupColor = 'lav' | 'pink' | 'sky' | 'peach'
 
 export interface Group {
@@ -39,5 +36,15 @@ export interface Group {
   name: string
   students: Student[]
   schedule?: GroupSchedule
+  // 색이 생기기 전에 저장된 반에는 없다. 읽을 때 groupStorage가 채운다.
   color?: GroupColor
+}
+
+export interface DraftStudent {
+  id: string
+  name: string
+  schoolLevel: SchoolLevel | null
+  grade: number | null
+  semester: Semester | null
+  textbooks: Textbook[]
 }

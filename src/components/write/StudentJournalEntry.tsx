@@ -1,5 +1,5 @@
-import Field from '../layout/Field'
-import SegmentedPills from '../layout/SegmentedPills'
+import { Field } from '../layout/Field'
+import { SegmentedPills } from '../layout/SegmentedPills'
 import type { Student } from '../../types/group'
 import type { StudentJournalEntryDraft } from '../../types/journal'
 import {
@@ -14,9 +14,7 @@ interface StudentJournalEntryProps {
   onChange: (draft: StudentJournalEntryDraft) => void
 }
 
-// design-spec.md 5-8: 학생 입력 카드 안쪽 내용(카드 자체는 WritePage가 Card md로
-// 감싼다) — 숙제 상태 → 진도 → 숙제 낸 범위. 작은 제목은 13/700 ink-faint.
-function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryProps) {
+export function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryProps) {
   const isAbsent = draft.homeworkStatus === 'absent'
   const homeworkRowKeys = getHomeworkRowKeys(student)
 
@@ -117,5 +115,3 @@ function StudentJournalEntry({ student, draft, onChange }: StudentJournalEntryPr
     </>
   )
 }
-
-export default StudentJournalEntry

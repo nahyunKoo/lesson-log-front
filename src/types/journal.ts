@@ -39,12 +39,8 @@ export interface Journal {
   groupName: string
   title: string
   content: string
-  // Structured per-student form data behind `content`, kept alongside the
-  // rendered text so the write screen can be repopulated exactly for edits.
   entries: StudentJournalEntryDraft[]
   note: string
-  // design-spec.md 4-2: 수업 날짜(YYYY-MM-DD, see weekRange.ts toDateParam).
-  // createdAt(저장을 누른 시각)과 분리해 두어, 다음 날 몰아 써도 꽃·캘린더·학생
-  // 기록이 실제 수업한 날에 붙게 한다.
+  // 수업한 날(YYYY-MM-DD). 다음 날 몰아 쓸 수 있어 createdAt과 다르다.
   classDate: string
 }

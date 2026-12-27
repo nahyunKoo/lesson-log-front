@@ -1,5 +1,4 @@
-// docs/bouquet-spec.md 4: 화병 뒤 SVG — 원본 그대로, 112×124.
-function VaseBack() {
+export function VaseBack() {
   return (
     <svg width="112" height="124" viewBox="0 0 112 124" style={{ overflow: 'visible' }} aria-hidden="true">
       <ellipse cx="56" cy="121" rx="44" ry="4" fill="rgba(150,95,110,.14)" />
@@ -8,5 +7,3 @@ function VaseBack() {
     </svg>
   )
 }
-
-export default VaseBack

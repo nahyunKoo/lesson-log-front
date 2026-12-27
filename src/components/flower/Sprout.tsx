@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { GroupColor } from '../../types/group'
-import { getFlowerPalette } from './palette'
+import { getFlowerPalette, STEM_COLOR } from './palette'
 
 interface SproutProps {
   color: GroupColor
@@ -8,12 +8,10 @@ interface SproutProps {
   animate?: boolean
 }
 
-// design-spec.md 부록 A-1 — 수업 전.
-function Sprout({ color, size = 40, animate = true }: SproutProps) {
+export function Sprout({ color, size = 40, animate = true }: SproutProps) {
   const palette = getFlowerPalette(color)
   const filterId = useId()
   const gradientId = useId()
-  // 30px 이하 작은 꽃에서는 질감(feTurbulence) 필터를 빼 성능/또렷함을 챙김.
   const showTexture = size > 30
   const filterRef = showTexture ? `url(#${filterId})` : undefined
 
@@ -46,7 +44,7 @@ function Sprout({ color, size = 40, animate = true }: SproutProps) {
       <g className={animate ? 'sway' : undefined} style={{ transformOrigin: '20px 36px' }}>
         <path
           d="M19.6 36.4 C20.4 32.2 19.2 27.6 20.3 23.1 C20.6 21.6 20.4 20.6 20.1 19.4"
-          stroke="#7fb57c"
+          stroke={STEM_COLOR}
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
@@ -97,5 +95,3 @@ function Sprout({ color, size = 40, animate = true }: SproutProps) {
     </svg>
   )
 }
-
-export default Sprout

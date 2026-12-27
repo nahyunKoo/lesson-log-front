@@ -1,12 +1,10 @@
 import { Fragment, useState } from 'react'
-import CalendarFlower from '../../components/flower/CalendarFlower'
-import ClassFlower, { type FlowerState } from '../../components/flower/ClassFlower'
-import { GROUP_COLOR_ORDER, GROUP_COLOR_PALETTE } from '../../components/flower/palette'
+import { CalendarFlower } from '../../components/flower/CalendarFlower'
+import { ClassFlower } from '../../components/flower/ClassFlower'
+import { GROUP_COLOR_PALETTE } from '../../components/flower/palette'
+import type { FlowerState } from '../../types/flower'
 import type { GroupColor } from '../../types/group'
-
-// Temporary demo page (design-spec.md 6장 3단계) — not linked from any nav,
-// just a throwaway screen to eyeball all states/colors in one place before
-// wiring flowers into the real HomePage/JournalListPage redesign.
+import { GROUP_COLOR_ORDER } from '../../utils/groupColor'
 
 const STATES: FlowerState[] = ['sprout', 'bud', 'bloom', 'missed']
 const STATE_LABELS: Record<FlowerState, string> = {
@@ -16,7 +14,6 @@ const STATE_LABELS: Record<FlowerState, string> = {
   missed: '바랜 봉오리 · 놓침',
 }
 
-// All 15 non-empty subsets of the 4 group colors, smallest → largest.
 function getAllNonEmptySubsets(colors: GroupColor[]): GroupColor[][] {
   const subsets: GroupColor[][] = []
   const total = 1 << colors.length
@@ -34,7 +31,7 @@ function getAllNonEmptySubsets(colors: GroupColor[]): GroupColor[][] {
 
 const CALENDAR_SUBSETS = getAllNonEmptySubsets(GROUP_COLOR_ORDER)
 
-function FlowerDemoPage() {
+export function FlowerDemoPage() {
   const [justBloomed, setJustBloomed] = useState(false)
 
   return (
@@ -123,5 +120,3 @@ function FlowerDemoPage() {
     </div>
   )
 }
-
-export default FlowerDemoPage

@@ -1,4 +1,3 @@
-// design-spec.md 부록 A-5 · 부록 B — ported as-is.
 export interface CalendarShapeDatum {
   d: string
   rot: number
@@ -25,7 +24,6 @@ const CY = 20
 const R = 27
 const STEPS = 10
 
-/** 반 색 n개 → 휘어진 부채꼴(blade) path n개. twist=110도 */
 export function swirlBlades(colors: string[], twist = 110): { d: string; fill: string }[] {
   const n = colors.length
   const rad = (deg: number) => (deg * Math.PI) / 180

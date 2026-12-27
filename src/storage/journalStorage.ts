@@ -16,10 +16,6 @@ interface StoredJournal {
   classDate?: string
 }
 
-// Journals saved before updatedAt/entries/note/classDate existed are missing
-// them — fall back gracefully instead of erroring or losing the record.
-// design-spec.md 4-2: a journal with no classDate yet gets createdAt's own
-// date (the only date info recorded before classDate existed).
 function normalizeJournal(journal: StoredJournal): Journal {
   return {
     id: journal.id,
@@ -44,8 +40,6 @@ function readJournals(): Journal[] {
     const hadMissingClassDate = parsed.some((journal) => !journal.classDate)
     const normalized = parsed.map(normalizeJournal)
 
-    // Persist the backfilled classDate so it stays stable on future reads,
-    // mirroring groupStorage's auto-assigned-color persistence.
     if (hadMissingClassDate) writeJournals(normalized)
 
     return normalized

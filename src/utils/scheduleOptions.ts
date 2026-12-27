@@ -26,7 +26,6 @@ export const WEEKDAY_FULL_LABEL_BY_VALUE: Record<Weekday, string> = {
   sun: '일요일',
 }
 
-// JS Date#getDay() is 0=Sun..6=Sat; WEEKDAY_ORDER is mon..sun.
 export function getWeekdayOf(date: Date): Weekday {
   const jsDay = date.getDay()
   return jsDay === 0 ? 'sun' : WEEKDAY_ORDER[jsDay - 1]

@@ -17,10 +17,6 @@ export const SEMESTER_OPTIONS: { value: Semester; label: string }[] = [
   { value: 'second', label: '2학기' },
 ]
 
-// Single source of truth for which textbooks are selectable under each
-// school level. TEXTBOOK_OPTIONS (the flat, all-levels list) is derived from
-// this so existing consumers that just need "every known textbook, in a
-// stable order" don't need to care about school level.
 export const TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL: Record<
   SchoolLevel,
   { value: Textbook; label: string }[]

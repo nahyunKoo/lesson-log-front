@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import StudentInfoRow from '../../components/home/StudentInfoRow'
+import { GroupNotFound } from '../../components/home/GroupNotFound'
+import { StudentInfoRow } from '../../components/home/StudentInfoRow'
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
@@ -8,23 +9,15 @@ import {
 } from '../../components/common/detailActionStyles'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
 import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
+import { ChevronLeftIcon } from '../../components/common/icons'
 
-function GroupDetailPage() {
+export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [group] = useState(() => (id ? getGroup(id) : undefined))
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
-  if (!group) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4">
-        <p className="text-body text-foreground-secondary">그룹을 찾을 수 없습니다.</p>
-        <Link to="/" className="text-body font-semibold text-primary">
-          홈으로 돌아가기
-        </Link>
-      </div>
-    )
-  }
+  if (!group) return <GroupNotFound />
 
   const handleDelete = () => {
     deleteGroup(group.id)
@@ -40,17 +33,7 @@ function GroupDetailPage() {
           aria-label="뒤로가기"
           className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
+          <ChevronLeftIcon />
         </button>
       </div>
 
@@ -116,5 +99,3 @@ function GroupDetailPage() {
     </div>
   )
 }
-
-export default GroupDetailPage

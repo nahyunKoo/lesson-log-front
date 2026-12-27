@@ -3,12 +3,7 @@ import logo from '../../assets/logo_v5.png'
 
 type ContentPhase = 'enter' | 'show' | 'hide' | 'done'
 
-// Self-contained: mounts once at app start, then fades itself out and
-// unmounts — no state needs to live in the caller. The #2f7d68 background is
-// always fully opaque for as long as this is mounted (it never fades) so it
-// can never let anything underneath show through — only the logo/text
-// content fades in, holds, then fades out on top of it.
-function SplashScreen() {
+export function SplashScreen() {
   const [contentPhase, setContentPhase] = useState<ContentPhase>('enter')
 
   useEffect(() => {
@@ -33,9 +28,7 @@ function SplashScreen() {
         }`}
       >
         <img src={logo} alt="Lesson Log" className="h-[170px] w-[170px] object-contain" />
-        {/* logo_v5.png has ~20px of transparent padding baked in below the
-            drawn mark, so the flex gap alone reads wider than it is — pull
-            the text up to compensate without touching the image. */}
+        {/* logo_v5.png 아래쪽에 빈 여백이 약 20px 있어 글자를 끌어올린다. */}
         <p className="font-brand -mt-8 text-headline font-medium tracking-wide text-primary-wash">
           Lesson Log
         </p>
@@ -43,5 +36,3 @@ function SplashScreen() {
     </div>
   )
 }
-
-export default SplashScreen

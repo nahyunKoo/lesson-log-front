@@ -6,9 +6,7 @@ interface ChipProps {
   children: ReactNode
 }
 
-// design-spec.md 5-0/5-2: 상단 떠 있는 칩 — 점 + 글자. .lg-float, 높이 40(2-7
-// 컨트롤 높이).
-function Chip({ dotColor, dotShadow, children }: ChipProps) {
+export function Chip({ dotColor, dotShadow, children }: ChipProps) {
   const dotStyle: CSSProperties = { background: dotColor, boxShadow: dotShadow }
 
   return (
@@ -18,5 +16,3 @@ function Chip({ dotColor, dotShadow, children }: ChipProps) {
     </span>
   )
 }
-
-export default Chip

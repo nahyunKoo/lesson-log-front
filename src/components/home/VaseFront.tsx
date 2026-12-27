@@ -1,9 +1,6 @@
 import { useId } from 'react'
 
-// docs/bouquet-spec.md 4: 화병 앞 SVG — 목이 잘록하고 입구가 좁은 모양 그대로,
-// 112×124. 모양을 바꾸지 않는다. radialGradient id만 페이지 안에서 겹치지
-// 않게 useId로 고유하게 만든다.
-function VaseFront() {
+export function VaseFront() {
   const gradientId = useId()
 
   return (
@@ -48,5 +45,3 @@ function VaseFront() {
     </svg>
   )
 }
-
-export default VaseFront
