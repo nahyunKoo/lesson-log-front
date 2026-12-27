@@ -33,7 +33,7 @@ export async function openLesson(page: Page, options: SeedOptions) {
   await openWithGroups(page, groups, '/write/g1?date=2026-12-28')
 }
 
-export async function openHome(page: Page) {
+export async function openHome(page: Page, { offDays = false } = {}) {
   const students = createStudents({ studentCount: 3 })
   const schedule = { days: ['mon', 'wed'], startTime: '19:30', endTime: '21:00' }
   const groups = [
@@ -41,7 +41,11 @@ export async function openHome(page: Page) {
       id: 'g0',
       name: '중1 기본반',
       students,
-      schedule: { ...schedule, startTime: '17:00', endTime: '18:30' },
+      schedule: {
+        days: offDays ? ['tue'] : schedule.days,
+        startTime: '17:00',
+        endTime: '18:30',
+      },
     },
     { id: 'g1', name: '중2 심화반', students, schedule },
   ]

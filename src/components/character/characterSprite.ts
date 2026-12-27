@@ -1,5 +1,5 @@
+import type { CharacterLook } from '../../types/character'
 import { getAccessoryParts } from './characterAccessories'
-import type { CharacterLook } from './characterLook'
 import { CHARACTER_SHAPES, type Point } from './characterShapes'
 
 export const SPRITE_WIDTH = 30

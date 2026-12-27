@@ -45,6 +45,7 @@ export function createLesson(changes: Partial<Lesson> = {}): Lesson {
     groupName: '중2',
     place: 'meadow',
     classDate: '2026-12-28',
+    isExtra: false,
     previousProgress: '',
     note: '',
     students: [],

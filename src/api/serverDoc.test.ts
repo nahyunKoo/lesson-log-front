@@ -6,6 +6,7 @@ import { groupSchema } from '../types/group'
 import { journalDetailSchema } from '../types/journal'
 import {
   completedLessonSchema,
+  extraLessonSchema,
   lessonEntrySchema,
   lessonNoteSchema,
   lessonSchema,
@@ -22,6 +23,7 @@ const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   [`PUT ${LESSON}/students/:studentId`]: lessonEntrySchema,
   [`PUT ${LESSON}/note`]: lessonNoteSchema,
   [`POST ${LESSON}/complete`]: completedLessonSchema,
+  [`POST ${LESSON}/extra`]: extraLessonSchema,
   'GET /api/journals/:journalId': journalDetailSchema,
 }
 

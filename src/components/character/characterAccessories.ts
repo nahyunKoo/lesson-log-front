@@ -1,4 +1,4 @@
-import type { CharacterLook } from './characterLook'
+import type { CharacterLook } from '../../types/character'
 import { CHARACTER_SHAPES, getDistanceToLine, type Point } from './characterShapes'
 
 interface AccessoryPart {

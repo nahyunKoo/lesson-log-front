@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { characterLookSchema } from './character'
 import { placeSchema } from './group'
 
 export const homeworkResultSchema = z.enum(['done', 'partial', 'not-done', 'absent'])
@@ -28,6 +29,7 @@ const previousLessonSchema = z.object({
 const lessonStudentSchema = z.object({
   id: z.string(),
   name: z.string(),
+  look: characterLookSchema.optional(),
   textbooks: z.array(z.string()),
   entry: lessonEntrySchema,
   isSaved: z.boolean(),
@@ -40,6 +42,7 @@ export const lessonSchema = z.object({
   groupName: z.string(),
   place: placeSchema,
   classDate: z.string(),
+  isExtra: z.boolean(),
   previousProgress: z.string(),
   note: z.string(),
   students: z.array(lessonStudentSchema),
@@ -61,6 +64,7 @@ export const lessonSummarySchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      look: characterLookSchema.optional(),
       result: homeworkResultSchema.nullable(),
       isSaved: z.boolean(),
     }),
@@ -69,10 +73,17 @@ export const lessonSummarySchema = z.object({
   hasUnfinishedChanges: z.boolean(),
 })
 
+export const extraLessonSchema = z.object({
+  startTime: z.string(),
+  endTime: z.string(),
+  studentIds: z.array(z.string()).min(1),
+})
+
 export const lessonNoteSchema = z.object({ note: z.string() })
 export const completedLessonSchema = z.object({ journalId: z.string() })
 
 export type HomeworkResult = z.infer<typeof homeworkResultSchema>
+export type ExtraLesson = z.infer<typeof extraLessonSchema>
 export type HomeworkItem = z.infer<typeof homeworkItemSchema>
 export type LessonEntry = z.infer<typeof lessonEntrySchema>
 export type LessonStudent = z.infer<typeof lessonStudentSchema>

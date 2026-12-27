@@ -25,7 +25,13 @@ export function readJournal(id: string): JournalDetail | null {
       if (!entry) return []
       const { previousResult: result } = entry
       return [
-        { id: student.id, name: student.name, result, text: formatStudentBlock(student, entry) },
+        {
+          id: student.id,
+          name: student.name,
+          look: student.look,
+          result,
+          text: formatStudentBlock(student, entry),
+        },
       ]
     }),
   }

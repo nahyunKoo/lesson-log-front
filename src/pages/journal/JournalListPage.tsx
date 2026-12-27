@@ -16,6 +16,7 @@ import {
   startOfDay,
   toDateParam,
 } from '../../utils/weekRange'
+import { AddedLessonToast } from '../AddedLessonToast'
 import { useLessonList } from '../useLessonList'
 
 export function JournalListPage() {
@@ -53,7 +54,14 @@ export function JournalListPage() {
         onToday={() => selectDate(now)}
       />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <MonthGrid selectedDate={selectedDate} lessons={lessons} now={now} onSelect={selectDate} />
+        <div className="border-b-8 border-ui-press px-2.5 pb-2">
+          <MonthGrid
+            selectedDate={selectedDate}
+            lessons={lessons}
+            now={now}
+            onSelect={selectDate}
+          />
+        </div>
         <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
           <h2 className="text-ui-section font-bold">{formatFullDateWithWeekday(selectedDate)}</h2>
           <AddLink to={`/write?date=${classDate}`} state={{ from: `/journal?date=${classDate}` }}>
@@ -75,6 +83,7 @@ export function JournalListPage() {
           <p className="px-5 py-3 text-ui-body text-ui-ink-sub">수업이 없어요</p>
         )}
       </div>
+      <AddedLessonToast />
     </TabScreen>
   )
 }

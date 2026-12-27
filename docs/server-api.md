@@ -14,7 +14,7 @@
 ## 공통 약속
 
 - 날짜는 `2026-12-28`, 시간은 `19:00`처럼 한국 시간으로 적어요. 주소의 `:date`는 **수업한 날**이에요.
-- 값이 없으면 `null`이에요. 단, 반의 `schedule`, `color`, `place`와 학생 기록의 `memo`는 없으면 칸을 빼요.
+- 값이 없으면 `null`이에요. 단, 반의 `schedule`, `color`, `place`, 학생의 `look`, 학생 기록의 `memo`는 없으면 칸을 빼요.
 - 성공은 `200`, 돌려줄 내용이 없으면 `204`예요. 없는 반이나 학생은 `404`로 답해요.
 - 예시와 모양이 다르면 화면은 실패로 보고 안내를 띄워요.
 - 로그인은 아직 정하지 않았어요. 정하기 전에는 실제 학생 정보를 서버에 넣지 않아요.
@@ -37,15 +37,24 @@
         "schoolLevel": "middle",
         "grade": 2,
         "semester": "second",
-        "textbooks": ["쎈"]
+        "textbooks": ["쎈"],
+        "look": { "shape": "bunny", "color": "#ff74b1", "accessory": "crown" }
       }
     ],
-    "schedule": { "days": ["mon", "wed"], "startTime": "19:00", "endTime": "20:30" },
+    "schedule": {
+      "days": ["mon", "sat"],
+      "startTime": "19:00",
+      "endTime": "20:30",
+      "timesByDay": { "sat": { "startTime": "10:00", "endTime": "11:30" } }
+    },
     "color": "lav",
     "place": "meadow"
   }
 ]
 ```
+
+- `look`은 학생의 캐릭터예요. 수업과 일지의 `students`에도 같은 값을 넣어요. 없으면 화면이 아이디로 하나를 골라요.
+- `timesByDay`에는 기본 시간과 다른 요일만 넣어요. 모두 같으면 칸을 빼요.
 
 `place`는 반마다 다른 배경이에요. `meadow` 들판, `beach` 바닷가, `forest` 가을 숲, `snow` 눈밭, `night` 밤 캠프가 있어요.
 
@@ -105,7 +114,7 @@
 | 값 | 뜻 |
 |---|---|
 | 넣을 수업 | 시간표에 있는 날과, 시간표에 없어도 기록이 있는 날. 지난 날짜는 **그 반을 처음 기록한 날부터** 넣어요 |
-| `startTime`, `endTime` | 시간표에 없는 날이면 `null` |
+| `startTime`, `endTime` | 그 요일의 시간. 보강이면 추가할 때 고른 시간. 둘 다 없으면 `null` |
 | `isExtra` | 시간표에 없는 날에 한 수업(보강)인지. 시간표를 정하지 않은 반이면 `false` |
 | `progress` | 그날 가장 많은 학생이 나간 진도. 없으면 `""` |
 | `students[].result` | 지난 숙제를 확인한 결과. 아직이면 `null` |
@@ -126,6 +135,7 @@
   "groupName": "중2 심화반",
   "place": "meadow",
   "classDate": "2026-12-28",
+  "isExtra": false,
   "previousProgress": "일차함수",
   "note": "",
   "students": [
@@ -212,6 +222,21 @@
 ```
 
 업무일지 문장은 [`src/utils/formatJournal.ts`](../src/utils/formatJournal.ts)와 같은 모양으로 만들어요.
+
+## `POST /api/groups/:groupId/lessons/:date/extra`
+
+시간표에 없는 날에 보강을 추가해요.
+
+요청
+
+```json
+{ "startTime": "15:00", "endTime": "16:30", "studentIds": ["student-1"] }
+```
+
+응답은 `204`예요. 그 반에 이미 수업이 있는 날이면 `409`로 답해요.
+
+- 추가한 뒤에는 그날 수업의 `students`에 `studentIds`의 학생만 넣어요.
+- 같은 주소로 `DELETE`를 보내면 추가한 보강을 지워요. 이미 쓰기 시작했으면 지우지 말고 `409`로 답해요.
 
 ## `GET /api/journals/:journalId`
 

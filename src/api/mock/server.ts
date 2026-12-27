@@ -1,8 +1,10 @@
 import { getGroups } from '../../storage/groupStorage'
 import { sampleTextbooks } from '../../storage/sample/sampleTextbooks'
 import { StoredDataError } from '../../storage/storedList'
-import { lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
+import { extraLessonSchema, lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
 import type { ApiRequest } from '../client'
+import type { LessonKey } from '../lessons'
+import { addExtraLesson, removeExtraLesson } from './extraLessonService'
 import { readJournal, removeJournal } from './journalService'
 import { listLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
@@ -16,13 +18,22 @@ function respond(status: number, body?: unknown): Response {
   return body === undefined ? new Response(null, { status }) : Response.json(body, { status })
 }
 
-function handleLessonRequest({ method, path, body }: ApiRequest): Response {
+function handleExtraRequest({ method, body }: ApiRequest, key: LessonKey): Response {
+  if (method === 'POST') {
+    return respond(addExtraLesson(key, extraLessonSchema.parse(body)) ? 204 : 409)
+  }
+  return respond(method === 'DELETE' && removeExtraLesson(key) ? 204 : 409)
+}
+
+function handleLessonRequest(request: ApiRequest): Response {
+  const { method, path, body } = request
   const [, groupId, classDate, action = ''] = LESSON_PATH.exec(path) ?? []
   if (!groupId || !classDate) return respond(404)
 
   const key = { groupId: decodeURIComponent(groupId), classDate }
   const lesson = readLesson(key)
   if (!lesson) return respond(404)
+  if (action === '/extra') return handleExtraRequest(request, key)
 
   if (method === 'GET' && action === '') return respond(200, lesson)
   if (method === 'POST' && action === '/complete') return respond(200, completeLesson(key))

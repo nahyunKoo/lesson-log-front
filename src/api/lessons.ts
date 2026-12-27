@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import {
   completedLessonSchema,
+  type ExtraLesson,
   type Lesson,
   type LessonEntry,
   lessonSchema,
@@ -40,6 +41,14 @@ export async function saveLessonEntry(key: LessonKey, entry: LessonEntry): Promi
 
 export async function saveLessonNote(key: LessonKey, note: string): Promise<void> {
   await sendRequest({ method: 'PUT', path: `${getLessonPath(key)}/note`, body: { note } })
+}
+
+export async function addExtraLesson(key: LessonKey, extra: ExtraLesson): Promise<void> {
+  await sendRequest({ method: 'POST', path: `${getLessonPath(key)}/extra`, body: extra })
+}
+
+export async function removeExtraLesson(key: LessonKey): Promise<void> {
+  await sendRequest({ method: 'DELETE', path: `${getLessonPath(key)}/extra` })
 }
 
 export function completeLesson(key: LessonKey): Promise<{ journalId: string }> {

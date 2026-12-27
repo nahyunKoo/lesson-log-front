@@ -69,18 +69,13 @@ export function ClassHomeworkDialog({
       {isAlreadyGiven && (
         <p className="mt-2 text-ui-note text-ui-ink-sub">이미 모두에게 있는 숙제예요.</p>
       )}
-      <div className="mt-5 flex gap-3">
-        <Button variant="text" onClick={onClose}>
-          취소
-        </Button>
-        <Button
-          className="flex-1"
-          disabled={!item || isItemInvalid(item) || isAlreadyGiven}
-          onClick={handleAdd}
-        >
-          {entries.length > 0 ? `${entries.length}명에게 추가` : '추가'}
-        </Button>
-      </div>
+      <Button
+        className="mt-5 w-full"
+        disabled={!item || isItemInvalid(item) || isAlreadyGiven}
+        onClick={handleAdd}
+      >
+        {entries.length > 0 ? `${entries.length}명에게 추가` : '추가'}
+      </Button>
     </Dialog>
   )
 }

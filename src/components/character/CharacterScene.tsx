@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react'
 
+import type { Character } from '../../types/character'
 import type { Place } from '../../types/group'
 import { createStage, type Stage } from './characterStage'
 
 interface CharacterSceneProps {
   place: Place
-  studentIds: string[]
+  students: Character[]
 }
 
-export function CharacterScene({ place, studentIds }: CharacterSceneProps) {
+export function CharacterScene({ place, students }: CharacterSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<Stage>(null)
-  const studentKey = studentIds.join(',')
+  const studentKey = JSON.stringify(students.map(({ id, look }) => ({ id, look })))
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -21,7 +22,7 @@ export function CharacterScene({ place, studentIds }: CharacterSceneProps) {
   }, [place])
 
   useEffect(() => {
-    stageRef.current?.setStudents(studentKey ? studentKey.split(',') : [])
+    stageRef.current?.setStudents(JSON.parse(studentKey) as Character[])
   }, [place, studentKey])
 
   return (

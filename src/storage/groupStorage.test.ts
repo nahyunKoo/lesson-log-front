@@ -40,6 +40,31 @@ describe('groupStorage', () => {
     expect(getJournals().length).toBeGreaterThan(0)
   })
 
+  it('손대지 않은 옛 예시 반은 새 예시로 바꾸고, 그 반에 쓴 일지는 따로 보관한다', () => {
+    const outdated = getGroups().map(({ students, ...group }) => ({
+      ...group,
+      students: students.map(({ id, name }) => ({ id, name })),
+    }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(outdated))
+    localStorage.setItem('lesson-log:journals', '[]')
+
+    expect(getGroups()[0]?.students[0]?.look).toBeDefined()
+    expect(getJournals().length).toBeGreaterThan(0)
+    expect(localStorage.getItem('lesson-log:journals:backup')).toBe('[]')
+  })
+
+  it('옛 예시 반을 하나라도 고쳤으면 그대로 둔다', () => {
+    const edited = getGroups().map(({ students, ...group }, index) => ({
+      ...group,
+      name: index === 0 ? '우리 반' : group.name,
+      students: students.map(({ id, name }) => ({ id, name })),
+    }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(edited))
+
+    expect(getGroups()[0]?.name).toBe('우리 반')
+    expect(getGroups()[0]?.students[0]?.look).toBeUndefined()
+  })
+
   it('이미 쓰던 반이 있으면 예시 일지를 넣지 않는다', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', name: '중2', students: [] }]))
 

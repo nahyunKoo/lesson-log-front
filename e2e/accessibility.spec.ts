@@ -28,11 +28,16 @@ test('일지 달력은 접근성 검사를 통과한다', async ({ page }) => {
 
 test('반 목록과 보강 추가는 접근성 검사를 통과한다', async ({ page }) => {
   await openHome(page)
-  for (const path of ['/group', '/write']) {
-    await page.goto(path)
-    await expect(page.getByRole('link', { name: /중2 심화반/ })).toBeVisible()
-    await expectAccessible(page)
-  }
+  await page.goto('/group')
+  await expect(page.getByRole('link', { name: /중2 심화반/ })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.goto('/write?date=2026-12-29')
+  await expect(page.getByRole('button', { name: /중2 심화반/ })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '다음', exact: true }).click()
+  await expect(page.getByLabel('수업 길이')).toBeVisible()
+  await expectAccessible(page)
 })
 
 test('쓰기 세 단계와 일지는 접근성 검사를 통과한다', async ({ page }) => {
@@ -58,7 +63,7 @@ test('숙제를 쓰는 창은 접근성 검사를 통과한다', async ({ page }
   await page.getByRole('button', { name: '숙제 추가' }).click()
   await page.getByRole('button', { name: '쎈' }).click()
   await expectAccessible(page)
-  await page.getByRole('button', { name: '닫기' }).click()
+  await page.getByRole('button', { name: '확인', exact: true }).click()
   await page.getByRole('button', { name: '모두에게 추가' }).click()
   await page.getByRole('button', { name: '프린트' }).click()
 

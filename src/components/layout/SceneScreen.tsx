@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import type { Character } from '../../types/character'
 import type { Place } from '../../types/group'
 import { getBackLabel } from '../../utils/backPath'
 import { CharacterScene } from '../character/CharacterScene'
@@ -8,14 +9,14 @@ import { ChevronLeftIcon } from '../common/icons'
 
 interface SceneScreenProps {
   title: string
-  subtitle: string
+  subtitle?: string
   backTo: string
   place: Place
-  studentIds: string[]
+  students: Character[]
   action?: ReactNode
   steps?: ReactNode
   contentKey?: string
-  footer: ReactNode
+  footer?: ReactNode
   children: ReactNode
 }
 
@@ -24,7 +25,7 @@ export function SceneScreen({
   subtitle,
   backTo,
   place,
-  studentIds,
+  students,
   action,
   steps,
   contentKey,
@@ -45,12 +46,12 @@ export function SceneScreen({
           </Link>
           <div className="min-w-0 text-center">
             <h1 className="truncate text-ui-section font-bold">{title}</h1>
-            <p className="text-ui-note text-ui-ink-sub">{subtitle}</p>
+            {subtitle && <p className="text-ui-note text-ui-ink-sub">{subtitle}</p>}
           </div>
           <div className="justify-self-end">{action}</div>
         </header>
         <div className="relative h-[clamp(88px,15.5vh,136px)] shrink-0 [@media(max-height:440px)]:hidden">
-          <CharacterScene place={place} studentIds={studentIds} />
+          <CharacterScene place={place} students={students} />
         </div>
         {steps}
         <main
@@ -59,9 +60,11 @@ export function SceneScreen({
         >
           {children}
         </main>
-        <footer className="flex shrink-0 flex-col gap-2 px-5 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))]">
-          {footer}
-        </footer>
+        {footer && (
+          <footer className="flex shrink-0 flex-col gap-2 px-5 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {footer}
+          </footer>
+        )}
       </div>
     </div>
   )

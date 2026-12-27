@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { characterLookSchema } from '../types/character'
 import {
   type Group,
   groupColorSchema,
@@ -11,12 +12,14 @@ import {
 } from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
 import { getPlaceByIndex } from '../utils/place'
-import { addSampleJournals } from './journalStorage'
-import { addSampleLessons } from './lessonStorage'
+import { addSampleJournals, JOURNALS_KEY } from './journalStorage'
+import { addSampleLessons, LESSONS_KEY } from './lessonStorage'
+import { isOutdatedSample } from './sample/outdatedSample'
 import { createSampleData } from './sample/sampleRecords'
-import { readStoredList, writeStoredList } from './storedList'
+import { moveStoredDataAside, readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:groups'
+const SAMPLE_KEYS = [STORAGE_KEY, JOURNALS_KEY, LESSONS_KEY]
 
 const storedStudentSchema = z.object({
   id: z.string(),
@@ -26,6 +29,7 @@ const storedStudentSchema = z.object({
   semester: semesterSchema.optional(),
   textbook: z.string().optional(),
   textbooks: z.array(z.string()).optional(),
+  look: characterLookSchema.optional().catch(undefined),
 })
 
 const storedGroupSchema = z.object({
@@ -48,6 +52,7 @@ function normalizeStudent(student: StoredStudent): Student {
     grade: student.grade ?? 1,
     semester: student.semester ?? 'first',
     textbooks: student.textbooks ?? (student.textbook ? [student.textbook] : []),
+    ...(student.look && { look: student.look }),
   }
 }
 
@@ -65,8 +70,9 @@ function writeGroups(groups: Group[]): void {
 }
 
 export function getGroups(): Group[] {
-  const stored = readStoredList(STORAGE_KEY, storedGroupSchema)
-  if (stored) return stored.map(normalizeGroup)
+  const stored = readStoredList(STORAGE_KEY, storedGroupSchema)?.map(normalizeGroup)
+  if (stored && !isOutdatedSample(stored)) return stored
+  if (stored) SAMPLE_KEYS.forEach(moveStoredDataAside)
 
   const sample = createSampleData(new Date())
   const groups = sample.groups.map(normalizeGroup)

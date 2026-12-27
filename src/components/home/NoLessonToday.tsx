@@ -12,7 +12,7 @@ export function NoLessonToday({ nextLesson }: NoLessonTodayProps) {
   return (
     <>
       <div className="relative h-[clamp(150px,31vh,270px)] shrink-0">
-        <CharacterScene place="meadow" studentIds={[]} />
+        <CharacterScene place="meadow" students={[]} />
       </div>
       <section className="shrink-0 px-5 py-4 text-center">
         <h2 className="text-ui-section font-bold">오늘은 수업이 없어요</h2>

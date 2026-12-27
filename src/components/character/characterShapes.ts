@@ -1,4 +1,4 @@
-import type { ShapeName } from './characterLook'
+import type { CharacterLook } from '../../types/character'
 
 export type Point = [x: number, y: number]
 type Distance = (x: number, y: number) => number
@@ -46,7 +46,7 @@ const STAR_ARMS = Array.from({ length: 5 }, (_, index): [Distance, number] => {
   return [capsule([0, 0], [Math.cos(angle) * 0.76, Math.sin(angle) * 0.76], 0.25), 0.3]
 })
 
-export const CHARACTER_SHAPES: Record<ShapeName, CharacterShape> = {
+export const CHARACTER_SHAPES: Record<CharacterLook['shape'], CharacterShape> = {
   bean: {
     getDistance: join(circle(0, -0.34, 0.72), [circle(0.1, 0.42, 0.56), 0.5]),
     headTop: 0.93,

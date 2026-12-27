@@ -25,7 +25,7 @@ test('진도를 책의 단원에서 고르고 따로 나간 학생은 그대로 
   )
   await press(page, /강시우/)
   await page.getByRole('dialog').getByLabel('진도').selectOption('비와 비율')
-  await press(page, '닫기')
+  await press(page, '확인')
   await press(page, '다음 단원 각기둥과 각뿔')
   await press(page, '다른 단원')
   await page.getByRole('dialog').getByRole('button', { name: '소수의 나눗셈' }).click()

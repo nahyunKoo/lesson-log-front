@@ -180,7 +180,7 @@ test('반 진도를 이어서 써도 따로 쓴 학생의 진도는 그대로다
   await page.getByLabel('오늘 진도').fill('일차함수')
   await press(page, /김민준/)
   await page.getByRole('dialog').getByLabel('진도').fill('이차함수')
-  await press(page, '닫기')
+  await press(page, '확인')
   await page.getByLabel('오늘 진도').fill('일차함수의 활용')
   await press(page, '다음')
   await press(page, '수업 마치기')
@@ -202,4 +202,14 @@ test('쪽수를 올렸다 내려도 따로 정한 학생의 쪽수는 그대로�
 
   await expect(page.getByRole('button', { name: /김민준/ })).toContainText('80~83쪽')
   await expect(page.getByRole('button', { name: /남궁하늘별/ })).toContainText('80~84쪽')
+})
+
+test('아래에서 올라온 창은 바깥을 누르면 닫힌다', async ({ page }) => {
+  await openLesson(page, { studentCount: 1 })
+  await page.getByRole('button', { name: '진도와 숙제' }).click()
+  await page.getByRole('button', { name: /^김민준/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.mouse.click(100, 40)
+
+  await expect(page.getByRole('dialog')).toBeHidden()
 })

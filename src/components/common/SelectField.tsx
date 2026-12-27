@@ -15,7 +15,7 @@ export function SelectField({ label, value, options, onChange }: SelectFieldProp
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-ui-section font-bold text-ui-ink">
+      <label htmlFor={id} className="mb-2 block text-ui-body font-semibold text-ui-ink">
         {label}
       </label>
       <div className="relative">

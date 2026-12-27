@@ -4,11 +4,12 @@ import type { LessonSummary } from '../../types/lesson'
 import { getLessonPath } from '../../utils/lessonPath'
 import {
   getLessonStatus,
-  getPresentStudentIds,
+  getPresentStudents,
   getStatusLabel,
   isOverdue,
 } from '../../utils/lessonSummary'
 import { CharacterFaces } from '../character/CharacterFaces'
+import { LessonName } from '../common/LessonName'
 
 const MAX_FACES = 8
 
@@ -18,7 +19,7 @@ interface LessonRowProps {
 }
 
 export function LessonRow({ lesson, now }: LessonRowProps) {
-  const { groupName, startTime, isExtra, progress, students, classDate } = lesson
+  const { startTime, progress, students, classDate } = lesson
   const isDone = getLessonStatus(lesson, now) === 'done'
   const finished = students.filter(({ result }) => isDone && result === 'done')
 
@@ -32,12 +33,7 @@ export function LessonRow({ lesson, now }: LessonRowProps) {
         <time className="w-12 shrink-0 text-ui-body text-ui-ink-sub tabular-nums">{startTime}</time>
       )}
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-1.5">
-          <span className="truncate text-ui-control font-semibold">{groupName}</span>
-          {isExtra && (
-            <span className="shrink-0 text-ui-note font-semibold text-ui-accent">보강</span>
-          )}
-        </span>
+        <LessonName lesson={lesson} />
         <span className="block truncate text-ui-note text-ui-ink-sub">
           {progress || `학생 ${students.length}명`}
         </span>
@@ -48,7 +44,7 @@ export function LessonRow({ lesson, now }: LessonRowProps) {
         }`}
       >
         {finished.length > 0 ? `숙제 다 함 ${finished.length}명` : getStatusLabel(lesson, now)}
-        <CharacterFaces studentIds={getPresentStudentIds(lesson)} max={MAX_FACES} />
+        <CharacterFaces students={getPresentStudents(lesson)} max={MAX_FACES} />
       </span>
     </Link>
   )
