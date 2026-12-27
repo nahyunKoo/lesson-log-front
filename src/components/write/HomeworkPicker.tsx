@@ -1,15 +1,14 @@
 import { useState } from 'react'
 
-import { textbookSchema } from '../../types/group'
 import type { HomeworkItem } from '../../types/lesson'
 import { createBookItem, createPrintItem } from '../../utils/homeworkPlan'
 
 const CHIP_CLASS =
   'min-h-11 rounded-ui border border-ui-border px-3.5 text-ui-body active:bg-ui-press aria-pressed:border-ui-accent aria-pressed:bg-ui-accent-wash aria-pressed:text-ui-accent-press'
-const ALL_BOOKS: string[] = textbookSchema.options.filter((title) => title !== '기타')
 
 interface HomeworkPickerProps {
   books: string[]
+  otherBooks: string[]
   usedTitles: string[]
   selectedTitle?: string
   getStartPage: (title: string) => number | null
@@ -19,6 +18,7 @@ interface HomeworkPickerProps {
 
 export function HomeworkPicker({
   books,
+  otherBooks,
   usedTitles,
   selectedTitle,
   getStartPage,
@@ -26,7 +26,7 @@ export function HomeworkPicker({
   onPick,
 }: HomeworkPickerProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const titles = [...new Set([...books, ...(isExpanded ? ALL_BOOKS : [])])]
+  const titles = [...new Set([...books, ...(isExpanded ? otherBooks : [])])]
 
   return (
     <div className="flex flex-wrap gap-2 py-1">

@@ -22,6 +22,14 @@ export function StudentFields({ student, onChange }: StudentFieldsProps) {
       }))
     : []
 
+  const levelTextbooks = student.schoolLevel
+    ? TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL[student.schoolLevel]
+    : []
+  // 예전 이름으로 고른 교재도 보여야 뺄 수 있다.
+  const olderTextbooks = student.textbooks
+    .filter((name) => !levelTextbooks.some(({ value }) => value === name))
+    .map((name) => ({ value: name, label: name }))
+
   return (
     <div className="flex flex-col gap-4 border-t border-divider px-4 py-4">
       <div>
@@ -87,7 +95,7 @@ export function StudentFields({ student, onChange }: StudentFieldsProps) {
         <div>
           <p className="mb-1.5 text-footnote text-foreground-secondary">교재</p>
           <MultiChipGroup
-            options={TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL[student.schoolLevel]}
+            options={[...levelTextbooks, ...olderTextbooks]}
             value={student.textbooks}
             onChange={(textbooks) => onChange({ ...student, textbooks })}
           />

@@ -9,11 +9,18 @@ import { PageField } from '../common/PageField'
 interface HomeworkItemRowProps {
   item: HomeworkItem
   pageCount: number
+  unitName?: string | undefined
   onChange: (item: HomeworkItem) => void
   onRemove?: () => void
 }
 
-export function HomeworkItemRow({ item, pageCount, onChange, onRemove }: HomeworkItemRowProps) {
+export function HomeworkItemRow({
+  item,
+  pageCount,
+  unitName,
+  onChange,
+  onRemove,
+}: HomeworkItemRowProps) {
   const { kind, title, startPage, endPage } = item
   const isReversed = startPage !== null && endPage !== null && endPage < startPage
   const name = title || '교재'
@@ -36,6 +43,9 @@ export function HomeworkItemRow({ item, pageCount, onChange, onRemove }: Homewor
         ) : (
           <span className="min-w-0 flex-1 text-ui-control font-semibold wrap-anywhere">
             {title}
+            {unitName && (
+              <span className="block text-ui-note font-normal text-ui-ink-sub">{unitName}</span>
+            )}
           </span>
         )}
         {kind === 'book' && (

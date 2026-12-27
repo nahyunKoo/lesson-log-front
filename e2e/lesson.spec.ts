@@ -154,7 +154,7 @@ test('학생 10명과 긴 교재 이름에서도 가로로 넘치지 않는다',
 test('일지를 삭제하고 다시 들어가면 메모도 비어 있다', async ({ page }) => {
   await openLesson(page, { studentCount: 1 })
   await press(page, '메모')
-  await page.getByLabel('반 전체').fill('다음 주 휴강')
+  await page.getByLabel('반 메모').fill('다음 주 휴강')
   await press(page, '지난 숙제')
   await finishFirstLesson(page)
   await press(page, '일지 삭제')
@@ -163,7 +163,7 @@ test('일지를 삭제하고 다시 들어가면 메모도 비어 있다', async
   await page.goto('/write/g1?date=2026-12-28')
   await press(page, '메모')
 
-  await expect(page.getByLabel('반 전체')).toHaveValue('')
+  await expect(page.getByLabel('반 메모')).toHaveValue('')
 })
 
 test('다음 단계는 맨 위부터 보인다', async ({ page }) => {

@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { deleteGroup, getGroup, updateGroup } from '../storage/groupStorage'
 import { getJournal, getJournals } from '../storage/journalStorage'
-import { createStudent } from '../testFixtures'
+import { writeStoredList } from '../storage/storedList'
+import { createGroup, createStudent } from '../testFixtures'
 import type { LessonEntry } from '../types/lesson'
 import { createEntry } from '../utils/lessonEntry'
 import { deleteJournal, fetchJournal } from './journals'
@@ -16,13 +17,17 @@ const entry: LessonEntry = {
   homework: [{ id: 'b', kind: 'book', title: '쎈', startPage: 80, endPage: 83 }],
 }
 
+beforeEach(() => writeStoredList('lesson-log:groups', [createGroup()]))
+
 describe('수업 기록 API', () => {
   it('다음 수업에서 지난 숙제와 이어서 시작할 쪽을 알려준다', async () => {
     await saveLessonEntry(FIRST_DAY, entry)
     await completeLesson(FIRST_DAY)
 
-    const [student] = (await fetchLesson(NEXT_DAY)).students
+    const { students, previousProgress } = await fetchLesson(NEXT_DAY)
+    const [student] = students
 
+    expect(previousProgress).toBe('일차함수')
     expect(student?.previous).toEqual({ classDate: '2026-12-21', homework: entry.homework })
     expect(student?.nextPageByBook).toEqual({ 쎈: 84 })
     expect(student?.isSaved).toBe(false)

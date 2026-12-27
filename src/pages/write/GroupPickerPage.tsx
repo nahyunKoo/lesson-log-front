@@ -28,8 +28,7 @@ export function GroupPickerPage() {
         value={classDate}
         onChange={(event) => handleDateChange(event.target.value)}
       />
-      <h2 className="mt-6 mb-1 text-ui-section font-bold">반</h2>
-      <div className="-mx-5">
+      <div className="-mx-5 mt-5">
         <GroupList
           groups={query.data}
           isError={query.isError}

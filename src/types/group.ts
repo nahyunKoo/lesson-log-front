@@ -2,16 +2,6 @@ import { z } from 'zod'
 
 export const schoolLevelSchema = z.enum(['elementary', 'middle', 'high'])
 export const semesterSchema = z.enum(['first', 'second'])
-export const textbookSchema = z.enum([
-  '디딤돌 기본+응용',
-  '최상위',
-  '최상위S',
-  '개념원리',
-  'RPM',
-  '개념쎈',
-  '쎈',
-  '기타',
-])
 export const groupColorSchema = z.enum(['lav', 'pink', 'sky', 'peach'])
 export const placeSchema = z.enum(['meadow', 'beach', 'forest', 'snow', 'night'])
 export const groupScheduleSchema = z.object({
@@ -26,7 +16,7 @@ export const studentSchema = z.object({
   schoolLevel: schoolLevelSchema,
   grade: z.number(),
   semester: semesterSchema,
-  textbooks: z.array(textbookSchema),
+  textbooks: z.array(z.string()),
 })
 
 export const groupSchema = z.object({
@@ -40,7 +30,6 @@ export const groupSchema = z.object({
 
 export type SchoolLevel = z.infer<typeof schoolLevelSchema>
 export type Semester = z.infer<typeof semesterSchema>
-export type Textbook = z.infer<typeof textbookSchema>
 export type GroupColor = z.infer<typeof groupColorSchema>
 export type Place = z.infer<typeof placeSchema>
 export type GroupSchedule = z.infer<typeof groupScheduleSchema>
@@ -54,5 +43,5 @@ export interface DraftStudent {
   schoolLevel: SchoolLevel | null
   grade: number | null
   semester: Semester | null
-  textbooks: Textbook[]
+  textbooks: string[]
 }

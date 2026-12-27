@@ -1,6 +1,11 @@
 import type { LessonSummary } from '../../types/lesson'
 import { getLessonPath } from '../../utils/lessonPath'
-import { formatLessonTime, getLessonStatus, getStatusLabel } from '../../utils/lessonSummary'
+import {
+  formatLessonTime,
+  getLessonStatus,
+  getStatusLabel,
+  getTimingLabel,
+} from '../../utils/lessonSummary'
 import { ChevronLeftIcon, ChevronRightIcon } from '../common/icons'
 import { LinkButton } from '../common/LinkButton'
 
@@ -18,7 +23,7 @@ const ACTION_LABELS: Partial<Record<ReturnType<typeof getLessonStatus>, string>>
 }
 
 const ARROW_CLASS =
-  'absolute top-3 flex h-12 w-12 items-center justify-center rounded-full active:bg-ui-press disabled:text-ui-border'
+  'absolute top-6 flex h-12 w-12 items-center justify-center rounded-full active:bg-ui-press disabled:text-ui-border'
 
 export function SelectedLessonCard({
   lessons,
@@ -35,6 +40,7 @@ export function SelectedLessonCard({
 
   return (
     <section aria-label="고른 수업" className="relative shrink-0 px-5 pt-3 pb-3.5 text-center">
+      <p className="text-ui-note font-semibold text-ui-accent">{getTimingLabel(lesson, now)}</p>
       <h2 className="truncate px-10 text-ui-section font-bold">{lesson.groupName}</h2>
       <p className="mt-0.5 mb-3 text-ui-note text-ui-ink-sub">
         {time && `${time}, `}

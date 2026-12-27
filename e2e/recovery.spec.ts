@@ -30,7 +30,7 @@ test('반 데이터가 망가져도 지우지 않고 알려 준다', async ({ pa
 
 test('쓰던 수업이 망가져도 지우지 않고 알려 준다', async ({ page }) => {
   await page.goto('/home')
-  await openWithBrokenData(page, 'lessons', '/write/group-1')
+  await openWithBrokenData(page, 'lessons', '/write/class-10')
 
   await expect(page.getByText('저장된 내용을 읽지 못했어요')).toBeVisible()
   expect(await readSaved(page, 'lessons')).toBe(BROKEN)

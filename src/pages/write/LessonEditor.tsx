@@ -14,8 +14,9 @@ import { PreviousStep } from '../../components/write/PreviousStep'
 import { TodayStep } from '../../components/write/TodayStep'
 import type { Lesson } from '../../types/lesson'
 import { findMissingPart, isPresent, type LessonStep, needsCheck } from '../../utils/lessonEntry'
-import { formatFullDateWithWeekday, parseDateParam } from '../../utils/weekRange'
+import { formatShortDate, parseDateParam } from '../../utils/weekRange'
 import { useLessonDraft } from './useLessonDraft'
+import { useTextbooks } from './useTextbooks'
 
 const STEPS: { value: LessonStep; label: string }[] = [
   { value: 'previous', label: '지난 숙제' },
@@ -32,6 +33,7 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
   const navigate = useNavigate()
   const { lesson, completion, ...draft } = useLessonDraft(savedLesson)
   const [step, setStep] = useState<LessonStep>('previous')
+  const textbooks = useTextbooks()
   const { message, showToast } = useToast()
 
   const { students, journalId } = lesson
@@ -65,16 +67,17 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
   }
 
   const getPrimaryLabel = () => {
-    if (!nextStep) return journalId ? '저장' : '수업 마치기'
-    const hasUnchecked = step === 'previous' && checkedCount < students.length
-    return hasUnchecked ? `다음 (${checkedCount}/${students.length})` : '다음'
+    const lastLabel = journalId ? '저장' : '수업 마치기'
+    const label = nextStep ? '다음' : lastLabel
+    const hasUnchecked = step !== 'today' && checkedCount < students.length
+    return hasUnchecked ? `${label} (${checkedCount}/${students.length})` : label
   }
 
   if (students.length === 0) {
     return (
       <SceneScreen
         title={lesson.groupName}
-        subtitle={classDate ? formatFullDateWithWeekday(classDate) : ''}
+        subtitle={classDate ? formatShortDate(classDate) : ''}
         backTo={backTo}
         place={lesson.place}
         studentIds={[]}
@@ -88,7 +91,7 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
   return (
     <SceneScreen
       title={lesson.groupName}
-      subtitle={classDate ? formatFullDateWithWeekday(classDate) : ''}
+      subtitle={classDate ? formatShortDate(classDate) : ''}
       backTo={backTo}
       place={lesson.place}
       studentIds={students
@@ -124,7 +127,14 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
     >
       <div className="ui-enter">
         {step === 'previous' && <PreviousStep students={students} onChange={draft.changeEntries} />}
-        {step === 'today' && <TodayStep students={students} onChange={draft.changeEntries} />}
+        {step === 'today' && (
+          <TodayStep
+            students={students}
+            previousProgress={lesson.previousProgress}
+            textbooks={textbooks}
+            onChange={draft.changeEntries}
+          />
+        )}
         {step === 'memo' && (
           <MemoStep
             students={students}

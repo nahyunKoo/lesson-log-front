@@ -40,6 +40,7 @@ export const lessonSchema = z.object({
   groupName: z.string(),
   place: placeSchema,
   classDate: z.string(),
+  previousProgress: z.string(),
   note: z.string(),
   students: z.array(lessonStudentSchema),
   journalId: z.string().nullable(),

@@ -93,11 +93,13 @@ export function readLesson(key: LessonKey): Lesson | null {
   const lesson = findLesson(key)
   const journal = findJournal(key)
   const earlierJournals = getEarlierJournals(key)
+  const latest = earlierJournals.at(-1)
 
   return {
     ...key,
     groupName: group.name,
     place: group.place ?? 'meadow',
+    previousProgress: latest ? findClassProgress(latest) : '',
     note: lesson.note,
     students: getRoster(group, journal).map((student) =>
       toLessonStudent(

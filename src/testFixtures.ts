@@ -1,4 +1,4 @@
-import type { Student } from './types/group'
+import type { Group, Student } from './types/group'
 import type { Lesson, LessonStudent, LessonSummary } from './types/lesson'
 
 export function createStudent(changes: Partial<Student> = {}): Student {
@@ -9,6 +9,16 @@ export function createStudent(changes: Partial<Student> = {}): Student {
     grade: 2,
     semester: 'second',
     textbooks: ['쎈'],
+    ...changes,
+  }
+}
+
+export function createGroup(changes: Partial<Group> = {}): Group {
+  return {
+    id: 'group-1',
+    name: '중2',
+    students: [createStudent()],
+    schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
     ...changes,
   }
 }
@@ -35,6 +45,7 @@ export function createLesson(changes: Partial<Lesson> = {}): Lesson {
     groupName: '중2',
     place: 'meadow',
     classDate: '2026-12-28',
+    previousProgress: '',
     note: '',
     students: [],
     journalId: null,
