@@ -31,10 +31,6 @@ export function getWeekdayOf(date: Date): Weekday {
   return jsDay === 0 ? 'sun' : WEEKDAY_ORDER[jsDay - 1]
 }
 
-export function getTodayWeekday(): Weekday {
-  return getWeekdayOf(new Date())
-}
-
 export function getDaysUntilWeekday(target: Weekday, from: Weekday): number {
   const fromIndex = WEEKDAY_ORDER.indexOf(from)
   const targetIndex = WEEKDAY_ORDER.indexOf(target)

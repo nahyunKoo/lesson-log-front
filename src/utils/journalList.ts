@@ -7,8 +7,7 @@ const RECENT_LOOKBACK_DAYS = 21
 const RECENT_LIMIT = 3
 
 export type RecentJournalItem =
-  | { kind: 'written'; date: Date; journal: Journal }
-  | { kind: 'missed'; date: Date; group: Group }
+  { kind: 'written'; date: Date; journal: Journal } | { kind: 'missed'; date: Date; group: Group }
 
 function getCreatedDay(journal: Journal): Date {
   return startOfDay(new Date(journal.createdAt))
@@ -42,14 +41,22 @@ export function getRecentJournalItems(
   excludedDate: Date,
 ): RecentJournalItem[] {
   const written = journals
-    .map((journal): RecentJournalItem => ({ kind: 'written', date: getCreatedDay(journal), journal }))
+    .map((journal): RecentJournalItem => ({
+      kind: 'written',
+      date: getCreatedDay(journal),
+      journal,
+    }))
     .filter(({ date }) => date < today)
 
-  const pastDays = Array.from({ length: RECENT_LOOKBACK_DAYS }, (_, index) => addDays(today, -index - 1))
+  const pastDays = Array.from({ length: RECENT_LOOKBACK_DAYS }, (_, index) =>
+    addDays(today, -index - 1),
+  )
   const missed = pastDays.flatMap((date) =>
-    getUnwrittenGroupsOn(date, groups, journals).map(
-      (group): RecentJournalItem => ({ kind: 'missed', date, group }),
-    ),
+    getUnwrittenGroupsOn(date, groups, journals).map((group): RecentJournalItem => ({
+      kind: 'missed',
+      date,
+      group,
+    })),
   )
 
   return [...written, ...missed]

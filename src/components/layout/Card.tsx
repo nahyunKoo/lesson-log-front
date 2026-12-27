@@ -22,7 +22,9 @@ interface CardProps {
 
 export function Card({ size, className = '', children }: CardProps) {
   return (
-    <div className={`lg-card relative flex flex-col overflow-hidden ${SIZE_CLASS[size]} ${className}`}>
+    <div
+      className={`lg-card relative flex flex-col overflow-hidden ${SIZE_CLASS[size]} ${className}`}
+    >
       <div className={`relative z-[1] flex flex-col ${GAP_CLASS[size]}`}>{children}</div>
     </div>
   )

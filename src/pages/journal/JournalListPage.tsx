@@ -18,7 +18,13 @@ import {
   getUnwrittenGroupsOn,
 } from '../../utils/journalList'
 import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
-import { addDays, formatMonthDay, getWeekStart, startOfDay, toDateParam } from '../../utils/weekRange'
+import {
+  addDays,
+  formatMonthDay,
+  getWeekStart,
+  startOfDay,
+  toDateParam,
+} from '../../utils/weekRange'
 
 function getDefaultSelectedDate(weekStart: Date): Date {
   const today = startOfDay(new Date())
@@ -90,7 +96,9 @@ export function JournalListPage() {
             <div className="rise flex flex-col gap-lg-section" style={{ animationDelay: '0.1s' }}>
               {dayJournals.length === 0 && unwrittenGroups.length === 0 && (
                 <Card size="sm">
-                  <p className="text-lg-sm font-semibold text-lg-ink-faint">이 날은 수업이 없어요</p>
+                  <p className="text-lg-sm font-semibold text-lg-ink-faint">
+                    이 날은 수업이 없어요
+                  </p>
                 </Card>
               )}
               {dayJournals.map((journal) => (

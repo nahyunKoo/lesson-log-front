@@ -129,7 +129,9 @@ export function AddGroupPage() {
         />
 
         <div className="flex flex-col gap-3">
-          <span className="text-footnote text-foreground-secondary">학생 ({students.length}명)</span>
+          <span className="text-footnote text-foreground-secondary">
+            학생 ({students.length}명)
+          </span>
 
           {students.map((student) => (
             <StudentCard

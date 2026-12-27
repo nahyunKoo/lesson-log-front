@@ -67,10 +67,38 @@ const seedGroups: Group[] = [
     id: 'group-1',
     name: '고1',
     students: [
-      { id: 'student-1', name: '김민준', schoolLevel: 'high', grade: 1, semester: 'second', textbooks: ['쎈'] },
-      { id: 'student-2', name: '이서연', schoolLevel: 'high', grade: 1, semester: 'second', textbooks: ['개념원리'] },
-      { id: 'student-3', name: '박도윤', schoolLevel: 'high', grade: 1, semester: 'second', textbooks: ['RPM'] },
-      { id: 'student-4', name: '최지우', schoolLevel: 'high', grade: 1, semester: 'second', textbooks: ['쎈'] },
+      {
+        id: 'student-1',
+        name: '김민준',
+        schoolLevel: 'high',
+        grade: 1,
+        semester: 'second',
+        textbooks: ['쎈'],
+      },
+      {
+        id: 'student-2',
+        name: '이서연',
+        schoolLevel: 'high',
+        grade: 1,
+        semester: 'second',
+        textbooks: ['개념원리'],
+      },
+      {
+        id: 'student-3',
+        name: '박도윤',
+        schoolLevel: 'high',
+        grade: 1,
+        semester: 'second',
+        textbooks: ['RPM'],
+      },
+      {
+        id: 'student-4',
+        name: '최지우',
+        schoolLevel: 'high',
+        grade: 1,
+        semester: 'second',
+        textbooks: ['쎈'],
+      },
     ],
     schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
     color: 'lav',
@@ -79,10 +107,38 @@ const seedGroups: Group[] = [
     id: 'group-2',
     name: '중2',
     students: [
-      { id: 'student-5', name: '정하준', schoolLevel: 'middle', grade: 2, semester: 'second', textbooks: ['개념쎈'] },
-      { id: 'student-6', name: '한소율', schoolLevel: 'middle', grade: 2, semester: 'second', textbooks: ['쎈'] },
-      { id: 'student-7', name: '오은우', schoolLevel: 'middle', grade: 2, semester: 'second', textbooks: ['RPM'] },
-      { id: 'student-8', name: '배지안', schoolLevel: 'middle', grade: 2, semester: 'second', textbooks: ['기타'] },
+      {
+        id: 'student-5',
+        name: '정하준',
+        schoolLevel: 'middle',
+        grade: 2,
+        semester: 'second',
+        textbooks: ['개념쎈'],
+      },
+      {
+        id: 'student-6',
+        name: '한소율',
+        schoolLevel: 'middle',
+        grade: 2,
+        semester: 'second',
+        textbooks: ['쎈'],
+      },
+      {
+        id: 'student-7',
+        name: '오은우',
+        schoolLevel: 'middle',
+        grade: 2,
+        semester: 'second',
+        textbooks: ['RPM'],
+      },
+      {
+        id: 'student-8',
+        name: '배지안',
+        schoolLevel: 'middle',
+        grade: 2,
+        semester: 'second',
+        textbooks: ['기타'],
+      },
     ],
     schedule: { days: ['tue', 'fri'], startTime: '17:00', endTime: '18:30' },
     color: 'pink',
@@ -95,13 +151,7 @@ function readGroups(): Group[] | null {
 
   try {
     const parsed = JSON.parse(raw) as StoredGroup[]
-    const hadMissingColor = parsed.some((group) => !group.color)
-    const normalized = parsed.map(normalizeGroup)
-
-    // 순서로 정한 색이라 저장해 두지 않으면 반을 지웠을 때 다른 반의 색이 바뀐다.
-    if (hadMissingColor) writeGroups(normalized)
-
-    return normalized
+    return parsed.map(normalizeGroup)
   } catch {
     return null
   }

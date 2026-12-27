@@ -32,9 +32,7 @@ export function RecentJournalRow({ item, isLast }: RecentJournalRowProps) {
           {dateLabel} {weekday}
         </span>
         <span className="shrink-0 text-callout font-bold text-lg-ink">{journal.groupName}</span>
-        <span className="min-w-0 flex-1 truncate text-lg-sm text-lg-ink-faint">
-          {studentNames}
-        </span>
+        <span className="min-w-0 flex-1 truncate text-lg-sm text-lg-ink-faint">{studentNames}</span>
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-lg-ink-disabled" />
       </Link>
     )

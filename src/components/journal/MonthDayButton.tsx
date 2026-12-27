@@ -11,7 +11,13 @@ function getTextClassName(isInMonth: boolean, isSelected: boolean): string {
   return isSelected ? 'font-bold text-lg-ink' : 'font-medium text-lg-ink'
 }
 
-export function MonthDayButton({ day, isInMonth, isSelected, dotColor, onSelect }: MonthDayButtonProps) {
+export function MonthDayButton({
+  day,
+  isInMonth,
+  isSelected,
+  dotColor,
+  onSelect,
+}: MonthDayButtonProps) {
   return (
     <button
       type="button"
@@ -21,7 +27,9 @@ export function MonthDayButton({ day, isInMonth, isSelected, dotColor, onSelect 
       className="flex aspect-square w-full flex-col items-center justify-center gap-0.5 rounded-lg-cell"
       style={isSelected ? { background: 'var(--color-lg-selected-tint)' } : undefined}
     >
-      <span className={`text-lg-sm ${getTextClassName(isInMonth, isSelected)}`}>{day.getDate()}</span>
+      <span className={`text-lg-sm ${getTextClassName(isInMonth, isSelected)}`}>
+        {day.getDate()}
+      </span>
       <span
         aria-hidden="true"
         className="h-[5px] w-[5px] rounded-full"

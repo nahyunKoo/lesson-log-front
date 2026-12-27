@@ -50,8 +50,18 @@ export interface WhiteFlowerSpec {
   centerR: number
 }
 
-export const BIG_WHITE_FLOWER: WhiteFlowerSpec = { petalRx: 3.4, petalRy: 4.8, petalOffset: 4.43, centerR: 1.8 }
-export const SMALL_WHITE_FLOWER: WhiteFlowerSpec = { petalRx: 2.7, petalRy: 3.9, petalOffset: 3.6, centerR: 1.4 }
+export const BIG_WHITE_FLOWER: WhiteFlowerSpec = {
+  petalRx: 3.4,
+  petalRy: 4.8,
+  petalOffset: 4.43,
+  centerR: 1.8,
+}
+export const SMALL_WHITE_FLOWER: WhiteFlowerSpec = {
+  petalRx: 2.7,
+  petalRy: 3.9,
+  petalOffset: 3.6,
+  centerR: 1.4,
+}
 export const BIG_FLOWER_CENTERS = STRANDS.filter((s) => Math.abs(s.angle) > 40).map((s) =>
   angleToPoint(FLOWER_POINT.x, FLOWER_POINT.y, s.angle, s.length),
 )

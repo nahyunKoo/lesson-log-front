@@ -65,7 +65,11 @@ export function JournalDetail({ journal }: JournalDetailProps) {
               >
                 <EditIcon className="h-[18px] w-[18px]" />
               </RoundIconButton>
-              <RoundIconButton label="일지 삭제" tone="danger" onClick={() => setIsConfirmingDelete(true)}>
+              <RoundIconButton
+                label="일지 삭제"
+                tone="danger"
+                onClick={() => setIsConfirmingDelete(true)}
+              >
                 <DeleteIcon className="h-[18px] w-[18px]" />
               </RoundIconButton>
             </div>

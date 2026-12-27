@@ -7,7 +7,12 @@ interface RoundIconButtonProps {
   children: ReactNode
 }
 
-export function RoundIconButton({ label, onClick, tone = 'default', children }: RoundIconButtonProps) {
+export function RoundIconButton({
+  label,
+  onClick,
+  tone = 'default',
+  children,
+}: RoundIconButtonProps) {
   return (
     <button
       type="button"

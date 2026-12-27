@@ -24,9 +24,13 @@ npm install
 npm run dev
 ```
 
+Node 24 이상이 필요해요. VS Code에서 추천 확장을 설치하면 저장할 때 모양이 저절로 맞춰져요.
+
 ## Scripts
 
 - `npm run dev` — 개발 서버 실행
+- `npm run fix` — 자동으로 고칠 수 있는 것 고치기
+- `npm run check` — 올리기 전 검사 전부 (모양, 린트, 안 쓰는 코드, 테스트, 빌드)
+- `npm run test` — 테스트만 실행
 - `npm run build` — 타입 체크 후 프로덕션 빌드
-- `npm run lint` — ESLint 검사
 - `npm run preview` — 빌드 결과 미리보기

@@ -37,9 +37,7 @@ export function UnwrittenClassCard({ group, date, state }: UnwrittenClassCardPro
             )}
           </div>
         </div>
-        {state === 'sprout' && (
-          <Chip dotColor="var(--color-lg-dot-upcoming)">예정</Chip>
-        )}
+        {state === 'sprout' && <Chip dotColor="var(--color-lg-dot-upcoming)">예정</Chip>}
       </div>
 
       {state !== 'sprout' && (

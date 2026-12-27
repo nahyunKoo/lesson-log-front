@@ -9,7 +9,9 @@ export function StudentInfoRow({ student }: StudentInfoRowProps) {
   return (
     <div className="rounded-card border border-divider bg-surface px-4 py-3.5">
       <p className="text-headline font-semibold text-heading">{student.name}</p>
-      <p className="mt-0.5 text-footnote text-foreground-secondary">{formatStudentSummary(student)}</p>
+      <p className="mt-0.5 text-footnote text-foreground-secondary">
+        {formatStudentSummary(student)}
+      </p>
     </div>
   )
 }

@@ -49,7 +49,12 @@ export function WeekCalendar({
     <div>
       <div ref={anchorRef} className="relative mb-1.5">
         <div className="flex items-center justify-between px-3.5">
-          <button type="button" onClick={onPrevWeek} aria-label="이전 주" className={MOVE_BUTTON_CLASS_NAME}>
+          <button
+            type="button"
+            onClick={onPrevWeek}
+            aria-label="이전 주"
+            className={MOVE_BUTTON_CLASS_NAME}
+          >
             <ChevronLeftIcon className="h-3.5 w-3.5" strokeWidth={2.4} />
           </button>
 
@@ -68,7 +73,12 @@ export function WeekCalendar({
             />
           </button>
 
-          <button type="button" onClick={onNextWeek} aria-label="다음 주" className={MOVE_BUTTON_CLASS_NAME}>
+          <button
+            type="button"
+            onClick={onNextWeek}
+            aria-label="다음 주"
+            className={MOVE_BUTTON_CLASS_NAME}
+          >
             <ChevronRightIcon className="h-3.5 w-3.5" strokeWidth={2.4} />
           </button>
         </div>

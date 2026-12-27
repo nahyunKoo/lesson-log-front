@@ -4,7 +4,13 @@ export function VaseFront() {
   const gradientId = useId()
 
   return (
-    <svg width="112" height="124" viewBox="0 0 112 124" style={{ overflow: 'visible' }} aria-hidden="true">
+    <svg
+      width="112"
+      height="124"
+      viewBox="0 0 112 124"
+      style={{ overflow: 'visible' }}
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient id={gradientId} cx=".38" cy=".42" r=".75">
           <stop offset="0" stopColor="#fffafa" />
