@@ -1,6 +1,7 @@
 import type { LessonEntry, LessonStudent } from '../../types/lesson'
 import { isPresent } from '../../utils/lessonEntry'
 import { TextAreaField } from '../common/TextAreaField'
+import { MemoRow } from './MemoRow'
 
 interface MemoStepProps {
   students: LessonStudent[]
@@ -11,16 +12,26 @@ interface MemoStepProps {
 
 export function MemoStep({ students, note, onChange, onNoteChange }: MemoStepProps) {
   return (
-    <div className="flex flex-col gap-4 px-5 pt-4">
-      <TextAreaField label="반 전체" value={note} onChange={onNoteChange} />
-      {students.filter(isPresent).map(({ id, name, entry }) => (
+    <>
+      <div className="px-5 pt-4">
         <TextAreaField
-          key={id}
-          label={name}
-          value={entry.memo ?? ''}
-          onChange={(memo) => onChange([{ ...entry, memo }])}
+          label="반 메모"
+          value={note}
+          placeholder="수업에서 있었던 일"
+          onChange={onNoteChange}
         />
-      ))}
-    </div>
+      </div>
+      <h2 className="mt-5 mb-1 px-5 text-ui-body font-semibold">학생 메모</h2>
+      <ul>
+        {students.filter(isPresent).map(({ id, name, entry }) => (
+          <MemoRow
+            key={id}
+            name={name}
+            memo={entry.memo ?? ''}
+            onChange={(memo) => onChange([{ ...entry, memo }])}
+          />
+        ))}
+      </ul>
+    </>
   )
 }

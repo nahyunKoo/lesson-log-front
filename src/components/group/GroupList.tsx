@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
+import { type ReactNode, useState } from 'react'
 
 import type { Group } from '../../types/group'
-import { formatSchedule } from '../../utils/formatSchedule'
+import { searchGroups } from '../../utils/groupSearch'
 import { Button } from '../common/Button'
-import { ChevronRightIcon } from '../common/icons'
+import { fieldClassName } from '../common/fieldStyles'
 import { LinkButton } from '../common/LinkButton'
 import { StateMessage } from '../common/StateMessage'
+import { GroupRow } from './GroupRow'
 
 interface GroupListProps {
   groups: Group[] | undefined
@@ -13,9 +14,19 @@ interface GroupListProps {
   onRetry: () => void
   getPath: (group: Group) => string
   linkState?: { from: string }
+  action?: ReactNode
 }
 
-export function GroupList({ groups, isError, onRetry, getPath, linkState }: GroupListProps) {
+export function GroupList({
+  groups,
+  isError,
+  onRetry,
+  getPath,
+  linkState,
+  action,
+}: GroupListProps) {
+  const [query, setQuery] = useState('')
+
   if (isError) {
     return (
       <StateMessage message="반 목록을 불러오지 못했어요.">
@@ -34,25 +45,38 @@ export function GroupList({ groups, isError, onRetry, getPath, linkState }: Grou
     )
   }
 
+  const found = searchGroups(groups, query)
+
   return (
-    <ul>
-      {groups.map((group) => (
-        <li key={group.id} className="border-b border-ui-line">
-          <Link
+    <>
+      <div className="px-5 pt-1">
+        <input
+          type="search"
+          aria-label="반이나 학생 이름으로 찾기"
+          placeholder="반이나 학생 이름"
+          autoComplete="off"
+          enterKeyHint="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className={`${fieldClassName} px-3`}
+        />
+      </div>
+      <div className="flex min-h-11 items-center justify-between pt-1.5 pr-2 pl-5">
+        <h2 className="text-ui-body font-semibold">반 {found.length}개</h2>
+        {action}
+      </div>
+      {found.length === 0 && <StateMessage message="찾는 반이 없어요." />}
+      <ul>
+        {found.map((group) => (
+          <GroupRow
+            key={group.id}
+            group={group}
+            query={query}
             to={getPath(group)}
-            state={linkState}
-            className="flex min-h-15 items-center gap-3 py-2 pr-4 pl-5 active:bg-ui-press"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-ui-control font-semibold">{group.name}</span>
-              <span className="block text-ui-note text-ui-ink-sub">
-                {formatSchedule(group.schedule)}, 학생 {group.students.length}명
-              </span>
-            </span>
-            <ChevronRightIcon className="h-5 w-5 shrink-0 text-ui-ink-sub" />
-          </Link>
-        </li>
-      ))}
-    </ul>
+            linkState={linkState}
+          />
+        ))}
+      </ul>
+    </>
   )
 }

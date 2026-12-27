@@ -2,10 +2,15 @@ import { Link } from 'react-router-dom'
 
 import type { LessonSummary } from '../../types/lesson'
 import { getLessonPath } from '../../utils/lessonPath'
-import { getLessonStatus, getStatusLabel, isOverdue } from '../../utils/lessonSummary'
-import { CharacterFace } from '../character/CharacterFace'
+import {
+  getLessonStatus,
+  getPresentStudentIds,
+  getStatusLabel,
+  isOverdue,
+} from '../../utils/lessonSummary'
+import { CharacterFaces } from '../character/CharacterFaces'
 
-const MAX_FACES = 5
+const MAX_FACES = 8
 
 interface LessonRowProps {
   lesson: LessonSummary
@@ -43,11 +48,7 @@ export function LessonRow({ lesson, now }: LessonRowProps) {
         }`}
       >
         {finished.length > 0 ? `숙제 다 함 ${finished.length}명` : getStatusLabel(lesson, now)}
-        <span className="flex pl-3.5">
-          {finished.slice(0, MAX_FACES).map(({ id }) => (
-            <CharacterFace key={id} studentId={id} className="-my-1 -ml-3.5" />
-          ))}
-        </span>
+        <CharacterFaces studentIds={getPresentStudentIds(lesson)} max={MAX_FACES} />
       </span>
     </Link>
   )

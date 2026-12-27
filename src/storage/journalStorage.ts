@@ -6,7 +6,7 @@ import { lessonEntrySchema } from '../types/lesson'
 import { toDateParam } from '../utils/weekRange'
 import { convertLegacyEntry, isLegacyEntry, legacyEntrySchema } from './legacyEntry'
 import { deleteStoredLesson } from './lessonStorage'
-import { readStoredList, writeStoredList } from './storedList'
+import { addSampleList, readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:journals'
 
@@ -55,6 +55,10 @@ function readJournals(): Journal[] {
   if (stored.some((journal) => !journal.classDate)) writeJournals(journals)
 
   return journals
+}
+
+export function addSampleJournals(journals: Journal[]): void {
+  addSampleList(STORAGE_KEY, journals)
 }
 
 export function addJournal(journal: Journal): void {

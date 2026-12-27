@@ -14,7 +14,7 @@ import type { JournalDetail as Journal } from '../../types/journal'
 import { copyToClipboard } from '../../utils/clipboard'
 import { formatUpdatedAt } from '../../utils/formatJournal'
 import { getWritePath } from '../../utils/lessonPath'
-import { formatFullDateWithWeekday, parseDateParam } from '../../utils/weekRange'
+import { formatShortDate, parseDateParam } from '../../utils/weekRange'
 
 interface JournalDetailProps {
   journal: Journal
@@ -53,7 +53,7 @@ export function JournalDetail({ journal, backTo }: JournalDetailProps) {
   return (
     <SceneScreen
       title={journal.groupName}
-      subtitle={classDate ? formatFullDateWithWeekday(classDate) : journal.classDate}
+      subtitle={classDate ? formatShortDate(classDate) : journal.classDate}
       backTo={backTo}
       place={journal.place}
       studentIds={journal.students.filter(({ result }) => result !== 'absent').map(({ id }) => id)}

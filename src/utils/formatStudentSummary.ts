@@ -1,11 +1,11 @@
-import type { SchoolLevel, Semester, Textbook } from '../types/group'
+import type { SchoolLevel, Semester } from '../types/group'
 import { SCHOOL_LEVEL_OPTIONS, SEMESTER_OPTIONS } from './schoolLevelOptions'
 
 interface SummarizableStudent {
   schoolLevel: SchoolLevel | null
   grade: number | null
   semester: Semester | null
-  textbooks: Textbook[]
+  textbooks: string[]
 }
 
 export function formatStudentSummary(student: SummarizableStudent): string {

@@ -1,6 +1,6 @@
 import type { Group, SchoolLevel, Semester, Student } from '../types/group'
 import type { HomeworkItem, HomeworkResult, LessonEntry } from '../types/lesson'
-import { getWeekdayOf, WEEKDAY_LABEL_BY_VALUE } from './scheduleOptions'
+import { formatShortDate } from './weekRange'
 
 const SCHOOL_LEVEL_ABBREVIATIONS: Record<SchoolLevel, string> = {
   elementary: '초',
@@ -24,14 +24,6 @@ interface FormattedJournal {
   body: string
 }
 
-function formatDateWithWeekday(date: Date): string {
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  const weekday = WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(date)]
-
-  return `${month}/${day} (${weekday})`
-}
-
 export function formatUpdatedAt(date: Date): string {
   const month = date.getMonth() + 1
   const day = date.getDate()
@@ -42,7 +34,7 @@ export function formatUpdatedAt(date: Date): string {
 }
 
 function formatJournalTitle(groupName: string, date: Date): string {
-  return `${formatDateWithWeekday(date)} ${groupName.trim()} 수업일지`
+  return `${formatShortDate(date)} ${groupName.trim()} 수업일지`
 }
 
 function formatProgressLine(student: Student, progressUnit: string): string | null {

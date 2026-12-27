@@ -1,4 +1,8 @@
-import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from './scheduleOptions'
+import {
+  getWeekdayOf,
+  WEEKDAY_FULL_LABEL_BY_VALUE,
+  WEEKDAY_LABEL_BY_VALUE,
+} from './scheduleOptions'
 
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -43,6 +47,11 @@ export function combineDateAndTime(date: Date, time: string): Date {
   const result = new Date(date)
   result.setHours(hours, minutes, 0, 0)
   return result
+}
+
+export function formatShortDate(date: Date): string {
+  const weekday = WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(date)]
+  return `${date.getMonth() + 1}/${date.getDate()} (${weekday})`
 }
 
 export function formatFullDateWithWeekday(date: Date): string {

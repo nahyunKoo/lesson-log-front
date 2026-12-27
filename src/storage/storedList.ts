@@ -24,6 +24,10 @@ export function writeStoredList<T>(storageKey: string, items: T[]): void {
   localStorage.setItem(storageKey, JSON.stringify(items))
 }
 
+export function addSampleList<T>(storageKey: string, items: T[]): void {
+  if (localStorage.getItem(storageKey) === null) writeStoredList(storageKey, items)
+}
+
 function findUnusedBackupKey(storageKey: string): string {
   const backupKey = `${storageKey}:backup`
   if (localStorage.getItem(backupKey) === null) return backupKey

@@ -11,10 +11,12 @@ import {
   lessonSchema,
   lessonSummarySchema,
 } from '../types/lesson'
+import { textbookSchema } from '../types/textbook'
 
 const LESSON = '/api/groups/:groupId/lessons/:date'
 const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   'GET /api/groups': z.array(groupSchema),
+  'GET /api/textbooks': z.array(textbookSchema),
   'GET /api/lessons?from=:date&to=:date': z.array(lessonSummarySchema),
   [`GET ${LESSON}`]: lessonSchema,
   [`PUT ${LESSON}/students/:studentId`]: lessonEntrySchema,

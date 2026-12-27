@@ -1,22 +1,27 @@
 import { useState } from 'react'
 
 import type { LessonEntry, LessonStudent } from '../../types/lesson'
+import type { Textbook } from '../../types/textbook'
 import { changePageCount, findItemIds, getPageCount } from '../../utils/homeworkPlan'
 import { getClassProgress, isPresent } from '../../utils/lessonEntry'
+import { findMainTextbook } from '../../utils/textbookUnits'
 import { Button } from '../common/Button'
 import { PlusIcon } from '../common/icons'
 import { ClassHomeworkDialog } from './ClassHomeworkDialog'
 import { PageCountStepper } from './PageCountStepper'
-import { ProgressField } from './ProgressField'
+import { ProgressPicker } from './ProgressPicker'
+import { ProgressTextField } from './ProgressTextField'
 import { StudentDialog } from './StudentDialog'
 import { StudentHomeworkRow } from './StudentHomeworkRow'
 
 interface TodayStepProps {
   students: LessonStudent[]
+  previousProgress: string
+  textbooks: Textbook[]
   onChange: (entries: LessonEntry[]) => void
 }
 
-export function TodayStep({ students, onChange }: TodayStepProps) {
+export function TodayStep({ students, previousProgress, textbooks, onChange }: TodayStepProps) {
   const [openedId, setOpenedId] = useState<string | null>(null)
   const [isAdding, setIsAdding] = useState(false)
   const [adjustingIds, setAdjustingIds] = useState<string[] | null>(null)
@@ -24,6 +29,7 @@ export function TodayStep({ students, onChange }: TodayStepProps) {
   const present = students.filter(isPresent)
   const classProgress = getClassProgress(students)
   const pageCount = getPageCount(students)
+  const textbook = findMainTextbook(present, textbooks)
   const openedIndex = present.findIndex(({ id }) => id === openedId)
   const opened = present[openedIndex]
   const next = present[openedIndex + 1]
@@ -53,7 +59,17 @@ export function TodayStep({ students, onChange }: TodayStepProps) {
   return (
     <>
       <div className="px-5 pt-4">
-        <ProgressField students={present} classProgress={classProgress} onChange={onChange} />
+        {textbook || previousProgress ? (
+          <ProgressPicker
+            students={present}
+            previousProgress={previousProgress}
+            classProgress={classProgress}
+            textbook={textbook}
+            onChange={onChange}
+          />
+        ) : (
+          <ProgressTextField students={present} classProgress={classProgress} onChange={onChange} />
+        )}
       </div>
       <div className="mt-5 flex items-center justify-between pr-2 pl-5">
         <h2 className="text-ui-section font-bold">다음 숙제</h2>
@@ -79,6 +95,8 @@ export function TodayStep({ students, onChange }: TodayStepProps) {
       {isAdding && (
         <ClassHomeworkDialog
           students={present}
+          textbooks={textbooks}
+          classProgress={classProgress}
           pageCount={pageCount}
           onAdd={handleHomeworkChange}
           onClose={() => setIsAdding(false)}
@@ -88,6 +106,7 @@ export function TodayStep({ students, onChange }: TodayStepProps) {
         <StudentDialog
           key={opened.id}
           student={opened}
+          textbooks={textbooks}
           pageCount={pageCount}
           onChange={(entry) => handleHomeworkChange([entry])}
           onNext={next && (() => setOpenedId(next.id))}

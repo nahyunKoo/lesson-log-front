@@ -37,6 +37,17 @@ export function getLessonStatus(lesson: LessonSummary, now: Date): LessonStatus 
   return getTimeStatus(lesson, now)
 }
 
+export function isLive(lesson: LessonSummary, now: Date): boolean {
+  return lesson.journalId === null && getTimeStatus(lesson, now) === 'live'
+}
+
+export function getTimingLabel(lesson: LessonSummary, now: Date): string {
+  if (lesson.journalId !== null) return '끝난 수업'
+  if (isLive(lesson, now)) return '지금 수업'
+  if (getTimeStatus(lesson, now) === 'upcoming') return '다음 수업'
+  return lesson.students.some(({ isSaved }) => isSaved) ? '덜 쓴 수업' : '안 쓴 수업'
+}
+
 export function getStatusLabel(lesson: LessonSummary, now: Date): string {
   const status = getLessonStatus(lesson, now)
   return status === 'late'
