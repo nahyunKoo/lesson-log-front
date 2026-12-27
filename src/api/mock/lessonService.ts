@@ -4,11 +4,13 @@ import { getStoredLesson, type StoredLesson, storeLesson } from '../../storage/l
 import type { Student } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import type { Lesson, LessonEntry, LessonStudent } from '../../types/lesson'
+import { findMostCommon } from '../../utils/findMostCommon'
 import { formatJournal } from '../../utils/formatJournal'
 import { generateId } from '../../utils/generateId'
 import { createEntry } from '../../utils/lessonEntry'
 import { parseDateParam, toDateParam } from '../../utils/weekRange'
 import type { LessonKey } from '../lessons'
+import { getRoster, isChangedAfter } from './lessonRoster'
 
 function findJournal({ groupId, classDate }: LessonKey): Journal | undefined {
   return getJournals().findLast(
@@ -35,14 +37,30 @@ function getEarlierJournals({ groupId, classDate }: LessonKey): Journal[] {
     .sort((a, b) => a.classDate.localeCompare(b.classDate))
 }
 
+function findClassProgress({ entries }: Journal): string {
+  const present = entries.filter(({ previousResult }) => previousResult !== 'absent')
+  return findMostCommon(present.map(({ progress }) => progress)) ?? ''
+}
+
+// 반 진도를 따라가던 학생은 결석한 동안 나간 진도까지 이어받는다.
+function suggestProgress(studentId: string, attended: Journal[], latest?: Journal): string {
+  const classProgress = latest ? findClassProgress(latest) : ''
+  const last = attended.at(-1)
+  if (!last) return classProgress
+
+  const own = last.entries.find((entry) => entry.studentId === studentId)?.progress ?? ''
+  return own === findClassProgress(last) && classProgress ? classProgress : own
+}
+
 function toLessonStudent(
   student: Student,
   savedEntry: LessonEntry | undefined,
   earlierJournals: Journal[],
 ): LessonStudent {
-  const attended = earlierJournals.flatMap(({ classDate, entries }) => {
+  const attended = earlierJournals.flatMap((journal) => {
+    const { classDate, entries } = journal
     const entry = entries.find(({ studentId }) => studentId === student.id)
-    return entry && entry.previousResult !== 'absent' ? [{ classDate, entry }] : []
+    return entry && entry.previousResult !== 'absent' ? [{ classDate, entry, journal }] : []
   })
   const last = attended.at(-1)
   const nextPages = attended.flatMap(({ entry }) =>
@@ -51,11 +69,17 @@ function toLessonStudent(
     ),
   )
 
+  const progress = suggestProgress(
+    student.id,
+    attended.map(({ journal }) => journal),
+    earlierJournals.at(-1),
+  )
+
   return {
     id: student.id,
     name: student.name,
     textbooks: student.textbooks,
-    entry: savedEntry ?? createEntry(student.id, last?.entry.progress),
+    entry: savedEntry ?? createEntry(student.id, progress),
     isSaved: savedEntry !== undefined,
     previous: last ? { classDate: last.classDate, homework: last.entry.homework } : null,
     nextPageByBook: Object.fromEntries(nextPages),
@@ -73,8 +97,9 @@ export function readLesson(key: LessonKey): Lesson | null {
   return {
     ...key,
     groupName: group.name,
+    place: group.place ?? 'meadow',
     note: lesson.note,
-    students: group.students.map((student) =>
+    students: getRoster(group, journal).map((student) =>
       toLessonStudent(
         student,
         lesson.entries.find(({ studentId }) => studentId === student.id),
@@ -82,7 +107,7 @@ export function readLesson(key: LessonKey): Lesson | null {
       ),
     ),
     journalId: journal?.id ?? null,
-    hasUnfinishedChanges: journal !== undefined && lesson.updatedAt > journal.updatedAt,
+    hasUnfinishedChanges: isChangedAfter(journal, lesson),
   }
 }
 
@@ -112,17 +137,21 @@ export function completeLesson(key: LessonKey): { journalId: string } {
 
   const { note, entries } = findLesson(key)
   const classDate = parseDateParam(key.classDate) ?? new Date()
-  const { title, body } = formatJournal({ group, entries, note, classDate })
+  const existing = findJournal(key)
+  const students = getRoster(group, existing).filter(({ id }) =>
+    entries.some(({ studentId }) => studentId === id),
+  )
+  const { title, body } = formatJournal({ group: { ...group, students }, entries, note, classDate })
   const written = {
     updatedAt: new Date().toISOString(),
     groupName: group.name,
     title,
     content: body,
     entries,
+    students,
     note,
   }
 
-  const existing = findJournal(key)
   if (existing) {
     updateJournal({ ...existing, ...written })
     return { journalId: existing.id }

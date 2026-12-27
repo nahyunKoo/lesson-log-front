@@ -208,7 +208,11 @@
   --color-ui-accent: #00795f;
   --color-ui-accent-press: #006650;
   --color-ui-accent-wash: #e8f7f1;
+  --color-ui-accent-soft: #9fd3c3;
   --color-ui-danger: #bb3b45;
+  --color-ui-late: #b53a0e;
+  --color-ui-late-dot: #e8571c;
+  --color-ui-late-wash: #fff1e8;
   --color-ui-scrim: rgba(25, 40, 42, 0.4);
 
   --text-ui-title: 1.25rem;
@@ -414,7 +418,18 @@
   animation: nudge 1.8s ease-in-out infinite;
 } /* 일지 쓰기 화살표 */
 
+@keyframes ui-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.ui-enter {
+  animation: ui-enter 0.22s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ui-enter,
   .rise,
   .orb,
   .nudge,
@@ -428,6 +443,14 @@
 }
 
 @layer base {
+  html {
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);

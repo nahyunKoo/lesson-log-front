@@ -77,6 +77,7 @@ export function AddGroupPage() {
       students: students.filter(isCompleteStudent),
       schedule: buildSchedule(scheduleDays, scheduleStartTime, scheduleEndTime),
       color: groupColor,
+      ...(existingGroup?.place && { place: existingGroup.place }),
     }
 
     if (existingGroup) {
@@ -84,11 +85,11 @@ export function AddGroupPage() {
       navigate(`/group/${group.id}`, { replace: true })
     } else {
       addGroup(group)
-      navigate('/', { replace: true })
+      navigate('/group', { replace: true })
     }
   }
 
-  const parentPath = existingGroup ? `/group/${existingGroup.id}` : '/'
+  const parentPath = existingGroup ? `/group/${existingGroup.id}` : '/group'
 
   return (
     <div className="min-h-screen bg-background">

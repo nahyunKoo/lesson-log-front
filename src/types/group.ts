@@ -13,13 +13,14 @@ export const textbookSchema = z.enum([
   '기타',
 ])
 export const groupColorSchema = z.enum(['lav', 'pink', 'sky', 'peach'])
+export const placeSchema = z.enum(['meadow', 'beach', 'forest', 'snow', 'night'])
 export const groupScheduleSchema = z.object({
   days: z.array(z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])),
   startTime: z.string().min(1),
   endTime: z.string().min(1),
 })
 
-const studentSchema = z.object({
+export const studentSchema = z.object({
   id: z.string(),
   name: z.string(),
   schoolLevel: schoolLevelSchema,
@@ -34,12 +35,14 @@ export const groupSchema = z.object({
   students: z.array(studentSchema),
   schedule: groupScheduleSchema.optional(),
   color: groupColorSchema.optional(),
+  place: placeSchema.optional(),
 })
 
 export type SchoolLevel = z.infer<typeof schoolLevelSchema>
 export type Semester = z.infer<typeof semesterSchema>
 export type Textbook = z.infer<typeof textbookSchema>
 export type GroupColor = z.infer<typeof groupColorSchema>
+export type Place = z.infer<typeof placeSchema>
 export type GroupSchedule = z.infer<typeof groupScheduleSchema>
 export type Weekday = GroupSchedule['days'][number]
 export type Student = z.infer<typeof studentSchema>

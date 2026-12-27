@@ -1,5 +1,5 @@
-import type { Group, Student } from './types/group'
-import type { Journal } from './types/journal'
+import type { Student } from './types/group'
+import type { Lesson, LessonStudent, LessonSummary } from './types/lesson'
 
 export function createStudent(changes: Partial<Student> = {}): Student {
   return {
@@ -13,29 +13,50 @@ export function createStudent(changes: Partial<Student> = {}): Student {
   }
 }
 
-export function createGroup(changes: Partial<Group> = {}): Group {
+export function createLessonStudent(changes: Partial<LessonStudent> = {}): LessonStudent {
   return {
-    id: 'group-1',
-    name: '중2',
-    students: [],
-    schedule: { days: ['mon'], startTime: '19:00', endTime: '20:30' },
+    id: 'student-1',
+    name: '김민준',
+    textbooks: ['쎈'],
+    entry: { studentId: 'student-1', previousResult: null, progress: '일차함수', homework: [] },
+    isSaved: false,
+    previous: {
+      classDate: '2026-12-21',
+      homework: [{ id: 'book', kind: 'book', title: '쎈', startPage: 80, endPage: 83 }],
+    },
+    nextPageByBook: { 쎈: 84 },
     ...changes,
   }
 }
 
-export function createJournal(changes: Partial<Journal> = {}): Journal {
-  const createdAt = '2026-12-28T21:00:00+09:00'
+export function createLesson(changes: Partial<Lesson> = {}): Lesson {
   return {
-    id: 'journal-1',
-    createdAt,
-    updatedAt: createdAt,
     groupId: 'group-1',
     groupName: '중2',
-    title: '',
-    content: '',
-    entries: [],
-    note: '',
+    place: 'meadow',
     classDate: '2026-12-28',
+    note: '',
+    students: [],
+    journalId: null,
+    hasUnfinishedChanges: false,
+    ...changes,
+  }
+}
+
+export function createLessonSummary(changes: Partial<LessonSummary> = {}): LessonSummary {
+  return {
+    groupId: 'group-1',
+    groupName: '중2',
+    place: 'meadow',
+    classDate: '2026-12-28',
+    startTime: '19:00',
+    endTime: '20:30',
+    isExtra: false,
+    progress: '',
+    note: '',
+    students: [],
+    journalId: null,
+    hasUnfinishedChanges: false,
     ...changes,
   }
 }

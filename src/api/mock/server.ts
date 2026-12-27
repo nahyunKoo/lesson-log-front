@@ -2,9 +2,14 @@ import { getGroups } from '../../storage/groupStorage'
 import { StoredDataError } from '../../storage/storedList'
 import { lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
 import type { ApiRequest } from '../client'
+import { readJournal, removeJournal } from './journalService'
+import { listLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
 
 const LESSON_PATH = /^\/api\/groups\/([^/]+)\/lessons\/(\d{4}-\d{2}-\d{2})(\/.*)?$/
+
+const JOURNAL_PATH = /^\/api\/journals\/([^/]+)$/
+const LESSONS_PATH = /^\/api\/lessons\?from=(\d{4}-\d{2}-\d{2})&to=(\d{4}-\d{2}-\d{2})$/
 
 function respond(status: number, body?: unknown): Response {
   return body === undefined ? new Response(null, { status }) : Response.json(body, { status })
@@ -31,10 +36,29 @@ function handleLessonRequest({ method, path, body }: ApiRequest): Response {
   return respond(404)
 }
 
+function handleJournalRequest(method: ApiRequest['method'], journalId: string): Response {
+  if (method === 'DELETE') return respond(removeJournal(journalId) ? 204 : 404)
+
+  const journal = method === 'GET' && readJournal(journalId)
+  return journal ? respond(200, journal) : respond(404)
+}
+
+function handleRequest(request: ApiRequest): Response {
+  const { method, path } = request
+  if (method === 'GET' && path === '/api/groups') return respond(200, getGroups())
+
+  const [, from, to] = LESSONS_PATH.exec(path) ?? []
+  if (method === 'GET' && from && to) return respond(200, listLessons({ from, to }))
+
+  const [, journalId] = JOURNAL_PATH.exec(path) ?? []
+  if (journalId) return handleJournalRequest(method, decodeURIComponent(journalId))
+
+  return handleLessonRequest(request)
+}
+
 export function handleMockRequest(request: ApiRequest): Response {
   try {
-    if (request.method === 'GET' && request.path === '/api/groups') return respond(200, getGroups())
-    return handleLessonRequest(request)
+    return handleRequest(request)
   } catch (error) {
     if (error instanceof StoredDataError) throw error
     return respond(500)

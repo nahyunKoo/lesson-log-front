@@ -1,139 +1,74 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
-import { JournalCard } from '../../components/journal/JournalCard'
-import { RecentJournalRow } from '../../components/journal/RecentJournalRow'
-import { UnwrittenClassCard } from '../../components/journal/UnwrittenClassCard'
-import { WeekCalendar } from '../../components/journal/WeekCalendar'
-import { Card } from '../../components/layout/Card'
-import { Chip } from '../../components/layout/Chip'
-import { Screen } from '../../components/layout/Screen'
-import { ScreenHeader } from '../../components/layout/ScreenHeader'
-import { Section } from '../../components/layout/Section'
-import { getGroups } from '../../storage/groupStorage'
-import { getJournals } from '../../storage/journalStorage'
-import { countRemainingJournals, getFlowerState } from '../../utils/flowerState'
+import { AddLink } from '../../components/common/AddLink'
+import { Button } from '../../components/common/Button'
+import { StateMessage } from '../../components/common/StateMessage'
+import { LessonRow } from '../../components/journal/LessonRow'
+import { MonthGrid } from '../../components/journal/MonthGrid'
+import { MonthHeader } from '../../components/journal/MonthHeader'
+import { TabScreen } from '../../components/layout/TabScreen'
+import { getLessonKey } from '../../utils/lessonSummary'
 import {
-  countJournalsInWeekOf,
-  getJournalsOn,
-  getRecentJournalItems,
-  getUnwrittenGroupsOn,
-} from '../../utils/journalList'
-import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
-import {
-  addDays,
-  formatMonthDay,
-  getWeekStart,
+  formatFullDateWithWeekday,
+  getMonthDays,
+  parseDateParam,
   startOfDay,
   toDateParam,
 } from '../../utils/weekRange'
-
-function getDefaultSelectedDate(weekStart: Date): Date {
-  const today = startOfDay(new Date())
-  const isTodayInWeek = today >= weekStart && today < addDays(weekStart, 7)
-  return isTodayInWeek ? today : weekStart
-}
+import { useLessonList } from '../useLessonList'
 
 export function JournalListPage() {
-  const [journals] = useState(getJournals)
-  const [groups] = useState(getGroups)
-  const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()))
-  const weekStart = getWeekStart(selectedDate)
-
   const now = new Date()
-  const today = startOfDay(now)
-  const todayWeekday = getWeekdayOf(today)
-  const remainingCount = countRemainingJournals(groups, journals, today, now)
-  const weekJournalCount = countJournalsInWeekOf(today, journals)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedDate = parseDateParam(searchParams.get('date')) ?? startOfDay(now)
+  const classDate = toDateParam(selectedDate)
 
-  const dayJournals = getJournalsOn(selectedDate, journals)
-  const unwrittenGroups = getUnwrittenGroupsOn(selectedDate, groups, journals)
-  const recentItems = getRecentJournalItems(groups, journals, today, selectedDate)
+  const days = getMonthDays(selectedDate)
+  const {
+    lessons = [],
+    isError,
+    reload,
+  } = useLessonList({
+    from: toDateParam(days[0] ?? selectedDate),
+    to: toDateParam(days.at(-1) ?? selectedDate),
+  })
+  const dayLessons = lessons.filter((lesson) => lesson.classDate === classDate)
 
-  const handleMoveWeek = (days: number) => {
-    setSelectedDate(getDefaultSelectedDate(addDays(weekStart, days)))
+  const selectDate = (date: Date) => setSearchParams({ date: toDateParam(date) }, { replace: true })
+
+  const handleMoveMonth = (months: number) => {
+    const first = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + months, 1)
+    const isThisMonth =
+      first.getFullYear() === now.getFullYear() && first.getMonth() === now.getMonth()
+    selectDate(isThisMonth ? now : first)
   }
 
   return (
-    <Screen bottom="tabs">
-      <div className="rise">
-        <ScreenHeader
-          right={
-            weekJournalCount > 0 && (
-              <Chip dotColor="var(--color-lg-dot-week)">이번 주 기록 {weekJournalCount}</Chip>
-            )
-          }
-          title={formatMonthDay(today)}
-          subtitle={`${WEEKDAY_FULL_LABEL_BY_VALUE[todayWeekday]} · 남은 일지 ${remainingCount}개`}
-        />
-      </div>
-
-      <div className="relative z-10 mt-lg-section-gap rise" style={{ animationDelay: '0.05s' }}>
-        <WeekCalendar
-          weekStart={weekStart}
-          selectedDate={selectedDate}
-          groups={groups}
-          journals={journals}
-          onSelectDate={setSelectedDate}
-          onJumpToDate={setSelectedDate}
-          onPrevWeek={() => handleMoveWeek(-7)}
-          onNextWeek={() => handleMoveWeek(7)}
-        />
-      </div>
-
-      {journals.length === 0 ? (
-        <div className="mt-lg-section-gap rise" style={{ animationDelay: '0.1s' }}>
-          <Card size="sm">
-            <p className="text-lg-sm font-semibold text-lg-ink-faint">아직 작성된 일지가 없어요</p>
-            <p className="text-lg-xs text-lg-ink-faint">새로 작성해보세요</p>
-          </Card>
+    <TabScreen>
+      <MonthHeader date={selectedDate} onMove={handleMoveMonth} onToday={() => selectDate(now)} />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <MonthGrid selectedDate={selectedDate} lessons={lessons} now={now} onSelect={selectDate} />
+        <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
+          <h2 className="text-ui-section font-bold">{formatFullDateWithWeekday(selectedDate)}</h2>
+          <AddLink to={`/write?date=${classDate}`} state={{ from: `/journal?date=${classDate}` }}>
+            보강 추가
+          </AddLink>
         </div>
-      ) : (
-        <>
-          <Section>
-            <div className="rise flex flex-col gap-lg-section" style={{ animationDelay: '0.1s' }}>
-              {dayJournals.length === 0 && unwrittenGroups.length === 0 && (
-                <Card size="sm">
-                  <p className="text-lg-sm font-semibold text-lg-ink-faint">
-                    이 날은 수업이 없어요
-                  </p>
-                </Card>
-              )}
-              {dayJournals.map((journal) => (
-                <JournalCard key={journal.id} journal={journal} />
-              ))}
-              {unwrittenGroups.map((group) => (
-                <UnwrittenClassCard
-                  key={group.id}
-                  group={group}
-                  date={selectedDate}
-                  state={getFlowerState(group, selectedDate, now, journals)}
-                />
-              ))}
-            </div>
-          </Section>
-
-          {recentItems.length > 0 && (
-            <Section title="지난 기록" hint="전체 보기">
-              <div
-                className="lg-card rise flex flex-col rounded-lg-sm px-4 py-1"
-                style={{ animationDelay: '0.16s' }}
-              >
-                {recentItems.map((item, index) => (
-                  <RecentJournalRow
-                    key={
-                      item.kind === 'written'
-                        ? item.journal.id
-                        : `${item.group.id}-${toDateParam(item.date)}`
-                    }
-                    item={item}
-                    isLast={index === recentItems.length - 1}
-                  />
-                ))}
-              </div>
-            </Section>
-          )}
-        </>
-      )}
-    </Screen>
+        {isError ? (
+          <StateMessage message="일지를 불러오지 못했어요.">
+            <Button variant="text" onClick={reload}>
+              다시 시도
+            </Button>
+          </StateMessage>
+        ) : (
+          dayLessons.map((lesson) => (
+            <LessonRow key={getLessonKey(lesson)} lesson={lesson} now={now} />
+          ))
+        )}
+        {!isError && dayLessons.length === 0 && (
+          <p className="px-5 py-3 text-ui-body text-ui-ink-sub">수업이 없어요</p>
+        )}
+      </div>
+    </TabScreen>
   )
 }

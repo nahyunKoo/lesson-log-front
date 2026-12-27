@@ -11,7 +11,13 @@ import { StoredDataError } from './storage/storedList.ts'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 1, throwOnError: (error) => error instanceof StoredDataError },
+    // 인터넷이 끊겨도 기다리지 않고 바로 실패를 알린다. 폰에 저장하는 동안은 끊겨도 쓸 수 있다.
+    mutations: { networkMode: 'always' },
+    queries: {
+      networkMode: 'always',
+      retry: 1,
+      throwOnError: (error) => error instanceof StoredDataError,
+    },
   },
 })
 

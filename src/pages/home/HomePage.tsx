@@ -1,125 +1,99 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
-import { BouquetScene } from '../../components/home/BouquetScene'
-import { SelectedGroupInfo } from '../../components/home/SelectedGroupInfo'
-import { WeekPill } from '../../components/home/WeekPill'
-import { WeekTile } from '../../components/home/WeekTile'
-import { Card } from '../../components/layout/Card'
-import { Chip } from '../../components/layout/Chip'
-import { HScroll } from '../../components/layout/HScroll'
-import { Screen } from '../../components/layout/Screen'
-import { ScreenHeader } from '../../components/layout/ScreenHeader'
-import { Section } from '../../components/layout/Section'
-import { TileGrid } from '../../components/layout/TileGrid'
-import { getGroups } from '../../storage/groupStorage'
-import { getJournals } from '../../storage/journalStorage'
-import { consumeJustBloomed, type JustBloomed } from '../../storage/justBloomed'
-import {
-  countRemainingJournals,
-  getClassesToday,
-  pickDefaultSelectedGroupId,
-} from '../../utils/flowerState'
-import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
-import { getUpcomingClasses } from '../../utils/upcomingClasses'
-import { formatMonthDay, startOfDay } from '../../utils/weekRange'
+import { AddLink } from '../../components/common/AddLink'
+import { Button } from '../../components/common/Button'
+import { StateMessage } from '../../components/common/StateMessage'
+import { LessonCarousel } from '../../components/home/LessonCarousel'
+import { NoLessonToday } from '../../components/home/NoLessonToday'
+import { OverdueLink } from '../../components/home/OverdueLink'
+import { SelectedLessonCard } from '../../components/home/SelectedLessonCard'
+import { TodayLessonRow } from '../../components/home/TodayLessonRow'
+import { TabScreen } from '../../components/layout/TabScreen'
+import { getLessonKey, isOverdue, pickCurrentLesson } from '../../utils/lessonSummary'
+import { addDays, formatFullDateWithWeekday, toDateParam } from '../../utils/weekRange'
+import { useLessonList } from '../useLessonList'
 import { useNow } from './useNow'
 
+const LOOKBACK_DAYS = 21
+const LOOKAHEAD_DAYS = 7
+
 export function HomePage() {
-  const [groups] = useState(getGroups)
-  const [journals] = useState(getJournals)
-  const [pickedGroupId, setPickedGroupId] = useState<string | null>(null)
-  const [justBloomed, setJustBloomed] = useState<JustBloomed | null>(null)
-  const hasConsumedJustBloomed = useRef(false)
-
   const now = useNow()
-  const today = startOfDay(now)
-  const todayWeekday = getWeekdayOf(today)
-  const todayClasses = getClassesToday(groups, journals, now)
-  const remainingCount = countRemainingJournals(groups, journals, today, now)
-  const upcomingClasses = getUpcomingClasses(groups, todayWeekday)
-  const unscheduledGroups = groups.filter((group) => !group.schedule)
-  const selectedGroupId = pickedGroupId ?? pickDefaultSelectedGroupId(todayClasses)
-  const selectedClass = todayClasses.find(({ group }) => group.id === selectedGroupId)
+  const today = toDateParam(now)
+  const { lessons, isError, reload } = useLessonList({
+    from: toDateParam(addDays(now, -LOOKBACK_DAYS)),
+    to: toDateParam(addDays(now, LOOKAHEAD_DAYS)),
+  })
+  const [pickedKey, setPickedKey] = useState<string | null>(null)
 
-  // 읽으면 지워지는 값이라, 개발 모드에서 effect가 두 번 돌 때 잃지 않도록 ref로 한 번만 읽는다.
-  useEffect(() => {
-    if (hasConsumedJustBloomed.current) return
-    hasConsumedJustBloomed.current = true
-    setJustBloomed(consumeJustBloomed())
-  }, [])
+  const todayLessons = lessons?.filter(({ classDate }) => classDate === today) ?? []
+  const current = pickCurrentLesson(todayLessons, now)
+  const selectedKey = pickedKey ?? (current && getLessonKey(current))
+  const selectedIndex = Math.max(
+    0,
+    todayLessons.findIndex((lesson) => getLessonKey(lesson) === selectedKey),
+  )
+
+  const handleSelect = (index: number) => {
+    const lesson = todayLessons[index]
+    if (lesson) setPickedKey(getLessonKey(lesson))
+  }
 
   return (
-    <Screen bottom="tabs">
-      <ScreenHeader
-        right={
-          remainingCount > 0 ? (
-            <Chip dotColor="var(--color-lg-dot-pending)" dotShadow="var(--lg-dot-pending-ring)">
-              남은 일지 {remainingCount}
-            </Chip>
-          ) : (
-            <Chip
-              dotColor="var(--color-lg-dot-journal-done)"
-              dotShadow="var(--lg-dot-journal-done-ring)"
-            >
-              일지 모두 씀
-            </Chip>
-          )
-        }
-        title={formatMonthDay(today)}
-        subtitle={`${WEEKDAY_FULL_LABEL_BY_VALUE[todayWeekday]} · 수업 ${todayClasses.length}개`}
-      />
+    <TabScreen>
+      <header className="flex shrink-0 items-baseline gap-2 px-5 pt-3 pb-2.5">
+        <h1 className="text-ui-title font-bold">오늘</h1>
+        <p className="text-ui-control font-medium text-ui-ink-sub">
+          {formatFullDateWithWeekday(now)}
+        </p>
+      </header>
 
-      {todayClasses.length === 0 ? (
-        <div className="mt-lg-section-gap">
-          <Card size="sm">
-            <p className="text-lg-sm font-semibold text-lg-ink-faint">오늘은 수업이 없어요</p>
-          </Card>
-        </div>
-      ) : (
-        <div>
-          <BouquetScene
-            classes={todayClasses}
-            selectedGroupId={selectedGroupId}
-            onSelect={setPickedGroupId}
-            today={today}
-            justBloomed={justBloomed}
-          />
-          {selectedClass && (
-            <div className="mt-2">
-              <SelectedGroupInfo
-                group={selectedClass.group}
-                state={selectedClass.state}
-                now={now}
-                today={today}
+      {isError && (
+        <StateMessage message="수업을 불러오지 못했어요.">
+          <Button variant="text" onClick={reload}>
+            다시 시도
+          </Button>
+        </StateMessage>
+      )}
+      {lessons && (
+        <>
+          {todayLessons.length > 0 ? (
+            <>
+              <LessonCarousel
+                lessons={todayLessons}
+                selectedIndex={selectedIndex}
+                onSelect={handleSelect}
               />
-            </div>
+              <SelectedLessonCard
+                lessons={todayLessons}
+                selectedIndex={selectedIndex}
+                now={now}
+                onSelect={handleSelect}
+              />
+            </>
+          ) : (
+            <NoLessonToday nextLesson={lessons.find(({ classDate }) => classDate > today)} />
           )}
-        </div>
-      )}
-
-      {upcomingClasses.length > 0 && (
-        <section className="mt-lg-section-gap">
-          <div className="mb-2 flex items-end justify-between">
-            <h2 className="text-lg-lg font-extrabold text-lg-ink-sub">이번 주</h2>
-            <span className="text-lg-xs text-lg-ink-faint">가까운 순</span>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-ui-line">
+            <OverdueLink lessons={lessons.filter((lesson) => isOverdue(lesson, now))} />
+            <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
+              <h2 className="text-ui-body font-semibold">오늘 수업</h2>
+              <AddLink to={`/write?date=${today}`} state={{ from: '/home' }}>
+                보강 추가
+              </AddLink>
+            </div>
+            {todayLessons.map((lesson, index) => (
+              <TodayLessonRow
+                key={getLessonKey(lesson)}
+                lesson={lesson}
+                now={now}
+                isSelected={index === selectedIndex}
+                onSelect={() => handleSelect(index)}
+              />
+            ))}
           </div>
-          <HScroll>
-            {upcomingClasses.map(({ group, caption }) => (
-              <WeekPill key={group.id} group={group} caption={caption} />
-            ))}
-          </HScroll>
-        </section>
+        </>
       )}
-
-      {unscheduledGroups.length > 0 && (
-        <Section title="시간 미정">
-          <TileGrid>
-            {unscheduledGroups.map((group) => (
-              <WeekTile key={group.id} group={group} caption="시간 미정" />
-            ))}
-          </TileGrid>
-        </Section>
-      )}
-    </Screen>
+    </TabScreen>
   )
 }

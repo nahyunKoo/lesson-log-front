@@ -150,12 +150,19 @@ export default defineConfig([
         'error',
         {
           'src/{components,pages}/**/!(icons).tsx': 'PASCAL_CASE',
-          'src/{components,pages}/**/*.ts': 'CAMEL_CASE',
+          'src/{components,pages}/**/!(*.test).ts': 'CAMEL_CASE',
         },
       ],
     },
   },
   { files: ['src/**/*.tsx'], ...jsxA11y.configs?.recommended },
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      // 옆으로 넘기는 영역은 키보드로도 닿아야 한다.
+      'jsx-a11y-x/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'region'] }],
+    },
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     plugins: { local: { rules: { 'short-comments': shortComments } } },

@@ -15,18 +15,18 @@ const storedLessonSchema = z.object({
 
 export type StoredLesson = z.infer<typeof storedLessonSchema>
 
-function readLessons(): StoredLesson[] {
+export function getStoredLessons(): StoredLesson[] {
   return readStoredList(STORAGE_KEY, storedLessonSchema) ?? []
 }
 
 function withoutLesson(groupId: string, classDate: string): StoredLesson[] {
-  return readLessons().filter(
+  return getStoredLessons().filter(
     (lesson) => lesson.groupId !== groupId || lesson.classDate !== classDate,
   )
 }
 
 export function getStoredLesson(groupId: string, classDate: string): StoredLesson | undefined {
-  return readLessons().find(
+  return getStoredLessons().find(
     (lesson) => lesson.groupId === groupId && lesson.classDate === classDate,
   )
 }

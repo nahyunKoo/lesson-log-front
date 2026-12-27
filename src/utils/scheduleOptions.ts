@@ -30,9 +30,3 @@ export const WEEKDAY_FULL_LABEL_BY_VALUE: Record<Weekday, string> = {
 export function getWeekdayOf(date: Date): Weekday {
   return WEEKDAY_ORDER[date.getDay() - 1] ?? 'sun'
 }
-
-export function getDaysUntilWeekday(target: Weekday, from: Weekday): number {
-  const fromIndex = WEEKDAY_ORDER.indexOf(from)
-  const targetIndex = WEEKDAY_ORDER.indexOf(target)
-  return (targetIndex - fromIndex + 7) % 7
-}

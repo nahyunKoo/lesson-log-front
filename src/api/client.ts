@@ -4,7 +4,7 @@ import { handleMockRequest } from './mock/server'
 
 const SERVER_URL = import.meta.env.VITE_API_URL
 
-type HttpMethod = 'GET' | 'PUT' | 'POST'
+type HttpMethod = 'GET' | 'PUT' | 'POST' | 'DELETE'
 
 export interface ApiRequest {
   method: HttpMethod

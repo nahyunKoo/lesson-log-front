@@ -3,8 +3,8 @@
   "short_name": "Lesson Log",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fdf6ef",
-  "theme_color": "#fdf6ef",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icons/logo_icon.png",

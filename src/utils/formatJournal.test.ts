@@ -53,6 +53,13 @@ describe('formatJournal', () => {
     expect(format({ progress: '일차함수' }).body).toBe('[김민준]\n진도: 중2-2 일차함수')
   })
 
+  it('학생 메모는 숙제 다음 줄에 적고, 비었으면 뺀다', () => {
+    expect(format({ previousResult: 'done', memo: ' 오답 다시 ' }).body).toBe(
+      '[김민준]\n숙제 O\n메모: 오답 다시',
+    )
+    expect(format({ previousResult: 'done', memo: ' ' }).body).toBe('[김민준]\n숙제 O')
+  })
+
   it('반 메모는 학생 내용보다 먼저 적는다', () => {
     expect(format({ previousResult: 'partial' }, ' 다음 주 휴강 ').body).toBe(
       '다음 주 휴강\n\n[김민준]\n숙제 △',

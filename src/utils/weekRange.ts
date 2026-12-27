@@ -1,18 +1,7 @@
-import {
-  getWeekdayOf,
-  WEEKDAY_FULL_LABEL_BY_VALUE,
-  WEEKDAY_LABEL_BY_VALUE,
-} from './scheduleOptions'
+import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from './scheduleOptions'
 
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
-export function getWeekStart(date: Date): Date {
-  const start = startOfDay(date)
-  const mondayOffset = (start.getDay() + 6) % 7
-  start.setDate(start.getDate() - mondayOffset)
-  return start
 }
 
 export function addDays(date: Date, amount: number): Date {
@@ -21,16 +10,20 @@ export function addDays(date: Date, amount: number): Date {
   return result
 }
 
-export function getWeekDays(weekStart: Date): Date[] {
-  return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
+export function getMonthDays(date: Date): Date[] {
+  const first = new Date(date.getFullYear(), date.getMonth(), 1)
+  const dayCount = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  return Array.from({ length: dayCount }, (_, index) => addDays(first, index))
 }
 
-// 달마다 달력 높이가 바뀌지 않도록 항상 6주(42일)를 돌려준다.
-export function getMonthGridDays(year: number, month: number): Date[] {
-  const firstOfMonth = new Date(year, month, 1)
-  const leadingDays = (firstOfMonth.getDay() + 6) % 7
-  const gridStart = addDays(firstOfMonth, -leadingDays)
-  return Array.from({ length: 42 }, (_, index) => addDays(gridStart, index))
+export function getDatesBetween(from: string, to: string): Date[] {
+  const dates: Date[] = []
+  let date = parseDateParam(from)
+  while (date && toDateParam(date) <= to) {
+    dates.push(date)
+    date = addDays(date, 1)
+  }
+  return dates
 }
 
 export function isSameDay(a: Date, b: Date): boolean {
@@ -56,12 +49,6 @@ export function formatFullDateWithWeekday(date: Date): string {
   return `${formatMonthDay(date)} ${WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(date)]}`
 }
 
-export function formatHistoryDateParts(date: Date): { date: string; weekday: string } {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return { date: `${month}.${day}`, weekday: WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(date)] }
-}
-
 // toISOString은 UTC 기준이라 한국 시간 오전 9시 전에는 하루 전 날짜가 된다.
 export function toDateParam(date: Date): string {
   const year = date.getFullYear()
@@ -79,4 +66,9 @@ export function parseDateParam(value: string | null): Date | null {
   const [, yearStr, monthStr, dayStr] = match
   const date = new Date(Number(yearStr), Number(monthStr) - 1, Number(dayStr))
   return Number.isNaN(date.getTime()) ? null : date
+}
+
+export function getDaysBetween(from: string, to: Date): number {
+  const start = parseDateParam(from)
+  return start ? Math.round((startOfDay(to).getTime() - start.getTime()) / 86_400_000) : 0
 }
