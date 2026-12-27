@@ -1,14 +1,18 @@
-import type { HomeworkItem, HomeworkResult, LessonEntry } from '../types/lesson'
+import { z } from 'zod'
+
+import type { HomeworkItem, LessonEntry } from '../types/lesson'
 
 const PRINT_TITLE = '프린트'
 
-export interface LegacyEntry {
-  studentId: string
-  homeworkStatus: Exclude<HomeworkResult, 'partial'>
-  progressUnit: string
-  homeworkByBook: Record<string, { start: string; end: string }>
-  hasPrintHomework?: boolean
-}
+export const legacyEntrySchema = z.object({
+  studentId: z.string(),
+  homeworkStatus: z.enum(['done', 'not-done', 'absent']),
+  progressUnit: z.string(),
+  homeworkByBook: z.record(z.string(), z.object({ start: z.string(), end: z.string() })),
+  hasPrintHomework: z.boolean().optional(),
+})
+
+type LegacyEntry = z.infer<typeof legacyEntrySchema>
 
 function toPage(value: string): number | null {
   const page = Number.parseInt(value, 10)

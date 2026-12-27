@@ -1,23 +1,28 @@
+import { z } from 'zod'
+
 import type { Journal } from '../types/journal'
-import type { LessonEntry } from '../types/lesson'
+import { lessonEntrySchema } from '../types/lesson'
 import { toDateParam } from '../utils/weekRange'
-import { convertLegacyEntry, isLegacyEntry, type LegacyEntry } from './legacyEntry'
+import { convertLegacyEntry, isLegacyEntry, legacyEntrySchema } from './legacyEntry'
 import { deleteStoredLesson } from './lessonStorage'
+import { readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:journals'
 
-interface StoredJournal {
-  id: string
-  createdAt: string
-  updatedAt?: string
-  groupId: string
-  groupName: string
-  title: string
-  content: string
-  entries?: (LegacyEntry | LessonEntry)[]
-  note?: string
-  classDate?: string
-}
+const storedJournalSchema = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+  groupId: z.string(),
+  groupName: z.string(),
+  title: z.string(),
+  content: z.string(),
+  entries: z.array(z.union([legacyEntrySchema, lessonEntrySchema])).optional(),
+  note: z.string().optional(),
+  classDate: z.string().optional(),
+})
+
+type StoredJournal = z.infer<typeof storedJournalSchema>
 
 function normalizeJournal(journal: StoredJournal): Journal {
   return {
@@ -36,25 +41,17 @@ function normalizeJournal(journal: StoredJournal): Journal {
   }
 }
 
-function readJournals(): Journal[] {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return []
-
-  try {
-    const parsed = JSON.parse(raw) as StoredJournal[]
-    const hadMissingClassDate = parsed.some((journal) => !journal.classDate)
-    const normalized = parsed.map(normalizeJournal)
-
-    if (hadMissingClassDate) writeJournals(normalized)
-
-    return normalized
-  } catch {
-    return []
-  }
+function writeJournals(journals: Journal[]): void {
+  writeStoredList(STORAGE_KEY, journals)
 }
 
-function writeJournals(journals: Journal[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(journals))
+function readJournals(): Journal[] {
+  const stored = readStoredList(STORAGE_KEY, storedJournalSchema) ?? []
+  const journals = stored.map(normalizeJournal)
+
+  if (stored.some((journal) => !journal.classDate)) writeJournals(journals)
+
+  return journals
 }
 
 export function addJournal(journal: Journal): void {

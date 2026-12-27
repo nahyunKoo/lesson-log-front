@@ -5,7 +5,7 @@
 ## 반드시
 
 - 작업을 마치면 `npm run check`를 돌리고, 통과하기 전에는 끝났다고 하지 않아요. 모양은 `npm run fix`로 고쳐요.
-- 검사에 걸리면 코드를 고쳐요. `eslint.config.js`의 규칙을 끄거나 예외를 더하거나, 테스트를 지우거나 느슨하게 바꾸지 않아요.
+- 검사에 걸리면 코드를 고쳐요. `eslint.config.js`의 규칙을 끄거나, `eslint.legacy.js`에 파일을 더하거나, 테스트를 지우거나 느슨하게 바꾸지 않아요.
 - 새로 만들기 전에 같은 일을 하는 함수와 컴포넌트가 있는지 `src/utils`, `src/components`에서 먼저 찾아요.
 - 새 화면은 `src/pages/write`를 본보기로 삼고, 버튼·입력칸·확인 창은 `src/components/common`에 있는 것을 써요.
 - 입력 화면을 고쳤으면 `npm run test:screen`도 돌려요.

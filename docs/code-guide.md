@@ -19,6 +19,7 @@ npm run check   # 올려도 되는지 검사해요
 |---|---|
 | 폴더를 거꾸로 가져다 쓰기 | 1 |
 | `src/storage` 밖에서 `localStorage`, `src/api` 밖에서 `fetch` 쓰기 | 2 |
+| 화면에서 반, 일지, 수업 저장소를 직접 부르기 | 2 |
 | 기다리지 않은 Promise (저장 실패를 놓쳐요) | 2 |
 | `export default`, 한 파일에 컴포넌트 둘, 화면 파일에 새로 그린 `<svg>` | 3 |
 | 200줄 넘는 파일, 조건이 너무 많은 함수, 세 겹 넘는 중첩, 삼항 안의 삼항, 인자 5개 이상 | 3 |
@@ -26,7 +27,8 @@ npm run check   # 올려도 되는지 검사해요
 | 규칙과 다른 화면 파일 이름 | 4 |
 | 두 줄 넘는 주석, `TODO`와 `FIXME` | 5 |
 | `any`, `!`, `@ts-ignore`, `eslint-disable`, `console` | 6 |
-| 화면 코드에 직접 쓴 색상값 | 7 |
+| 화면 코드에 직접 쓴 색상값, 새 파일에 쓴 옛 색과 글자 크기 | 7 |
+| `switch`에서 빠뜨린 경우 | 6 |
 | 아무도 안 쓰는 파일, 함수, 패키지 | 3 |
 | 날짜만 적은 PR 제목 | 9 |
 
@@ -39,6 +41,7 @@ npm run check   # 올려도 되는지 검사해요
 | `max-params` | 인자를 객체 하나로 묶어요 |
 | `no-explicit-any` | `src/types`에서 맞는 타입을 찾거나 새로 정해요 |
 | `no-non-null-assertion` | 값이 없을 때를 먼저 처리해요 (`if (!group) return ...`) |
+| `switch-exhaustiveness-check` | 안내에 나온 값의 `case`를 더해요 |
 | `no-nested-ternary` | `if`로 풀거나 `Record` 표를 만들어요 |
 | `set-state-in-effect`, `exhaustive-deps` | 계산할 수 있는 값이면 상태와 이펙트를 지우고 바로 계산해요 |
 | `jsx-a11y-x/...` | 누르는 것은 `<button>`이나 `<Link>`로, 입력칸은 `TextField`로 만들어요 |
@@ -64,6 +67,8 @@ types · utils  →  storage  →  api  →  components  →  pages
 - `VITE_API_URL`이 없으면 `src/api/mock`이 서버처럼 답하고, 있으면 그 주소로 요청해요. 화면 코드는 바꾸지 않아요.
 - 서버 응답은 `src/types`의 zod 스키마로 모양을 확인해요. 약속과 다르면 화면이 이상해지기 전에 실패로 알 수 있어요.
 - 새 요청을 더할 때는 스키마 → `src/api/lessons.ts`에 함수 → `src/api/mock`에 응답 → 화면 순서로 만들어요.
+- 폰에 저장한 목록은 `readStoredList`로 읽고 `writeStoredList`로 써요. 모양이 다르면 덮어쓰지 않고 멈춰서, 안내 화면(`pages/system`)이 떠요.
+- 저장하는 모양을 바꾸면 예전 데이터도 읽혀야 해요. 새로 생긴 칸은 스키마에서 `optional()`로 두고, 예전 데이터를 읽는 테스트를 더해요.
 - 서버가 정하는 값(코인, 권한, 확인 결과)을 화면에서 다시 계산하지 않아요.
 - 저장에 실패하면 `FailureNotice`로 화면에 알려요. `catch`에서 조용히 넘기지 않아요.
 
@@ -121,7 +126,7 @@ const sortedStudents = sortByName(students)
 | 지우기 전에 묻기, 아래에서 올라오는 창 | `common/ConfirmDialog`, `common/Dialog` |
 | 실패 안내, 빈 목록과 불러오는 중 | `common/FailureNotice`, `common/StateMessage` |
 
-- 새 화면의 색과 글자 크기는 `ui-`로 시작하는 토큰만 써요. 나머지 토큰은 옛 화면용이에요.
+- 새 화면의 색, 글자 크기, 모서리는 `ui-`로 시작하는 토큰만 써요. 나머지 토큰은 옛 화면용이라 린트가 막아요.
 - 색, 간격, 모서리는 `src/index.css`의 토큰과 레이아웃 컴포넌트로 써요. 화면 코드에 색상값을 직접 적지 않아요. 캐릭터와 꽃 같은 그림 데이터는 예외예요.
 - 한 화면에 주요 버튼은 하나예요.
 - 누르는 영역 44px 이상, 입력칸 글자 16px 이상이에요.
@@ -136,6 +141,7 @@ const sortedStudents = sortByName(students)
 - `utils`나 `storage`에 계산을 더하거나 버그를 고치면 테스트도 함께 써요.
 
 - 여러 화면을 거치는 흐름은 `e2e`에 써요. `npm run test:screen`이 실제 브라우저로 390과 320 폭에서 눌러 봐요. 처음 한 번은 `npx playwright install chromium`이 필요해요.
+- 새 화면을 만들면 `e2e/accessibility.spec.ts`에도 더해요. 글자 대비와 이름표를 자동으로 확인해요.
 - 한 테스트는 한 동작만 확인해요.
 - 제목은 상황과 결과를 한국어로 써요. 예: `지난 숙제가 83쪽에서 끝났으면 84쪽부터 시작한다`
 - 구현을 되돌렸을 때 실패하지 않으면 필요한 테스트가 아니에요.
@@ -147,9 +153,10 @@ const sortedStudents = sortByName(students)
 - 종류는 `feat` 새 기능, `fix` 버그, `refactor` 정리, `design` 화면 모양, `docs` 문서, `test` 테스트, `chore` 그 밖, `ci` 검사예요.
 - 본문에는 무엇을, 왜, 어떻게 확인했는지 적고, 화면이 바뀌면 전후 사진을 붙여요.
 - 검사가 빨간색이면 합치지 않아요.
+- 한 달에 한 번 패키지 업데이트 PR이 저절로 올라와요. 검사가 초록색이면 합치고, 빨간색이면 그대로 두고 물어봐요.
 
 ## 10. 알고 있는 예외
 
 - `AddGroupPage`는 150줄을 조금 넘고 조건도 많아서 복잡도 검사에서 빼 두었어요. 새 화면으로 바뀔 때 예외도 함께 지워요.
 - 꽃과 화병 그림의 색상값은 토큰으로 옮기지 않았어요. 그림 데이터예요.
-- 홈, 일지, 반 화면은 아직 옛 모양이고 `src/storage`를 직접 불러요. 새 화면으로 바꿀 때 `src/api`로 옮겨요.
+- 홈, 일지, 반 화면은 아직 옛 모양이고, 반 고르기 화면과 함께 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.

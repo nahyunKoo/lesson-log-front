@@ -8,7 +8,7 @@ interface StateMessageProps {
 export function StateMessage({ message, children }: StateMessageProps) {
   return (
     <div role="status" className="flex flex-col items-center gap-3 py-16 text-center">
-      <p className="text-ui-body text-ui-ink-sub">{message}</p>
+      <p className="text-balance text-ui-body text-ui-ink-sub">{message}</p>
       {children}
     </div>
   )

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { StoredDataError } from '../../storage/storedList'
 import { lessonEntrySchema } from '../../types/lesson'
 import type { ApiRequest } from '../client'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
@@ -35,7 +36,8 @@ function handleLessonRequest({ method, path, body }: ApiRequest): Response {
 export function handleMockRequest(request: ApiRequest): Response {
   try {
     return handleLessonRequest(request)
-  } catch {
+  } catch (error) {
+    if (error instanceof StoredDataError) throw error
     return respond(500)
   }
 }
