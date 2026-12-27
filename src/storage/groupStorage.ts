@@ -4,12 +4,14 @@ import {
   type Group,
   groupColorSchema,
   groupScheduleSchema,
+  placeSchema,
   schoolLevelSchema,
   semesterSchema,
   type Student,
   textbookSchema,
 } from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
+import { getPlaceByIndex } from '../utils/place'
 import { seedGroups } from './seedGroups'
 import { readStoredList, writeStoredList } from './storedList'
 
@@ -31,6 +33,7 @@ const storedGroupSchema = z.object({
   students: z.array(storedStudentSchema),
   schedule: groupScheduleSchema.optional().catch(undefined),
   color: groupColorSchema.optional(),
+  place: placeSchema.optional(),
 })
 
 type StoredStudent = z.infer<typeof storedStudentSchema>
@@ -52,6 +55,7 @@ function normalizeGroup(group: StoredGroup, index: number): Group {
     ...group,
     students: group.students.map(normalizeStudent),
     color: group.color ?? getGroupColorByIndex(index),
+    place: group.place ?? getPlaceByIndex(index),
   }
 }
 
@@ -63,8 +67,9 @@ export function getGroups(): Group[] {
   const stored = readStoredList(STORAGE_KEY, storedGroupSchema)
   if (stored) return stored.map(normalizeGroup)
 
-  writeGroups(seedGroups)
-  return seedGroups
+  const groups = seedGroups.map(normalizeGroup)
+  writeGroups(groups)
+  return groups
 }
 
 export function addGroup(group: Group): void {

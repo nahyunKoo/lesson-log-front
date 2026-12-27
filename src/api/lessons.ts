@@ -1,4 +1,13 @@
-import { completedLessonSchema, type Lesson, type LessonEntry, lessonSchema } from '../types/lesson'
+import { z } from 'zod'
+
+import {
+  completedLessonSchema,
+  type Lesson,
+  type LessonEntry,
+  lessonSchema,
+  type LessonSummary,
+  lessonSummarySchema,
+} from '../types/lesson'
 import { requestData, sendRequest } from './client'
 
 export interface LessonKey {
@@ -6,8 +15,18 @@ export interface LessonKey {
   classDate: string
 }
 
+export interface DateRange {
+  from: string
+  to: string
+}
+
 function getLessonPath({ groupId, classDate }: LessonKey): string {
   return `/api/groups/${encodeURIComponent(groupId)}/lessons/${classDate}`
+}
+
+export function fetchLessons({ from, to }: DateRange): Promise<LessonSummary[]> {
+  const path = `/api/lessons?from=${from}&to=${to}`
+  return requestData(z.array(lessonSummarySchema), { method: 'GET', path })
 }
 
 export function fetchLesson(key: LessonKey): Promise<Lesson> {

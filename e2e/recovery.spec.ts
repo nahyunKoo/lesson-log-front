@@ -41,6 +41,6 @@ test('비우고 새로 시작하면 원래 내용을 따로 남기고 홈이 열
   await page.getByRole('button', { name: '비우고 새로 시작' }).click()
   await page.getByRole('dialog').getByRole('button', { name: '새로 시작' }).click()
 
-  await expect(page.getByText('이번 주', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '오늘 수업' })).toBeVisible()
   expect(await readSaved(page, 'groups:backup')).toBe(BROKEN)
 })

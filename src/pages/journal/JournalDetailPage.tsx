@@ -1,24 +1,35 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { useLocation, useParams } from 'react-router-dom'
 
-import { Screen } from '../../components/layout/Screen'
-import { getJournal } from '../../storage/journalStorage'
+import { fetchJournal } from '../../api/journals'
+import { LinkButton } from '../../components/common/LinkButton'
+import { StateMessage } from '../../components/common/StateMessage'
+import { AppScreen } from '../../components/layout/AppScreen'
+import { readBackPath } from '../../utils/backPath'
 import { JournalDetail } from './JournalDetail'
 
 export function JournalDetailPage() {
-  const { journalId } = useParams<{ journalId: string }>()
-  const [journal] = useState(() => (journalId ? getJournal(journalId) : undefined))
+  const { journalId = '' } = useParams<{ journalId: string }>()
+  const location = useLocation()
+  const query = useQuery({
+    queryKey: ['journals', journalId],
+    queryFn: () => fetchJournal(journalId),
+    gcTime: 0,
+    retry: false,
+  })
+  const backTo = readBackPath(location.state, '/journal')
 
-  if (journal) return <JournalDetail journal={journal} />
+  if (query.data) return <JournalDetail journal={query.data} backTo={backTo} />
 
   return (
-    <Screen>
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-        <p className="text-lg-sm font-semibold text-lg-ink-faint">일지를 찾을 수 없어요</p>
-        <Link to="/journal" className="text-lg-sm font-bold text-lg-action">
-          일지 목록으로 돌아가기
-        </Link>
-      </div>
-    </Screen>
+    <AppScreen title="일지" backTo={backTo}>
+      {query.isError ? (
+        <StateMessage message="일지를 찾을 수 없어요.">
+          <LinkButton to="/journal">일지 달력으로</LinkButton>
+        </StateMessage>
+      ) : (
+        <StateMessage message="불러오는 중" />
+      )}
+    </AppScreen>
   )
 }

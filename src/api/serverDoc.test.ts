@@ -3,20 +3,24 @@ import { z } from 'zod'
 
 import serverDoc from '../../docs/server-api.md?raw'
 import { groupSchema } from '../types/group'
+import { journalDetailSchema } from '../types/journal'
 import {
   completedLessonSchema,
   lessonEntrySchema,
   lessonNoteSchema,
   lessonSchema,
+  lessonSummarySchema,
 } from '../types/lesson'
 
 const LESSON = '/api/groups/:groupId/lessons/:date'
 const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   'GET /api/groups': z.array(groupSchema),
+  'GET /api/lessons?from=:date&to=:date': z.array(lessonSummarySchema),
   [`GET ${LESSON}`]: lessonSchema,
   [`PUT ${LESSON}/students/:studentId`]: lessonEntrySchema,
   [`PUT ${LESSON}/note`]: lessonNoteSchema,
   [`POST ${LESSON}/complete`]: completedLessonSchema,
+  'GET /api/journals/:journalId': journalDetailSchema,
 }
 
 const examples = [...serverDoc.matchAll(/^## `(.+)`$[\s\S]*?```json\n([\s\S]*?)```/gm)].map(

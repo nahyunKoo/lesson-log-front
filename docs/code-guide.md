@@ -159,5 +159,6 @@ const sortedStudents = sortByName(students)
 ## 10. 알고 있는 예외
 
 - `AddGroupPage`는 150줄을 조금 넘고 조건도 많아서 복잡도 검사에서 빼 두었어요. 새 화면으로 바뀔 때 예외도 함께 지워요.
-- 꽃과 화병 그림의 색상값은 토큰으로 옮기지 않았어요. 그림 데이터예요.
-- 홈, 일지, 반 화면은 아직 옛 모양이고 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.
+- `components/character`와 `components/flower`의 색상값은 토큰으로 옮기지 않았어요. 그림 데이터예요.
+- 꽃 그림은 지금 `/flower-demo`에서만 써요. 새 화면이 자리 잡으면 함께 지워요.
+- 반 정보와 반 만들기 화면은 아직 옛 모양이고 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.

@@ -1,0 +1,96 @@
+import { useState } from 'react'
+
+import type { HomeworkItem, LessonEntry, LessonStudent } from '../../types/lesson'
+import { getUsedBooks } from '../../utils/homeworkPlan'
+import { formatHomework, HOMEWORK_RESULT_LABELS } from '../../utils/lessonEntry'
+import { Button } from '../common/Button'
+import { Dialog } from '../common/Dialog'
+import { PlusIcon } from '../common/icons'
+import { TextField } from '../common/TextField'
+import { HomeworkItemRow } from './HomeworkItemRow'
+import { HomeworkPicker } from './HomeworkPicker'
+
+interface StudentDialogProps {
+  student: LessonStudent
+  pageCount: number
+  onChange: (entry: LessonEntry) => void
+  onNext: (() => void) | undefined
+  onClose: () => void
+}
+
+export function StudentDialog({
+  student,
+  pageCount,
+  onChange,
+  onNext,
+  onClose,
+}: StudentDialogProps) {
+  const [isPicking, setIsPicking] = useState(false)
+  const { entry, previous, nextPageByBook } = student
+  const { homework, previousResult } = entry
+
+  const changeHomework = (changed: HomeworkItem[]) => onChange({ ...entry, homework: changed })
+
+  return (
+    <Dialog title={student.name} onClose={onClose}>
+      {previous && previous.homework.length > 0 && (
+        <p className="mt-1 text-ui-note text-ui-ink-sub">
+          지난 숙제 {formatHomework(previous.homework)}
+          {previousResult && `, ${HOMEWORK_RESULT_LABELS[previousResult]}`}
+        </p>
+      )}
+      <h3 className="mt-4 mb-2 text-ui-section font-bold">다음 숙제</h3>
+      <div className="flex flex-col gap-2">
+        {homework.map((item) => (
+          <HomeworkItemRow
+            key={item.id}
+            item={item}
+            pageCount={pageCount}
+            onChange={(changed) =>
+              changeHomework(homework.map((other) => (other.id === item.id ? changed : other)))
+            }
+            onRemove={() => changeHomework(homework.filter(({ id }) => id !== item.id))}
+          />
+        ))}
+      </div>
+      {isPicking ? (
+        <div className="mt-3">
+          <HomeworkPicker
+            books={getUsedBooks([student])}
+            usedTitles={homework.map(({ title }) => title)}
+            getStartPage={(title) => nextPageByBook[title] ?? null}
+            pageCount={pageCount}
+            onPick={(item) => {
+              changeHomework([...homework, item])
+              setIsPicking(false)
+            }}
+          />
+        </div>
+      ) : (
+        <Button variant="text" className="-ml-3 gap-1" onClick={() => setIsPicking(true)}>
+          <PlusIcon className="h-[18px] w-[18px]" />
+          숙제 추가
+        </Button>
+      )}
+      <div className="mt-4">
+        <TextField
+          label="진도"
+          value={entry.progress}
+          autoComplete="off"
+          enterKeyHint="done"
+          onChange={(event) => onChange({ ...entry, progress: event.target.value })}
+        />
+      </div>
+      <div className="mt-5 flex gap-3">
+        {onNext && (
+          <Button variant="text" onClick={onClose}>
+            닫기
+          </Button>
+        )}
+        <Button className="flex-1" onClick={onNext ?? onClose}>
+          {onNext ? '다음 학생' : '확인'}
+        </Button>
+      </div>
+    </Dialog>
+  )
+}

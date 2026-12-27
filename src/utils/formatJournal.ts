@@ -64,18 +64,20 @@ function formatHomeworkLine(homework: HomeworkItem[]): string {
     .join(' / ')
 }
 
-function formatStudentBlock(student: Student, entry: LessonEntry): string {
+export function formatStudentBlock(student: Student, entry: LessonEntry): string {
   const name = `[${student.name.trim()}]`
   if (entry.previousResult === 'absent') return `${name}\n결석`
 
   const progressLine = formatProgressLine(student, entry.progress)
   const homeworkLine = formatHomeworkLine(entry.homework)
+  const memo = entry.memo?.trim()
 
   return [
     name,
     entry.previousResult && RESULT_LABELS[entry.previousResult],
     progressLine && `진도: ${progressLine}`,
     homeworkLine && `숙제: ${homeworkLine}`,
+    memo && `메모: ${memo}`,
   ]
     .filter(Boolean)
     .join('\n')

@@ -24,7 +24,6 @@ export const FADED_PALETTE: FlowerPalette = {
 }
 
 export const LEAF_GRADIENT = { tint: '#cfe8c9', base: '#9ccc95' }
-export const LEAF_COLOR = '#a8d3a0'
 export const STEM_COLOR = '#7fb57c'
 export const FADED_LEAF_GRADIENT = { tint: '#e8eee6', base: '#cfd8cc' }
 export const FADED_STEM_COLOR = '#b9c2b7'

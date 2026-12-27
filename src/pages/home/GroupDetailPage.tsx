@@ -22,7 +22,7 @@ export function GroupDetailPage() {
 
   const handleDelete = () => {
     deleteGroup(group.id)
-    navigate('/')
+    navigate('/group')
   }
 
   return (
@@ -30,7 +30,7 @@ export function GroupDetailPage() {
       <div className="flex items-center px-2 py-3">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/group')}
           aria-label="뒤로가기"
           className="flex h-11 w-11 shrink-0 items-center justify-center text-heading"
         >

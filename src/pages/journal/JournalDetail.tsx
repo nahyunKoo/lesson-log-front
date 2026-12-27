@@ -1,121 +1,130 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { deleteJournal } from '../../api/journals'
+import { Button } from '../../components/common/Button'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
-import { ChevronLeftIcon, CopyIcon, DeleteIcon, EditIcon } from '../../components/common/icons'
-import { ClassFlower } from '../../components/flower/ClassFlower'
-import { JournalTextSection } from '../../components/journal/JournalTextSection'
-import { BottomBar } from '../../components/layout/BottomBar'
-import { BottomBarPrimaryButton } from '../../components/layout/BottomBarPrimaryButton'
-import { BottomBarSecondaryButton } from '../../components/layout/BottomBarSecondaryButton'
-import { RoundIconButton } from '../../components/layout/RoundIconButton'
-import { Screen } from '../../components/layout/Screen'
-import { ScreenHeader } from '../../components/layout/ScreenHeader'
-import { getGroup } from '../../storage/groupStorage'
-import { deleteJournal } from '../../storage/journalStorage'
-import type { Group } from '../../types/group'
-import type { Journal } from '../../types/journal'
+import { FailureNotice } from '../../components/common/FailureNotice'
+import { Toast } from '../../components/common/Toast'
+import { useToast } from '../../components/common/useToast'
+import { CopyByStudentDialog } from '../../components/journal/CopyByStudentDialog'
+import { SceneScreen } from '../../components/layout/SceneScreen'
+import type { JournalDetail as Journal } from '../../types/journal'
+import { copyToClipboard } from '../../utils/clipboard'
 import { formatUpdatedAt } from '../../utils/formatJournal'
-import { getJournalClassDate } from '../../utils/journalDate'
-import { getWeekdayOf, WEEKDAY_FULL_LABEL_BY_VALUE } from '../../utils/scheduleOptions'
-import { formatMonthDay } from '../../utils/weekRange'
-import { useCopyJournal } from './useCopyJournal'
+import { getWritePath } from '../../utils/lessonPath'
+import { formatFullDateWithWeekday, parseDateParam } from '../../utils/weekRange'
 
 interface JournalDetailProps {
   journal: Journal
+  backTo: string
 }
 
-function getSubtitle(journal: Journal, group: Group | undefined, classDate: Date): string {
-  const weekdayLabel = WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(classDate)]
-  const timeLabel = group?.schedule && `${group.schedule.startTime} – ${group.schedule.endTime}`
-  return [weekdayLabel, journal.groupName, timeLabel].filter(Boolean).join(' · ')
-}
-
-function getUpdatedAtLabel(updatedAt: string): string | undefined {
-  const date = new Date(updatedAt)
-  if (Number.isNaN(date.getTime())) return undefined
-  return `최종 수정 ${formatUpdatedAt(date)}`
-}
-
-export function JournalDetail({ journal }: JournalDetailProps) {
+export function JournalDetail({ journal, backTo }: JournalDetailProps) {
   const navigate = useNavigate()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
-  const { copy, getLabel } = useCopyJournal(journal)
+  const [openDialog, setOpenDialog] = useState<'copy' | 'delete' | null>(null)
+  const { message, showToast } = useToast()
+  const deletion = useMutation({
+    mutationFn: () => deleteJournal(journal.id),
+    onSuccess: () => navigate(`/journal?date=${journal.classDate}`, { replace: true }),
+  })
+  const classDate = parseDateParam(journal.classDate)
 
-  const group = getGroup(journal.groupId)
-  const classDate = getJournalClassDate(journal)
+  const handleCopy = async (label: string, text: string) => {
+    const isCopied = await copyToClipboard(text)
+    showToast(
+      isCopied ? `${label} 복사했어요` : '복사하지 못했어요. 글자를 길게 눌러 복사해 주세요',
+    )
+  }
+
+  const handleEdit = () => {
+    navigate(getWritePath(journal.groupId, journal.classDate), {
+      replace: true,
+      state: { from: backTo },
+    })
+  }
 
   const handleDelete = () => {
-    deleteJournal(journal)
-    navigate('/journal')
+    setOpenDialog(null)
+    deletion.mutate()
   }
 
   return (
-    <Screen bottom="bar">
-      <div className="rise">
-        <ScreenHeader
-          back={
-            <RoundIconButton label="뒤로가기" onClick={() => navigate('/journal')}>
-              <ChevronLeftIcon />
-            </RoundIconButton>
+    <SceneScreen
+      title={journal.groupName}
+      subtitle={classDate ? formatFullDateWithWeekday(classDate) : journal.classDate}
+      backTo={backTo}
+      place={journal.place}
+      studentIds={journal.students.filter(({ result }) => result !== 'absent').map(({ id }) => id)}
+      action={
+        journal.students.length > 0 && (
+          <Button variant="text" onClick={handleEdit}>
+            수정
+          </Button>
+        )
+      }
+      footer={
+        <>
+          {deletion.isError && (
+            <FailureNotice message="일지를 삭제하지 못했어요." onRetry={handleDelete} />
+          )}
+          <div className="flex gap-3">
+            <Button variant="text" onClick={() => void handleCopy('제목을', journal.title)}>
+              제목 복사
+            </Button>
+            <Button className="flex-1" onClick={() => void handleCopy('본문을', journal.content)}>
+              본문 복사
+            </Button>
+          </div>
+        </>
+      }
+    >
+      <article className="px-5 pt-3">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="min-w-0 py-2.5 text-ui-control font-bold select-text">{journal.title}</h2>
+          {journal.students.length > 0 && (
+            <Button variant="text" className="-mr-3 shrink-0" onClick={() => setOpenDialog('copy')}>
+              학생별 복사
+            </Button>
+          )}
+        </div>
+        <p className="mt-1 text-ui-body wrap-anywhere whitespace-pre-wrap select-text">
+          {journal.content}
+        </p>
+        <div className="mt-6 flex items-center justify-between border-t border-ui-line">
+          <span className="text-ui-note text-ui-ink-sub">
+            {formatUpdatedAt(new Date(journal.updatedAt))} 저장
+          </span>
+          <Button
+            variant="text"
+            className="-mr-3 text-ui-danger"
+            onClick={() => setOpenDialog('delete')}
+          >
+            일지 삭제
+          </Button>
+        </div>
+      </article>
+
+      {openDialog === 'copy' && (
+        <CopyByStudentDialog
+          journal={journal}
+          onCopy={(student) =>
+            void handleCopy(`${student.name} 내용을`, `${journal.title}\n\n${student.text}`)
           }
-          right={
-            <div className="flex items-center gap-2">
-              <RoundIconButton
-                label="일지 수정"
-                onClick={() => navigate(`/write/${journal.groupId}?date=${journal.classDate}`)}
-              >
-                <EditIcon className="h-[18px] w-[18px]" />
-              </RoundIconButton>
-              <RoundIconButton
-                label="일지 삭제"
-                tone="danger"
-                onClick={() => setIsConfirmingDelete(true)}
-              >
-                <DeleteIcon className="h-[18px] w-[18px]" />
-              </RoundIconButton>
-            </div>
-          }
-          title={formatMonthDay(classDate)}
-          subtitle={getSubtitle(journal, group, classDate)}
-          flower={<ClassFlower color={group?.color ?? 'lav'} state="bloom" size={48} />}
-        />
-      </div>
-
-      <JournalTextSection title="제목" text={journal.title} animationDelay="0.05s" />
-      <JournalTextSection
-        title="본문"
-        hint={getUpdatedAtLabel(journal.updatedAt)}
-        text={journal.content}
-        animationDelay="0.1s"
-      />
-
-      <BottomBar>
-        <BottomBarSecondaryButton
-          onClick={() => copy('title')}
-          className="flex items-center justify-center gap-1.5"
-        >
-          <CopyIcon className="h-4 w-4 shrink-0" />
-          {getLabel('title', '제목 복사')}
-        </BottomBarSecondaryButton>
-        <BottomBarPrimaryButton
-          onClick={() => copy('content')}
-          className="flex items-center justify-center gap-1.5"
-        >
-          <CopyIcon className="h-4 w-4 shrink-0" />
-          {getLabel('content', '본문 복사')}
-        </BottomBarPrimaryButton>
-      </BottomBar>
-
-      {isConfirmingDelete && (
-        <ConfirmDialog
-          title="이 일지를 지울까요?"
-          description="지운 일지는 되돌릴 수 없어요."
-          confirmLabel="지우기"
-          onConfirm={handleDelete}
-          onCancel={() => setIsConfirmingDelete(false)}
+          onClose={() => setOpenDialog(null)}
         />
       )}
-    </Screen>
+      {openDialog === 'delete' && (
+        <ConfirmDialog
+          title="일지를 삭제할까요?"
+          description="삭제한 일지는 되돌릴 수 없어요."
+          confirmLabel="삭제"
+          onConfirm={handleDelete}
+          onCancel={() => setOpenDialog(null)}
+        />
+      )}
+      <Toast message={message} />
+    </SceneScreen>
   )
 }
