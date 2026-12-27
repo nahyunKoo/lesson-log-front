@@ -1,17 +1,20 @@
 import { useState } from 'react'
 
 import type { HomeworkItem, LessonEntry, LessonStudent } from '../../types/lesson'
+import type { Textbook } from '../../types/textbook'
 import { getUsedBooks } from '../../utils/homeworkPlan'
 import { formatHomework, HOMEWORK_RESULT_LABELS } from '../../utils/lessonEntry'
+import { findMainTextbook, findTextbook, findUnitAt } from '../../utils/textbookUnits'
 import { Button } from '../common/Button'
 import { Dialog } from '../common/Dialog'
 import { PlusIcon } from '../common/icons'
-import { TextField } from '../common/TextField'
 import { HomeworkItemRow } from './HomeworkItemRow'
 import { HomeworkPicker } from './HomeworkPicker'
+import { StudentProgressField } from './StudentProgressField'
 
 interface StudentDialogProps {
   student: LessonStudent
+  textbooks: Textbook[]
   pageCount: number
   onChange: (entry: LessonEntry) => void
   onNext: (() => void) | undefined
@@ -20,6 +23,7 @@ interface StudentDialogProps {
 
 export function StudentDialog({
   student,
+  textbooks,
   pageCount,
   onChange,
   onNext,
@@ -46,6 +50,7 @@ export function StudentDialog({
             key={item.id}
             item={item}
             pageCount={pageCount}
+            unitName={findUnitAt(findTextbook(textbooks, item.title), item.startPage)?.name}
             onChange={(changed) =>
               changeHomework(homework.map((other) => (other.id === item.id ? changed : other)))
             }
@@ -57,6 +62,7 @@ export function StudentDialog({
         <div className="mt-3">
           <HomeworkPicker
             books={getUsedBooks([student])}
+            otherBooks={textbooks.map(({ name }) => name)}
             usedTitles={homework.map(({ title }) => title)}
             getStartPage={(title) => nextPageByBook[title] ?? null}
             pageCount={pageCount}
@@ -73,12 +79,10 @@ export function StudentDialog({
         </Button>
       )}
       <div className="mt-4">
-        <TextField
-          label="진도"
-          value={entry.progress}
-          autoComplete="off"
-          enterKeyHint="done"
-          onChange={(event) => onChange({ ...entry, progress: event.target.value })}
+        <StudentProgressField
+          textbook={findMainTextbook([student], textbooks)}
+          progress={entry.progress}
+          onChange={(progress) => onChange({ ...entry, progress })}
         />
       </div>
       <div className="mt-5 flex gap-3">

@@ -1,4 +1,5 @@
 import { getGroups } from '../../storage/groupStorage'
+import { sampleTextbooks } from '../../storage/sample/sampleTextbooks'
 import { StoredDataError } from '../../storage/storedList'
 import { lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
 import type { ApiRequest } from '../client'
@@ -46,6 +47,7 @@ function handleJournalRequest(method: ApiRequest['method'], journalId: string): 
 function handleRequest(request: ApiRequest): Response {
   const { method, path } = request
   if (method === 'GET' && path === '/api/groups') return respond(200, getGroups())
+  if (method === 'GET' && path === '/api/textbooks') return respond(200, sampleTextbooks)
 
   const [, from, to] = LESSONS_PATH.exec(path) ?? []
   if (method === 'GET' && from && to) return respond(200, listLessons({ from, to }))

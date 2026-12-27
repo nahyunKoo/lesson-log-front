@@ -8,11 +8,12 @@ import {
   schoolLevelSchema,
   semesterSchema,
   type Student,
-  textbookSchema,
 } from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
 import { getPlaceByIndex } from '../utils/place'
-import { seedGroups } from './seedGroups'
+import { addSampleJournals } from './journalStorage'
+import { addSampleLessons } from './lessonStorage'
+import { createSampleData } from './sample/sampleRecords'
 import { readStoredList, writeStoredList } from './storedList'
 
 const STORAGE_KEY = 'lesson-log:groups'
@@ -23,8 +24,8 @@ const storedStudentSchema = z.object({
   schoolLevel: schoolLevelSchema.optional(),
   grade: z.number().optional(),
   semester: semesterSchema.optional(),
-  textbook: textbookSchema.optional(),
-  textbooks: z.array(textbookSchema).optional(),
+  textbook: z.string().optional(),
+  textbooks: z.array(z.string()).optional(),
 })
 
 const storedGroupSchema = z.object({
@@ -67,8 +68,11 @@ export function getGroups(): Group[] {
   const stored = readStoredList(STORAGE_KEY, storedGroupSchema)
   if (stored) return stored.map(normalizeGroup)
 
-  const groups = seedGroups.map(normalizeGroup)
+  const sample = createSampleData(new Date())
+  const groups = sample.groups.map(normalizeGroup)
   writeGroups(groups)
+  addSampleJournals(sample.journals)
+  addSampleLessons(sample.lessons)
   return groups
 }
 

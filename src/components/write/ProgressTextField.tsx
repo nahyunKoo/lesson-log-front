@@ -3,13 +3,13 @@ import { useState } from 'react'
 import type { LessonEntry, LessonStudent } from '../../types/lesson'
 import { TextField } from '../common/TextField'
 
-interface ProgressFieldProps {
+interface ProgressTextFieldProps {
   students: LessonStudent[]
   classProgress: string
   onChange: (entries: LessonEntry[]) => void
 }
 
-export function ProgressField({ students, classProgress, onChange }: ProgressFieldProps) {
+export function ProgressTextField({ students, classProgress, onChange }: ProgressTextFieldProps) {
   const [typed, setTyped] = useState(classProgress)
   // 치는 도중에 따로 쓴 학생의 진도와 글자가 같아져도 그 학생까지 바뀌면 안 된다.
   const [followerIds, setFollowerIds] = useState<string[]>([])

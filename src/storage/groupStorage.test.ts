@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { deleteGroup, getGroup } from './groupStorage'
+import { deleteGroup, getGroup, getGroups } from './groupStorage'
+import { getJournals } from './journalStorage'
 
 const STORAGE_KEY = 'lesson-log:groups'
 
@@ -32,5 +33,17 @@ describe('groupStorage', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', name: '중2', students }]))
 
     expect(getGroup('a')?.students[0]?.textbooks).toEqual(['쎈'])
+  })
+
+  it('처음 열면 예시 반과 지난 일지를 함께 넣는다', () => {
+    expect(getGroups()).toHaveLength(13)
+    expect(getJournals().length).toBeGreaterThan(0)
+  })
+
+  it('이미 쓰던 반이 있으면 예시 일지를 넣지 않는다', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', name: '중2', students: [] }]))
+
+    expect(getGroups()).toHaveLength(1)
+    expect(getJournals()).toEqual([])
   })
 })

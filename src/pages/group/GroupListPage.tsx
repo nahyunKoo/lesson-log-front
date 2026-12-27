@@ -10,9 +10,8 @@ export function GroupListPage() {
 
   return (
     <TabScreen>
-      <header className="flex min-h-14 shrink-0 items-center justify-between pr-2 pl-5">
+      <header className="flex min-h-14 shrink-0 items-center px-5">
         <h1 className="text-ui-title font-bold">반</h1>
-        <AddLink to="/group/new">신규 반</AddLink>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <GroupList
@@ -20,6 +19,7 @@ export function GroupListPage() {
           isError={query.isError}
           onRetry={() => void query.refetch()}
           getPath={({ id }) => `/group/${id}`}
+          action={<AddLink to="/group/new">신규 반</AddLink>}
         />
       </div>
     </TabScreen>

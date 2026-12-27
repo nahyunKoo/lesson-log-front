@@ -43,7 +43,7 @@ test('쓰기 세 단계와 일지는 접근성 검사를 통과한다', async ({
   await page.getByLabel('오늘 진도').fill('일차함수')
   await expectAccessible(page)
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByLabel('반 전체')).toBeVisible()
+  await expect(page.getByLabel('반 메모')).toBeVisible()
   await expectAccessible(page)
   await page.getByRole('button', { name: '수업 마치기' }).click()
   await expect(page.getByRole('button', { name: '본문 복사' })).toBeVisible()

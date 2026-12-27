@@ -63,7 +63,7 @@ test('수업이 없는 날을 골라 보강을 추가한다', async ({ page }) =
   await page.getByRole('link', { name: '보강 추가' }).click()
   await page.getByLabel('날짜').fill('2026-12-26')
   await page.getByRole('link', { name: /중2 심화반/ }).click()
-  await expect(page.getByText('12월 26일 토요일')).toBeVisible()
+  await expect(page.getByText('12/26 (토)')).toBeVisible()
   await page.getByRole('button', { name: '다음' }).click()
   await expect(page.getByLabel('오늘 진도')).toBeVisible()
   await page.goto('/journal?date=2026-12-26')

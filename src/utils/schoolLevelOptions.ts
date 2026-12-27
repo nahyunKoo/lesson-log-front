@@ -1,4 +1,4 @@
-import type { SchoolLevel, Semester, Textbook } from '../types/group'
+import type { SchoolLevel, Semester } from '../types/group'
 
 export const SCHOOL_LEVEL_OPTIONS: { value: SchoolLevel; label: string }[] = [
   { value: 'elementary', label: '초등학교' },
@@ -17,20 +17,13 @@ export const SEMESTER_OPTIONS: { value: Semester; label: string }[] = [
   { value: 'second', label: '2학기' },
 ]
 
+const toOptions = (names: string[]) => names.map((name) => ({ value: name, label: name }))
+
 export const TEXTBOOK_OPTIONS_BY_SCHOOL_LEVEL: Record<
   SchoolLevel,
-  { value: Textbook; label: string }[]
+  { value: string; label: string }[]
 > = {
-  elementary: [
-    { value: '디딤돌 기본+응용', label: '디딤돌 기본+응용' },
-    { value: '최상위', label: '최상위' },
-    { value: '최상위S', label: '최상위S' },
-  ],
-  middle: [
-    { value: '개념원리', label: '개념원리' },
-    { value: 'RPM', label: 'RPM' },
-    { value: '개념쎈', label: '개념쎈' },
-    { value: '쎈', label: '쎈' },
-  ],
-  high: [{ value: '기타', label: '기타' }],
+  elementary: toOptions(['디딤돌 초5-1', '최상위 초6-1', '기타']),
+  middle: toOptions(['개념원리 중1-1', '쎈 중2-1', 'RPM 중3-1', '쎈 중3-1', '기타']),
+  high: toOptions(['기타']),
 }

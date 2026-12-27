@@ -11,6 +11,7 @@ import { getLessonKey } from '../../utils/lessonSummary'
 import {
   formatFullDateWithWeekday,
   getMonthDays,
+  isSameDay,
   parseDateParam,
   startOfDay,
   toDateParam,
@@ -45,7 +46,12 @@ export function JournalListPage() {
 
   return (
     <TabScreen>
-      <MonthHeader date={selectedDate} onMove={handleMoveMonth} onToday={() => selectDate(now)} />
+      <MonthHeader
+        date={selectedDate}
+        isToday={isSameDay(selectedDate, now)}
+        onMove={handleMoveMonth}
+        onToday={() => selectDate(now)}
+      />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <MonthGrid selectedDate={selectedDate} lessons={lessons} now={now} onSelect={selectDate} />
         <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
