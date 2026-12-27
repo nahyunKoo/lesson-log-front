@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { getMonthGridDays, getWeekStart, parseDateParam, toDateParam } from './weekRange'
 
 describe('toDateParam', () => {

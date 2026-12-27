@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import { JournalCard } from '../../components/journal/JournalCard'
 import { RecentJournalRow } from '../../components/journal/RecentJournalRow'
 import { UnwrittenClassCard } from '../../components/journal/UnwrittenClassCard'

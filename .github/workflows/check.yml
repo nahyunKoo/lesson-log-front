@@ -62,3 +62,25 @@ jobs:
       - name: 타입 검사와 빌드
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
+
+  screen:
+    name: 화면 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: 테스트용 브라우저 설치
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: 화면을 직접 눌러 보는 테스트
+        run: npm run test:screen

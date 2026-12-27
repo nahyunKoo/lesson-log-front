@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+
 import type { Group } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import { getDayFlowerColors } from '../../utils/flowerState'

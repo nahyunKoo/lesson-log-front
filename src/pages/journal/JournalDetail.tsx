@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { ChevronLeftIcon, CopyIcon, DeleteIcon, EditIcon } from '../../components/common/icons'
 import { ClassFlower } from '../../components/flower/ClassFlower'
 import { JournalTextSection } from '../../components/journal/JournalTextSection'
@@ -44,7 +46,7 @@ export function JournalDetail({ journal }: JournalDetailProps) {
   const classDate = getJournalClassDate(journal)
 
   const handleDelete = () => {
-    deleteJournal(journal.id)
+    deleteJournal(journal)
     navigate('/journal')
   }
 
@@ -61,7 +63,7 @@ export function JournalDetail({ journal }: JournalDetailProps) {
             <div className="flex items-center gap-2">
               <RoundIconButton
                 label="일지 수정"
-                onClick={() => navigate(`/write/${journal.groupId}?journalId=${journal.id}`)}
+                onClick={() => navigate(`/write/${journal.groupId}?date=${journal.classDate}`)}
               >
                 <EditIcon className="h-[18px] w-[18px]" />
               </RoundIconButton>
@@ -89,34 +91,31 @@ export function JournalDetail({ journal }: JournalDetailProps) {
       />
 
       <BottomBar>
-        {isConfirmingDelete ? (
-          <>
-            <BottomBarSecondaryButton onClick={() => setIsConfirmingDelete(false)}>
-              취소
-            </BottomBarSecondaryButton>
-            <BottomBarSecondaryButton tone="danger" onClick={handleDelete}>
-              정말 삭제
-            </BottomBarSecondaryButton>
-          </>
-        ) : (
-          <>
-            <BottomBarSecondaryButton
-              onClick={() => copy('title')}
-              className="flex items-center justify-center gap-1.5"
-            >
-              <CopyIcon className="h-4 w-4 shrink-0" />
-              {getLabel('title', '제목 복사')}
-            </BottomBarSecondaryButton>
-            <BottomBarPrimaryButton
-              onClick={() => copy('content')}
-              className="flex items-center justify-center gap-1.5"
-            >
-              <CopyIcon className="h-4 w-4 shrink-0" />
-              {getLabel('content', '본문 복사')}
-            </BottomBarPrimaryButton>
-          </>
-        )}
+        <BottomBarSecondaryButton
+          onClick={() => copy('title')}
+          className="flex items-center justify-center gap-1.5"
+        >
+          <CopyIcon className="h-4 w-4 shrink-0" />
+          {getLabel('title', '제목 복사')}
+        </BottomBarSecondaryButton>
+        <BottomBarPrimaryButton
+          onClick={() => copy('content')}
+          className="flex items-center justify-center gap-1.5"
+        >
+          <CopyIcon className="h-4 w-4 shrink-0" />
+          {getLabel('content', '본문 복사')}
+        </BottomBarPrimaryButton>
       </BottomBar>
+
+      {isConfirmingDelete && (
+        <ConfirmDialog
+          title="이 일지를 지울까요?"
+          description="지운 일지는 되돌릴 수 없어요."
+          confirmLabel="지우기"
+          onConfirm={handleDelete}
+          onCancel={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </Screen>
   )
 }

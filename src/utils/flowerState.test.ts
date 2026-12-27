@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import type { Group } from '../types/group'
 import type { Journal } from '../types/journal'
 import { countRemainingJournals, getFlowerState } from './flowerState'

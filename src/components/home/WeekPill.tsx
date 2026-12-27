@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Sprout } from '../flower/Sprout'
+
 import type { Group } from '../../types/group'
+import { Sprout } from '../flower/Sprout'
 
 interface WeekPillProps {
   group: Group

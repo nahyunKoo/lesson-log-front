@@ -1,6 +1,7 @@
 import { useId } from 'react'
+
 import type { GroupColor } from '../../types/group'
-import { BLOOM_PETALS, BLOOM_PETAL_SHADES } from './bloomGeometry'
+import { BLOOM_PETAL_SHADES, BLOOM_PETALS } from './bloomGeometry'
 import { getFlowerPalette, LEAF_GRADIENT, STAMEN_COLOR, STEM_COLOR } from './palette'
 
 interface BloomProps {

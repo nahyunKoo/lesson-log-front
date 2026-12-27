@@ -25,8 +25,14 @@ export function StudentFields({ student, onChange }: StudentFieldsProps) {
   return (
     <div className="flex flex-col gap-4 border-t border-divider px-4 py-4">
       <div>
-        <label className="mb-1.5 block text-footnote text-foreground-secondary">이름</label>
+        <label
+          htmlFor={`${student.id}-name`}
+          className="mb-1.5 block text-footnote text-foreground-secondary"
+        >
+          이름
+        </label>
         <input
+          id={`${student.id}-name`}
           type="text"
           value={student.name}
           onChange={(event) => onChange({ ...student, name: event.target.value })}

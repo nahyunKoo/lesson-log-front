@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
-import { DocumentIcon, HomeIcon, PlusIcon } from './icons'
+
 import { FloatingNav } from '../layout/FloatingNav'
+import { DocumentIcon, HomeIcon, PlusIcon } from './icons'
 
 const TOP_LEVEL_PATHS = ['/', '/home', '/journal']
 

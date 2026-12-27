@@ -106,7 +106,9 @@
 
 ## 7. 서버와 나누는 일
 
-화면과 가짜 API(mock)까지 프론트에서 만들고, 서버가 준비되면 데이터 모듈만 바꿔요. 로그인, 저장, 코인 계산은 서버가 맡아요. **코인 금액은 프론트에서 계산하지 않고 받은 값을 보여주기만 해요.**
+화면과 가짜 API(mock)까지 프론트에서 만들고, 서버가 준비되면 주소만 넣어요. 로그인, 저장, 코인 계산은 서버가 맡아요. **코인 금액은 프론트에서 계산하지 않고 받은 값을 보여주기만 해요.**
+
+수업 기록은 [`src/types/lesson.ts`](../src/types/lesson.ts)와 [`src/api`](../src/api)에 mock으로 먼저 만들어 두었어요. 학생 확인, 코인, 보내기에 쓰는 값(`checkedAt`, `dueDate`, `bonus`, `sentAt`)은 학생 화면을 만들 때 더해요.
 
 아래는 이야기를 시작하기 위한 **제안**이에요. 이름과 모양은 서버를 만들 때 함께 정해요.
 
@@ -139,7 +141,9 @@ interface LessonEntry {
 | 선생님 | `GET /api/groups` | 반과 학생 목록 |
 | 선생님 | `GET /api/groups/:id/lessons/:date` | 그날 반 전체의 기록과 지난 기록 |
 | 선생님 | `PUT /api/groups/:id/lessons/:date/students/:studentId` | 한 학생 자동 저장 |
-| 선생님 | `POST /api/groups/:id/lessons/:date/send` | 숙제 보내기, 코인 확정 |
+| 선생님 | `PUT /api/groups/:id/lessons/:date/note` | 반 메모 자동 저장 |
+| 선생님 | `POST /api/groups/:id/lessons/:date/complete` | 수업 마치기, 업무일지 만들기 |
+| 선생님 | `POST /api/groups/:id/lessons/:date/send` | 숙제 보내기, 코인 확정 (학생 화면과 함께) |
 | 선생님 | `GET /api/students/:id/lessons` | 학생별 기록 |
 | 학생 | `POST /api/student/session` | 링크나 코드로 들어오기 |
 | 학생 | `GET /api/student/home` | 오늘 숙제, 코인, 내 캐릭터, 교실 |

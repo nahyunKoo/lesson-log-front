@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+
 import type { Journal } from '../../types/journal'
 import { copyToClipboard } from '../../utils/clipboard'
 

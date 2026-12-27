@@ -142,8 +142,6 @@
   --color-lg-glass-border: rgba(255, 255, 255, 0.75); /* 팝오버 카드 테두리 */
   --color-lg-pill-border: rgba(214, 143, 180, 0.22); /* 유리 알약 테두리(연·월/오늘 버튼) */
   --color-lg-selected-tint: rgba(245, 184, 213, 0.34); /* 팝오버 안 선택된 날짜 배경 */
-  --color-lg-sheet-scrim: rgba(74, 58, 82, 0.22);
-  --color-lg-sheet-handle: rgba(170, 162, 179, 0.45);
   --color-lg-scrim: rgba(60, 40, 60, 0.14); /* 팝오버 뒤 화면을 살짝 어둡게 */
 
   /* Not real "colors" in the Tailwind utility sense (a gradient, a ring
@@ -160,8 +158,6 @@
     rgba(246, 230, 238, 0.85) 40%
   );
   --lg-day-selected-shadow: 0 8px 16px -8px rgba(150, 95, 110, 0.4);
-  --lg-sheet-bg: linear-gradient(180deg, #fdf6ef, #f8ebee);
-  --lg-sheet-shadow: 0 -18px 40px -20px rgba(110, 60, 90, 0.45);
   --lg-calendar-glass-bg: linear-gradient(
     160deg,
     rgba(255, 250, 251, 0.74),
@@ -176,7 +172,6 @@
   --radius-lg-sm: 20px; /* 작은 카드: 이번 주 카드, 학생 카드, 완료 줄, 캘린더 띠·목록 카드 */
   --radius-lg-md: 24px; /* 보통 카드: 일지 쓰기 학생 입력 카드, 텍스트 카드 */
   --radius-lg-lg: 30px; /* 큰 카드: 오늘 카드, 작성 전 카드 */
-  --radius-lg-sheet: 32px; /* 아래에서 올라오는 시트의 위 모서리 */
   --radius-lg-cell: 16px; /* 캘린더 날짜 칸, 입력칸 */
 
   /* 2-7. 간격 (화면 코드는 이 토큰과 layout/ 컴포넌트만 쓰고 숫자를 직접 쓰지 않음) */
@@ -203,6 +198,31 @@
   --text-lg-sm: 0.8125rem; /* 13px — 반 이름 라벨, 시간 범위/학생 이름, 칩·탭 라벨 */
   --text-lg-xs: 0.75rem; /* 12px — 섹션 안내, "내일 15:00" */
   --text-lg-2xs: 0.6875rem; /* 11px — "화 · 목 · 3명" */
+
+  /* 새 화면은 ui- 토큰만 쓴다. */
+  --color-ui-ink: #19282a;
+  --color-ui-ink-sub: #58666c;
+  --color-ui-line: #e8edec;
+  --color-ui-border: #cfd9d8;
+  --color-ui-press: #f1f6f5;
+  --color-ui-accent: #00795f;
+  --color-ui-accent-press: #006650;
+  --color-ui-accent-wash: #e8f7f1;
+  --color-ui-danger: #bb3b45;
+  --color-ui-scrim: rgba(25, 40, 42, 0.4);
+
+  --text-ui-title: 1.25rem;
+  --text-ui-title--line-height: 1.3;
+  --text-ui-section: 1.0625rem;
+  --text-ui-section--line-height: 1.4;
+  --text-ui-control: 1rem;
+  --text-ui-control--line-height: 1.4;
+  --text-ui-body: 0.9375rem;
+  --text-ui-body--line-height: 1.5;
+  --text-ui-note: 0.8125rem;
+  --text-ui-note--line-height: 1.45;
+
+  --radius-ui: 12px;
 }
 
 /* 2-3. Glass surfaces */
@@ -251,11 +271,6 @@
   }
   .lg-noscrollbar::-webkit-scrollbar {
     display: none;
-  }
-  .lg-field {
-    background: rgba(255, 255, 255, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: inset 0 1px 2px rgba(150, 95, 110, 0.08);
   }
   /* 월 선택 팝오버 카드(03b). backdrop-filter 미지원 환경(구형 브라우저 등)에서는
      블러가 안 먹어 뒤 내용이 그대로 비쳐 보이므로, 그때만 배경을 거의 불투명하게. */

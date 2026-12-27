@@ -9,7 +9,7 @@
 - Tailwind CSS v4
 - ESLint
 
-> 현재 선생님용 화면이 있고, 데이터는 브라우저의 `localStorage`에 저장합니다.
+> 현재 선생님용 화면이 있고, 서버가 없어도 가짜 서버(mock)로 동작합니다. 데이터는 브라우저의 `localStorage`에 저장합니다.
 
 ## Docs
 
@@ -26,11 +26,22 @@ npm run dev
 
 Node 24 이상이 필요해요. VS Code에서 추천 확장을 설치하면 저장할 때 모양이 저절로 맞춰져요.
 
+## 서버 연결
+
+수업 입력 화면은 `src/api`를 거쳐 데이터를 주고받아요. 서버가 준비되면 `.env.local`에 주소를 적어요. 비워 두면 가짜 서버가 답해요.
+
+```bash
+VITE_API_URL=http://localhost:8080
+```
+
+주소와 응답 모양은 `src/api/lessons.ts`와 `src/types/lesson.ts`에 있어요. 홈, 일지, 반 화면은 아직 `localStorage`를 직접 써서, 주소를 넣으면 입력 화면만 서버와 연결돼요.
+
 ## Scripts
 
 - `npm run dev` — 개발 서버 실행
 - `npm run fix` — 자동으로 고칠 수 있는 것 고치기
 - `npm run check` — 올리기 전 검사 전부 (모양, 린트, 안 쓰는 코드, 테스트, 빌드)
 - `npm run test` — 테스트만 실행
+- `npm run test:screen` — 실제 브라우저로 입력 화면을 눌러 보는 테스트
 - `npm run build` — 타입 체크 후 프로덕션 빌드
 - `npm run preview` — 빌드 결과 미리보기

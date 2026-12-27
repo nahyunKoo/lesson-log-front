@@ -20,31 +20,33 @@ export function StudentCard({
 }: StudentCardProps) {
   return (
     <div className="rounded-card border border-divider bg-surface">
-      <div className="flex items-center gap-2 px-4 py-3.5" onClick={onToggleExpand}>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-headline font-semibold text-heading">
-            {student.name.trim() || '이름 없음'}
-          </p>
-          <p className="mt-0.5 truncate text-footnote text-foreground-secondary">
-            {formatStudentSummary(student)}
-          </p>
-        </div>
-
+      <div className="flex items-center pr-2">
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={onToggleExpand}
+          className="flex min-w-0 flex-1 items-center gap-2 py-3.5 pr-2 pl-4 text-left"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-headline font-semibold text-heading">
+              {student.name.trim() || '이름 없음'}
+            </span>
+            <span className="mt-0.5 block truncate text-footnote text-foreground-secondary">
+              {formatStudentSummary(student)}
+            </span>
+          </span>
+          <ChevronRightIcon
+            className={`h-4 w-4 shrink-0 text-foreground-secondary ${isExpanded ? 'rotate-90' : ''}`}
+          />
+        </button>
         <button
           type="button"
           aria-label="학생 삭제"
-          onClick={(event) => {
-            event.stopPropagation()
-            onDelete()
-          }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-foreground-secondary"
+          onClick={onDelete}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-foreground-secondary"
         >
           <CloseIcon className="h-4 w-4" />
         </button>
-
-        <ChevronRightIcon
-          className={`h-4 w-4 shrink-0 text-foreground-secondary ${isExpanded ? 'rotate-90' : ''}`}
-        />
       </div>
 
       {isExpanded && <StudentFields student={student} onChange={onChange} />}

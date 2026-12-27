@@ -3,7 +3,6 @@ import type { ClassWithState } from '../../utils/flowerState'
 import { toDateParam } from '../../utils/weekRange'
 import { ClassFlower } from '../flower/ClassFlower'
 import { BouquetBand } from './BouquetBand'
-import { BouquetStems } from './BouquetStems'
 import {
   angleToPoint,
   BAND_CENTER,
@@ -14,6 +13,7 @@ import {
   SCENE_HEIGHT,
   SCENE_WIDTH,
 } from './bouquetGeometry'
+import { BouquetStems } from './BouquetStems'
 import { ClassDot } from './ClassDot'
 import { Greenery } from './Greenery'
 import { VaseBack } from './VaseBack'

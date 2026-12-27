@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { GroupNotFound } from '../../components/home/GroupNotFound'
-import { StudentInfoRow } from '../../components/home/StudentInfoRow'
+
 import {
   floatingActionBarClassName,
   primaryActionButtonClassName,
   secondaryActionButtonClassName,
 } from '../../components/common/detailActionStyles'
+import { ChevronLeftIcon } from '../../components/common/icons'
+import { GroupNotFound } from '../../components/home/GroupNotFound'
+import { StudentInfoRow } from '../../components/home/StudentInfoRow'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
 import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
-import { ChevronLeftIcon } from '../../components/common/icons'
 
 export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()

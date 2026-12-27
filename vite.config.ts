@@ -11,5 +11,6 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     env: { TZ: 'Asia/Seoul' },
     unstubGlobals: true,
+    setupFiles: ['src/testSetup.ts'],
   },
 })

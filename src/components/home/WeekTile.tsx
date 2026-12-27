@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
+
+import type { Group } from '../../types/group'
 import { Sprout } from '../flower/Sprout'
 import { Card } from '../layout/Card'
-import type { Group } from '../../types/group'
 
 interface WeekTileProps {
   group: Group

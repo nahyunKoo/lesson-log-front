@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { ClassFlower } from '../flower/ClassFlower'
+
 import { getGroup } from '../../storage/groupStorage'
 import { getJournalStudentNames } from '../../utils/journalDisplay'
 import type { RecentJournalItem } from '../../utils/journalList'
 import { formatHistoryDateParts, toDateParam } from '../../utils/weekRange'
 import { ChevronRightIcon } from '../common/icons'
+import { ClassFlower } from '../flower/ClassFlower'
 
 interface RecentJournalRowProps {
   item: RecentJournalItem

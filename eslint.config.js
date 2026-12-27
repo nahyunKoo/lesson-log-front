@@ -1,7 +1,10 @@
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import checkFile from 'eslint-plugin-check-file'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -33,14 +36,23 @@ const NO_RAW_COLOR = [`Literal[value=${RAW_COLOR}]`, `TemplateElement[value.raw=
 )
 
 const FOLDER_BANS = [
-  { folder: 'types', banned: ['utils', 'storage', 'components', 'pages'] },
-  { folder: 'utils', banned: ['storage', 'components', 'pages'] },
-  { folder: 'storage', banned: ['components', 'pages'] },
+  { folder: 'types', banned: ['utils', 'storage', 'api', 'components', 'pages'] },
+  { folder: 'utils', banned: ['storage', 'api', 'components', 'pages'] },
+  { folder: 'storage', banned: ['api', 'components', 'pages'] },
+  { folder: 'api', banned: ['components', 'pages'] },
   { folder: 'components', banned: ['pages'] },
 ]
 
-const STORAGE_ONLY = `화면에서 직접 쓰지 말고 src/storage의 함수를 부르세요. 없으면 거기에 추가하세요. ${guide(2)}`
-const STORAGE_ONLY_GLOBALS = ['localStorage', 'sessionStorage', 'fetch']
+const USE_STORAGE = `화면에서 직접 쓰지 말고 src/storage의 함수를 부르세요. ${guide(2)}`
+const USE_API = `화면에서 직접 쓰지 말고 src/api의 함수를 부르세요. 없으면 거기에 추가하세요. ${guide(2)}`
+
+const banGlobals = (names, message) => ({
+  'no-restricted-globals': ['error', ...names.map((name) => ({ name, message }))],
+  'no-restricted-properties': [
+    'error',
+    ...names.map((property) => ({ object: 'window', property, message })),
+  ],
+})
 
 const MAX_COMMENT_LINES = 2
 const shortComments = {
@@ -83,6 +95,25 @@ export default defineConfig([
     },
     linterOptions: { noInlineConfig: true },
   },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: { 'simple-import-sort/imports': 'error', 'simple-import-sort/exports': 'error' },
+  },
+  {
+    files: ['src/{components,pages}/**/*.{ts,tsx}'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        {
+          'src/{components,pages}/**/!(icons).tsx': 'PASCAL_CASE',
+          'src/{components,pages}/**/*.ts': 'CAMEL_CASE',
+        },
+      ],
+    },
+  },
+  { files: ['src/**/*.tsx'], ...jsxA11y.configs?.recommended },
   {
     files: ['src/**/*.{ts,tsx}'],
     plugins: { local: { rules: { 'short-comments': shortComments } } },
@@ -135,8 +166,8 @@ export default defineConfig([
     },
   },
   {
-    // 새 화면으로 바뀔 두 파일만 예외다. 여기에 파일을 더하지 않는다.
-    files: ['src/pages/home/AddGroupPage.tsx', 'src/pages/write/WriteForm.tsx'],
+    // 새 화면으로 바뀔 파일만 예외다. 여기에 파일을 더하지 않는다.
+    files: ['src/pages/home/AddGroupPage.tsx'],
     rules: { complexity: 'off' },
   },
   ...FOLDER_BANS.map(({ folder, banned }) => ({
@@ -157,20 +188,15 @@ export default defineConfig([
   })),
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/storage/**'],
-    rules: {
-      'no-restricted-globals': [
-        'error',
-        ...STORAGE_ONLY_GLOBALS.map((name) => ({ name, message: STORAGE_ONLY })),
-      ],
-      'no-restricted-properties': [
-        'error',
-        ...STORAGE_ONLY_GLOBALS.map((property) => ({
-          object: 'window',
-          property,
-          message: STORAGE_ONLY,
-        })),
-      ],
-    },
+    ignores: ['src/storage/**', 'src/api/**'],
+    rules: banGlobals(
+      ['localStorage', 'sessionStorage', 'fetch'],
+      `${USE_API} 폰에만 저장하는 값은 src/storage에 두세요.`,
+    ),
+  },
+  { files: ['src/storage/**/*.ts'], rules: banGlobals(['fetch'], USE_API) },
+  {
+    files: ['src/api/**/*.ts'],
+    rules: banGlobals(['localStorage', 'sessionStorage'], USE_STORAGE),
   },
 ])

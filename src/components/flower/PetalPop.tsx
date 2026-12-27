@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+
 import type { GroupColor } from '../../types/group'
 import { getFlowerPalette } from './palette'
 
