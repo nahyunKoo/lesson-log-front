@@ -7,7 +7,13 @@ interface UpcomingClass {
   caption: string
 }
 
-function getUpcomingCaption(schedule: GroupSchedule, nextDay: Weekday, daysUntil: number): string {
+function getUpcomingCaption(
+  schedule: GroupSchedule,
+  nextDay: Weekday | undefined,
+  daysUntil: number,
+): string {
+  if (!nextDay) return `요일 미정 ${schedule.startTime}`
+
   const dayLabel = daysUntil === 1 ? '내일' : WEEKDAY_LABEL_BY_VALUE[nextDay]
   const nextClassLabel = `${dayLabel} ${schedule.startTime}`
   if (schedule.days.length <= 1) return nextClassLabel

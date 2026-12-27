@@ -20,9 +20,9 @@ describe('수업 기록 API', () => {
 
     const [student] = (await fetchLesson(NEXT_DAY)).students
 
-    expect(student.previous).toEqual({ classDate: '2026-12-21', homework: entry.homework })
-    expect(student.nextPageByBook).toEqual({ 쎈: 84 })
-    expect(student.isSaved).toBe(false)
+    expect(student?.previous).toEqual({ classDate: '2026-12-21', homework: entry.homework })
+    expect(student?.nextPageByBook).toEqual({ 쎈: 84 })
+    expect(student?.isSaved).toBe(false)
   })
 
   it('결석한 수업은 건너뛰고 그 전 숙제를 지난 숙제로 본다', async () => {
@@ -34,7 +34,7 @@ describe('수업 기록 API', () => {
 
     const [student] = (await fetchLesson(NEXT_DAY)).students
 
-    expect(student.previous?.classDate).toBe('2026-12-21')
+    expect(student?.previous?.classDate).toBe('2026-12-21')
   })
 
   it('같은 수업을 다시 마쳐도 일지는 하나다', async () => {
@@ -57,7 +57,7 @@ describe('수업 기록 API', () => {
     const lesson = await fetchLesson(FIRST_DAY)
 
     expect(lesson.journalId).toBeNull()
-    expect(lesson.students[0].isSaved).toBe(false)
+    expect(lesson.students[0]?.isSaved).toBe(false)
   })
 
   it('없는 반은 실패로 알린다', async () => {

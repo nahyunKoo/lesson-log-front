@@ -1,5 +1,8 @@
-export const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일']
-const WEEKDAY_FULL_LABELS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
+import {
+  getWeekdayOf,
+  WEEKDAY_FULL_LABEL_BY_VALUE,
+  WEEKDAY_LABEL_BY_VALUE,
+} from './scheduleOptions'
 
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -43,20 +46,20 @@ export function formatMonthDay(date: Date): string {
 }
 
 export function combineDateAndTime(date: Date, time: string): Date {
-  const [hours, minutes] = time.split(':').map(Number)
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
   const result = new Date(date)
   result.setHours(hours, minutes, 0, 0)
   return result
 }
 
 export function formatFullDateWithWeekday(date: Date): string {
-  return `${formatMonthDay(date)} ${WEEKDAY_FULL_LABELS[(date.getDay() + 6) % 7]}`
+  return `${formatMonthDay(date)} ${WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(date)]}`
 }
 
 export function formatHistoryDateParts(date: Date): { date: string; weekday: string } {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
-  return { date: `${month}.${day}`, weekday: WEEKDAY_LABELS[(date.getDay() + 6) % 7] }
+  return { date: `${month}.${day}`, weekday: WEEKDAY_LABEL_BY_VALUE[getWeekdayOf(date)] }
 }
 
 // toISOString은 UTC 기준이라 한국 시간 오전 9시 전에는 하루 전 날짜가 된다.

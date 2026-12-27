@@ -9,7 +9,6 @@ export const FILES_USING_STORAGE = [
   'src/pages/journal/JournalDetail.tsx',
   'src/pages/journal/JournalDetailPage.tsx',
   'src/pages/journal/JournalListPage.tsx',
-  'src/pages/write/GroupPickerPage.tsx',
 ]
 
 export const FILES_USING_OLD_DESIGN = [

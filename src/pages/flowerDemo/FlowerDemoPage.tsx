@@ -20,11 +20,7 @@ function getAllNonEmptySubsets(colors: GroupColor[]): GroupColor[][] {
   const total = 1 << colors.length
 
   for (let mask = 1; mask < total; mask++) {
-    const subset: GroupColor[] = []
-    for (let i = 0; i < colors.length; i++) {
-      if (mask & (1 << i)) subset.push(colors[i])
-    }
-    subsets.push(subset)
+    subsets.push(colors.filter((_, index) => mask & (1 << index)))
   }
 
   return subsets.sort((a, b) => a.length - b.length)

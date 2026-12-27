@@ -1,20 +1,21 @@
 import type { Weekday } from '../types/group'
 
-export const WEEKDAY_OPTIONS: { value: Weekday; label: string }[] = [
-  { value: 'mon', label: '월' },
-  { value: 'tue', label: '화' },
-  { value: 'wed', label: '수' },
-  { value: 'thu', label: '목' },
-  { value: 'fri', label: '금' },
-  { value: 'sat', label: '토' },
-  { value: 'sun', label: '일' },
-]
+export const WEEKDAY_ORDER: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
-export const WEEKDAY_ORDER: Weekday[] = WEEKDAY_OPTIONS.map((option) => option.value)
+export const WEEKDAY_LABEL_BY_VALUE: Record<Weekday, string> = {
+  mon: '월',
+  tue: '화',
+  wed: '수',
+  thu: '목',
+  fri: '금',
+  sat: '토',
+  sun: '일',
+}
 
-export const WEEKDAY_LABEL_BY_VALUE: Record<Weekday, string> = Object.fromEntries(
-  WEEKDAY_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<Weekday, string>
+export const WEEKDAY_OPTIONS = WEEKDAY_ORDER.map((value) => ({
+  value,
+  label: WEEKDAY_LABEL_BY_VALUE[value],
+}))
 
 export const WEEKDAY_FULL_LABEL_BY_VALUE: Record<Weekday, string> = {
   mon: '월요일',
@@ -27,8 +28,7 @@ export const WEEKDAY_FULL_LABEL_BY_VALUE: Record<Weekday, string> = {
 }
 
 export function getWeekdayOf(date: Date): Weekday {
-  const jsDay = date.getDay()
-  return jsDay === 0 ? 'sun' : WEEKDAY_ORDER[jsDay - 1]
+  return WEEKDAY_ORDER[date.getDay() - 1] ?? 'sun'
 }
 
 export function getDaysUntilWeekday(target: Weekday, from: Weekday): number {

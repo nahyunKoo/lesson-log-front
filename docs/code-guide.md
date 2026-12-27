@@ -39,6 +39,7 @@ npm run check   # 올려도 되는지 검사해요
 | `no-floating-promises` | 앞에 `await`를 붙이고, 실패하면 화면에 알려요 |
 | `complexity`, `max-depth` | 조건을 이름 있는 값이나 함수로 빼요. 화면이면 컴포넌트로 나눠요 |
 | `max-params` | 인자를 객체 하나로 묶어요 |
+| `possibly 'undefined'` | 목록에서 꺼낸 값은 없을 수 있어요. `if (!first) return ...`로 없을 때를 먼저 정해요 |
 | `no-explicit-any` | `src/types`에서 맞는 타입을 찾거나 새로 정해요 |
 | `no-non-null-assertion` | 값이 없을 때를 먼저 처리해요 (`if (!group) return ...`) |
 | `switch-exhaustiveness-check` | 안내에 나온 값의 `case`를 더해요 |
@@ -66,7 +67,7 @@ types · utils  →  storage  →  api  →  components  →  pages
 - 서버 호출은 `src/api`에서만 해요. 화면은 `fetchLesson` 같은 함수만 부르고, 그 뒤가 mock인지 서버인지 몰라요.
 - `VITE_API_URL`이 없으면 `src/api/mock`이 서버처럼 답하고, 있으면 그 주소로 요청해요. 화면 코드는 바꾸지 않아요.
 - 서버 응답은 `src/types`의 zod 스키마로 모양을 확인해요. 약속과 다르면 화면이 이상해지기 전에 실패로 알 수 있어요.
-- 새 요청을 더할 때는 스키마 → `src/api/lessons.ts`에 함수 → `src/api/mock`에 응답 → 화면 순서로 만들어요.
+- 새 요청을 더할 때는 스키마 → `src/api/lessons.ts`에 함수 → `src/api/mock`에 응답 → 화면 순서로 만들어요. [서버 API](server-api.md)에 예시도 더해요.
 - 폰에 저장한 목록은 `readStoredList`로 읽고 `writeStoredList`로 써요. 모양이 다르면 덮어쓰지 않고 멈춰서, 안내 화면(`pages/system`)이 떠요.
 - 저장하는 모양을 바꾸면 예전 데이터도 읽혀야 해요. 새로 생긴 칸은 스키마에서 `optional()`로 두고, 예전 데이터를 읽는 테스트를 더해요.
 - 서버가 정하는 값(코인, 권한, 확인 결과)을 화면에서 다시 계산하지 않아요.
@@ -159,4 +160,4 @@ const sortedStudents = sortByName(students)
 
 - `AddGroupPage`는 150줄을 조금 넘고 조건도 많아서 복잡도 검사에서 빼 두었어요. 새 화면으로 바뀔 때 예외도 함께 지워요.
 - 꽃과 화병 그림의 색상값은 토큰으로 옮기지 않았어요. 그림 데이터예요.
-- 홈, 일지, 반 화면은 아직 옛 모양이고, 반 고르기 화면과 함께 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.
+- 홈, 일지, 반 화면은 아직 옛 모양이고 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.

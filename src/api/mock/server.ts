@@ -1,7 +1,6 @@
-import { z } from 'zod'
-
+import { getGroups } from '../../storage/groupStorage'
 import { StoredDataError } from '../../storage/storedList'
-import { lessonEntrySchema } from '../../types/lesson'
+import { lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
 import type { ApiRequest } from '../client'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
 
@@ -12,18 +11,17 @@ function respond(status: number, body?: unknown): Response {
 }
 
 function handleLessonRequest({ method, path, body }: ApiRequest): Response {
-  const match = LESSON_PATH.exec(path)
-  if (!match) return respond(404)
+  const [, groupId, classDate, action = ''] = LESSON_PATH.exec(path) ?? []
+  if (!groupId || !classDate) return respond(404)
 
-  const key = { groupId: decodeURIComponent(match[1]), classDate: match[2] }
-  const action = match[3] ?? ''
+  const key = { groupId: decodeURIComponent(groupId), classDate }
   const lesson = readLesson(key)
   if (!lesson) return respond(404)
 
   if (method === 'GET' && action === '') return respond(200, lesson)
   if (method === 'POST' && action === '/complete') return respond(200, completeLesson(key))
   if (method === 'PUT' && action === '/note') {
-    saveNote(key, z.object({ note: z.string() }).parse(body).note)
+    saveNote(key, lessonNoteSchema.parse(body).note)
     return respond(204)
   }
   if (method === 'PUT' && action.startsWith('/students/')) {
@@ -35,6 +33,7 @@ function handleLessonRequest({ method, path, body }: ApiRequest): Response {
 
 export function handleMockRequest(request: ApiRequest): Response {
   try {
+    if (request.method === 'GET' && request.path === '/api/groups') return respond(200, getGroups())
     return handleLessonRequest(request)
   } catch (error) {
     if (error instanceof StoredDataError) throw error

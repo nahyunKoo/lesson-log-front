@@ -18,14 +18,15 @@ export function CalendarFlower({ colors, size = 28, justBloomed = false }: Calen
   const glowId = useId()
   const singleGradientId = useId()
 
-  if (colors.length === 0) return null
+  const [firstColor] = colors
+  if (!firstColor) return null
 
   const showTexture = size > 30
   const filterRef = showTexture ? `url(#${filterId})` : undefined
   const isSingle = colors.length === 1
   const resolvedBaseColors = colors.map((color) => getFlowerPalette(color).base)
   const blades = isSingle ? [] : swirlBlades(resolvedBaseColors)
-  const singlePalette = getFlowerPalette(colors[0])
+  const singlePalette = getFlowerPalette(firstColor)
 
   return (
     <svg
