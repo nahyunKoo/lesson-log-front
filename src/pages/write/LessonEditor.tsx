@@ -38,6 +38,8 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
 
   const { students, journalId } = lesson
   const classDate = parseDateParam(lesson.classDate)
+  const dateLabel = classDate ? formatShortDate(classDate) : ''
+  const subtitle = lesson.isExtra ? `${dateLabel} 보강` : dateLabel
   const stepIndex = STEPS.findIndex(({ value }) => value === step)
   const previousStep = STEPS[stepIndex - 1]?.value
   const nextStep = STEPS[stepIndex + 1]?.value
@@ -77,10 +79,10 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
     return (
       <SceneScreen
         title={lesson.groupName}
-        subtitle={classDate ? formatShortDate(classDate) : ''}
+        subtitle={subtitle}
         backTo={backTo}
         place={lesson.place}
-        studentIds={[]}
+        students={[]}
         footer={<LinkButton to={`/group/${lesson.groupId}/edit`}>학생 추가</LinkButton>}
       >
         <StateMessage message="아직 학생이 없어요." />
@@ -91,12 +93,10 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
   return (
     <SceneScreen
       title={lesson.groupName}
-      subtitle={classDate ? formatShortDate(classDate) : ''}
+      subtitle={subtitle}
       backTo={backTo}
       place={lesson.place}
-      studentIds={students
-        .filter((student) => isPresent(student) && !needsCheck(student))
-        .map(({ id }) => id)}
+      students={students.filter((student) => isPresent(student) && !needsCheck(student))}
       contentKey={step}
       steps={<StepTabs label="쓰는 순서" steps={STEPS} value={step} onChange={handleStepChange} />}
       footer={

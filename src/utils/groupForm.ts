@@ -1,4 +1,4 @@
-import type { DraftStudent, GroupSchedule, Student, Weekday } from '../types/group'
+import type { DraftStudent, GroupSchedule, Student, TimeRange, Weekday } from '../types/group'
 import { generateId } from './generateId'
 
 export function createDraftStudent(): DraftStudent {
@@ -28,9 +28,12 @@ export function isTimeRangeInvalid(startTime: string, endTime: string): boolean 
 
 export function buildSchedule(
   days: Weekday[],
-  startTime: string,
-  endTime: string,
+  { startTime, endTime }: TimeRange,
+  previous?: GroupSchedule,
 ): GroupSchedule | undefined {
   if (!startTime || !endTime || isTimeRangeInvalid(startTime, endTime)) return undefined
-  return { days, startTime, endTime }
+
+  const isSameTime = previous?.startTime === startTime && previous.endTime === endTime
+  const timesByDay = isSameTime ? previous.timesByDay : undefined
+  return { days, startTime, endTime, ...(timesByDay && { timesByDay }) }
 }

@@ -56,7 +56,7 @@ export function JournalDetail({ journal, backTo }: JournalDetailProps) {
       subtitle={classDate ? formatShortDate(classDate) : journal.classDate}
       backTo={backTo}
       place={journal.place}
-      studentIds={journal.students.filter(({ result }) => result !== 'absent').map(({ id }) => id)}
+      students={journal.students.filter(({ result }) => result !== 'absent')}
       action={
         journal.students.length > 0 && (
           <Button variant="text" onClick={handleEdit}>

@@ -8,5 +8,5 @@ export function readBackPath(state: unknown, fallback = '/home'): string {
 }
 
 export function getBackLabel(path: string): string {
-  return path.startsWith('/journal') ? '일지' : '오늘'
+  return path.startsWith('/journal') ? '달력' : '오늘'
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { LessonSummary } from '../../types/lesson'
-import { getLessonKey, getPresentStudentIds } from '../../utils/lessonSummary'
+import { getLessonKey, getPresentStudents } from '../../utils/lessonSummary'
 import { CharacterScene } from '../character/CharacterScene'
 
 interface LessonCarouselProps {
@@ -66,7 +66,7 @@ export function LessonCarousel({ lessons, selectedIndex, onSelect }: LessonCarou
             className="relative h-full w-full shrink-0 snap-start snap-always"
           >
             {Math.abs(index - selectedIndex) <= 1 && (
-              <CharacterScene place={lesson.place} studentIds={getPresentStudentIds(lesson)} />
+              <CharacterScene place={lesson.place} students={getPresentStudents(lesson)} />
             )}
           </div>
         ))}

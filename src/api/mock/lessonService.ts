@@ -11,6 +11,7 @@ import { createEntry } from '../../utils/lessonEntry'
 import { parseDateParam, toDateParam } from '../../utils/weekRange'
 import type { LessonKey } from '../lessons'
 import { getRoster, isChangedAfter } from './lessonRoster'
+import { getLessonTimes } from './lessonTimes'
 
 function findJournal({ groupId, classDate }: LessonKey): Journal | undefined {
   return getJournals().findLast(
@@ -78,6 +79,7 @@ function toLessonStudent(
   return {
     id: student.id,
     name: student.name,
+    look: student.look,
     textbooks: student.textbooks,
     entry: savedEntry ?? createEntry(student.id, progress),
     isSaved: savedEntry !== undefined,
@@ -99,9 +101,11 @@ export function readLesson(key: LessonKey): Lesson | null {
     ...key,
     groupName: group.name,
     place: group.place ?? 'meadow',
+    isExtra: getLessonTimes(group, parseDateParam(key.classDate) ?? new Date(), lesson.extra)
+      .isExtra,
     previousProgress: latest ? findClassProgress(latest) : '',
     note: lesson.note,
-    students: getRoster(group, journal).map((student) =>
+    students: getRoster(group, journal, lesson.extra).map((student) =>
       toLessonStudent(
         student,
         lesson.entries.find(({ studentId }) => studentId === student.id),
@@ -137,10 +141,10 @@ export function completeLesson(key: LessonKey): { journalId: string } {
   const group = getGroup(key.groupId)
   if (!group) throw new Error('반을 찾을 수 없습니다.')
 
-  const { note, entries } = findLesson(key)
+  const { note, entries, extra } = findLesson(key)
   const classDate = parseDateParam(key.classDate) ?? new Date()
   const existing = findJournal(key)
-  const students = getRoster(group, existing).filter(({ id }) =>
+  const students = getRoster(group, existing, extra).filter(({ id }) =>
     entries.some(({ studentId }) => studentId === id),
   )
   const { title, body } = formatJournal({ group: { ...group, students }, entries, note, classDate })

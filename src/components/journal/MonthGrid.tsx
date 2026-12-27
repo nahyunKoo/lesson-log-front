@@ -25,7 +25,7 @@ export function MonthGrid({ selectedDate, lessons, now, onSelect }: MonthGridPro
   const days = getMonthDays(selectedDate)
 
   return (
-    <div className="grid shrink-0 grid-cols-7 border-b-8 border-ui-press px-2.5 pb-2 text-center">
+    <div className="grid grid-cols-7 text-center">
       {WEEKDAYS.map((weekday) => (
         <span key={weekday} aria-hidden="true" className="text-ui-note leading-7 text-ui-ink-sub">
           {weekday}

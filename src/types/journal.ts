@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { characterLookSchema } from './character'
 import { placeSchema, type Student } from './group'
 import { homeworkResultSchema, type LessonEntry } from './lesson'
 
@@ -16,6 +17,7 @@ export const journalDetailSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      look: characterLookSchema.optional(),
       result: homeworkResultSchema.nullable(),
       text: z.string(),
     }),

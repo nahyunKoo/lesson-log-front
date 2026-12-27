@@ -1,9 +1,21 @@
-import type { GroupSchedule } from '../types/group'
+import type { GroupSchedule, TimeRange, Weekday } from '../types/group'
 import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from './scheduleOptions'
 
-export function formatSchedule(schedule: GroupSchedule | undefined): string {
-  if (!schedule || schedule.days.length === 0) return '시간 미정'
+export function getTimeOn(schedule: GroupSchedule | undefined, day: Weekday): TimeRange | null {
+  if (!schedule?.days.includes(day)) return null
+  const { startTime, endTime } = schedule
+  return schedule.timesByDay?.[day] ?? { startTime, endTime }
+}
 
-  const days = WEEKDAY_ORDER.filter((day) => schedule.days.includes(day))
-  return `${days.map((day) => WEEKDAY_LABEL_BY_VALUE[day]).join(' ')} ${schedule.startTime}`
+export function formatSchedule(schedule: GroupSchedule | undefined): string {
+  const labelsByTime = new Map<string, string[]>()
+  WEEKDAY_ORDER.forEach((day) => {
+    const time = getTimeOn(schedule, day)
+    if (!time) return
+    const labels = labelsByTime.get(time.startTime) ?? []
+    labelsByTime.set(time.startTime, [...labels, WEEKDAY_LABEL_BY_VALUE[day]])
+  })
+
+  const parts = [...labelsByTime].map(([startTime, labels]) => `${labels.join(' ')} ${startTime}`)
+  return parts.join(', ') || '시간 미정'
 }

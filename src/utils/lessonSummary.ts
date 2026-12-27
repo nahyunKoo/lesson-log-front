@@ -1,3 +1,4 @@
+import type { Character } from '../types/character'
 import type { LessonSummary } from '../types/lesson'
 import { combineDateAndTime, getDaysBetween, parseDateParam, toDateParam } from './weekRange'
 
@@ -12,7 +13,10 @@ const STATUS_LABELS: Record<Exclude<LessonStatus, 'late'>, string> = {
   waiting: '안 씀',
 }
 
-export function getLessonKey({ groupId, classDate }: LessonSummary): string {
+export function getLessonKey({
+  groupId,
+  classDate,
+}: Pick<LessonSummary, 'groupId' | 'classDate'>): string {
   return `${groupId}/${classDate}`
 }
 
@@ -62,10 +66,8 @@ export function pickCurrentLesson(lessons: LessonSummary[], now: Date): LessonSu
   )
 }
 
-export function getPresentStudentIds({ students }: LessonSummary): string[] {
-  return students
-    .filter(({ isSaved, result }) => isSaved && result !== 'absent')
-    .map(({ id }) => id)
+export function getPresentStudents({ students }: LessonSummary): Character[] {
+  return students.filter(({ isSaved, result }) => isSaved && result !== 'absent')
 }
 
 export function formatLessonTime({ startTime, endTime }: LessonSummary): string {

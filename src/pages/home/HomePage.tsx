@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { AddLink } from '../../components/common/AddLink'
 import { Button } from '../../components/common/Button'
@@ -9,8 +10,10 @@ import { OverdueLink } from '../../components/home/OverdueLink'
 import { SelectedLessonCard } from '../../components/home/SelectedLessonCard'
 import { TodayLessonRow } from '../../components/home/TodayLessonRow'
 import { TabScreen } from '../../components/layout/TabScreen'
+import { readAddedLesson } from '../../utils/extraLesson'
 import { getLessonKey, isOverdue, pickCurrentLesson } from '../../utils/lessonSummary'
 import { addDays, formatFullDateWithWeekday, toDateParam } from '../../utils/weekRange'
+import { AddedLessonToast } from '../AddedLessonToast'
 import { useLessonList } from '../useLessonList'
 import { useNow } from './useNow'
 
@@ -18,13 +21,17 @@ const LOOKBACK_DAYS = 21
 const LOOKAHEAD_DAYS = 7
 
 export function HomePage() {
+  const location = useLocation()
   const now = useNow()
   const today = toDateParam(now)
   const { lessons, isError, reload } = useLessonList({
     from: toDateParam(addDays(now, -LOOKBACK_DAYS)),
     to: toDateParam(addDays(now, LOOKAHEAD_DAYS)),
   })
-  const [pickedKey, setPickedKey] = useState<string | null>(null)
+  const [pickedKey, setPickedKey] = useState(() => {
+    const added = readAddedLesson(location.state)
+    return added && getLessonKey(added)
+  })
 
   const todayLessons = lessons?.filter(({ classDate }) => classDate === today) ?? []
   const current = pickCurrentLesson(todayLessons, now)
@@ -94,6 +101,7 @@ export function HomePage() {
           </div>
         </>
       )}
+      <AddedLessonToast />
     </TabScreen>
   )
 }

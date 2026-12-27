@@ -43,7 +43,7 @@ export function StudentDialog({
           {previousResult && `, ${HOMEWORK_RESULT_LABELS[previousResult]}`}
         </p>
       )}
-      <h3 className="mt-4 mb-2 text-ui-section font-bold">다음 숙제</h3>
+      <h3 className="mt-4 mb-2 text-ui-body font-semibold">다음 숙제</h3>
       <div className="flex flex-col gap-2">
         {homework.map((item) => (
           <HomeworkItemRow
@@ -88,7 +88,7 @@ export function StudentDialog({
       <div className="mt-5 flex gap-3">
         {onNext && (
           <Button variant="text" onClick={onClose}>
-            닫기
+            확인
           </Button>
         )}
         <Button className="flex-1" onClick={onNext ?? onClose}>

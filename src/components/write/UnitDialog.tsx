@@ -44,23 +44,20 @@ export function UnitDialog({ textbook, selectedUnit, onPick, onClose }: UnitDial
           </ul>
         </>
       )}
-      <form onSubmit={handleSubmit} className="mt-3">
-        <TextField
-          label="직접 쓰기"
-          value={typed}
-          placeholder="단원 이름"
-          autoComplete="off"
-          enterKeyHint="done"
-          onChange={(event) => setTyped(event.target.value)}
-        />
-        <div className="mt-4 flex gap-3">
-          <Button variant="text" onClick={onClose}>
-            닫기
-          </Button>
-          <Button type="submit" className="flex-1" disabled={!unit}>
-            확인
-          </Button>
+      <form onSubmit={handleSubmit} className="mt-3 flex items-end gap-1">
+        <div className="min-w-0 flex-1">
+          <TextField
+            label="직접 쓰기"
+            value={typed}
+            placeholder="단원 이름"
+            autoComplete="off"
+            enterKeyHint="done"
+            onChange={(event) => setTyped(event.target.value)}
+          />
         </div>
+        <Button type="submit" variant="text" className="-mr-3 min-h-12" disabled={!unit}>
+          확인
+        </Button>
       </form>
     </Dialog>
   )

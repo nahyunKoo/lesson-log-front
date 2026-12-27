@@ -1,3 +1,4 @@
+import type { Character } from '../../types/character'
 import type { Place } from '../../types/group'
 import { getCharacterLook } from './characterLook'
 import {
@@ -16,17 +17,17 @@ const PIXEL_SIZE = 2
 const FOOT_ROW = 30
 
 export interface Stage {
-  setStudents: (studentIds: string[]) => void
+  setStudents: (students: Character[]) => void
   stop: () => void
 }
 
 function drawWalker(
   context: CanvasRenderingContext2D,
-  { studentId, walker, time }: { studentId: string; walker: Walker; time: number },
+  { student, walker, time }: { student: Character; walker: Walker; time: number },
 ): void {
   const left = Math.round(walker.x) - SPRITE_WIDTH / 2
   const top = Math.round(walker.y) - FOOT_ROW
-  const sprite = getSprite(getCharacterLook(studentId), getPose(walker, time))
+  const sprite = getSprite(getCharacterLook(student), getPose(walker, time))
 
   context.fillRect(left + 7, top + 28, 16, 2)
   context.fillRect(left + 9, top + 27, 12, 4)
@@ -45,16 +46,16 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
   const background = document.createElement('canvas')
   const walkers = new Map<string, Walker>()
   const floor: Floor = { width: 0, height: 0 }
-  let studentIds: string[] = []
+  let students: Character[] = []
   let hasOpened = false
   let frameId = 0
   let lastTime = 0
 
   const placeStudents = () => {
     ;[...walkers.keys()]
-      .filter((id) => !studentIds.includes(id))
+      .filter((id) => !students.some((student) => student.id === id))
       .forEach((id) => walkers.delete(id))
-    studentIds.forEach((id, index) => {
+    students.forEach(({ id }, index) => {
       if (walkers.has(id)) return
       const walker = createWalker(index, floor)
       if (hasOpened && !isStill) enterFromRight(walker, floor)
@@ -85,7 +86,10 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
     context.fillStyle = getShadowColor(place)
     ;[...walkers]
       .sort(([, a], [, b]) => a.y - b.y)
-      .forEach(([studentId, walker]) => drawWalker(context, { studentId, walker, time }))
+      .forEach(([id, walker]) => {
+        const student = students.find((item) => item.id === id) ?? { id }
+        drawWalker(context, { student, walker, time })
+      })
   }
 
   const animate = (time: number) => {
@@ -101,8 +105,8 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
   frameId = requestAnimationFrame(animate)
 
   return {
-    setStudents(nextIds) {
-      studentIds = nextIds
+    setStudents(nextStudents) {
+      students = nextStudents
       if (floor.width > 0) placeStudents()
     },
     stop: () => cancelAnimationFrame(frameId),

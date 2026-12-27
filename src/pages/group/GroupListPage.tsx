@@ -1,12 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-
-import { fetchGroups } from '../../api/groups'
 import { AddLink } from '../../components/common/AddLink'
 import { GroupList } from '../../components/group/GroupList'
+import { GroupListFallback } from '../../components/group/GroupListFallback'
 import { TabScreen } from '../../components/layout/TabScreen'
+import { useGroupList } from '../useGroupList'
 
 export function GroupListPage() {
-  const query = useQuery({ queryKey: ['groups'], queryFn: fetchGroups, gcTime: 0 })
+  const { groups, isError, reload } = useGroupList()
 
   return (
     <TabScreen>
@@ -14,13 +13,11 @@ export function GroupListPage() {
         <h1 className="text-ui-title font-bold">반</h1>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <GroupList
-          groups={query.data}
-          isError={query.isError}
-          onRetry={() => void query.refetch()}
-          getPath={({ id }) => `/group/${id}`}
-          action={<AddLink to="/group/new">신규 반</AddLink>}
-        />
+        {groups?.length ? (
+          <GroupList groups={groups} action={<AddLink to="/group/new">신규 반</AddLink>} />
+        ) : (
+          <GroupListFallback isError={isError} isEmpty={groups?.length === 0} onRetry={reload} />
+        )}
       </div>
     </TabScreen>
   )

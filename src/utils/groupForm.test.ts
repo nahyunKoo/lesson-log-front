@@ -33,6 +33,6 @@ describe('isTimeRangeInvalid', () => {
 
 describe('buildSchedule', () => {
   it('시간을 다 고르지 않으면 시간표를 만들지 않는다', () => {
-    expect(buildSchedule(['mon'], '19:00', '')).toBeUndefined()
+    expect(buildSchedule(['mon'], { startTime: '19:00', endTime: '' })).toBeUndefined()
   })
 })

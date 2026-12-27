@@ -75,7 +75,11 @@ export function AddGroupPage() {
       id: existingGroup?.id ?? generateId(),
       name: groupName.trim(),
       students: students.filter(isCompleteStudent),
-      schedule: buildSchedule(scheduleDays, scheduleStartTime, scheduleEndTime),
+      schedule: buildSchedule(
+        scheduleDays,
+        { startTime: scheduleStartTime, endTime: scheduleEndTime },
+        existingGroup?.schedule,
+      ),
       color: groupColor,
       ...(existingGroup?.place && { place: existingGroup.place }),
     }

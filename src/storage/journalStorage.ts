@@ -8,7 +8,7 @@ import { convertLegacyEntry, isLegacyEntry, legacyEntrySchema } from './legacyEn
 import { deleteStoredLesson } from './lessonStorage'
 import { addSampleList, readStoredList, writeStoredList } from './storedList'
 
-const STORAGE_KEY = 'lesson-log:journals'
+export const JOURNALS_KEY = 'lesson-log:journals'
 
 const storedJournalSchema = z.object({
   id: z.string(),
@@ -45,11 +45,11 @@ function normalizeJournal(journal: StoredJournal): Journal {
 }
 
 function writeJournals(journals: Journal[]): void {
-  writeStoredList(STORAGE_KEY, journals)
+  writeStoredList(JOURNALS_KEY, journals)
 }
 
 function readJournals(): Journal[] {
-  const stored = readStoredList(STORAGE_KEY, storedJournalSchema) ?? []
+  const stored = readStoredList(JOURNALS_KEY, storedJournalSchema) ?? []
   const journals = stored.map(normalizeJournal)
 
   if (stored.some((journal) => !journal.classDate)) writeJournals(journals)
@@ -58,7 +58,7 @@ function readJournals(): Journal[] {
 }
 
 export function addSampleJournals(journals: Journal[]): void {
-  addSampleList(STORAGE_KEY, journals)
+  addSampleList(JOURNALS_KEY, journals)
 }
 
 export function addJournal(journal: Journal): void {

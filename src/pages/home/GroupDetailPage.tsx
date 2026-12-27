@@ -10,7 +10,7 @@ import { ChevronLeftIcon } from '../../components/common/icons'
 import { GroupNotFound } from '../../components/home/GroupNotFound'
 import { StudentInfoRow } from '../../components/home/StudentInfoRow'
 import { deleteGroup, getGroup } from '../../storage/groupStorage'
-import { WEEKDAY_LABEL_BY_VALUE, WEEKDAY_ORDER } from '../../utils/scheduleOptions'
+import { formatSchedule } from '../../utils/formatSchedule'
 
 export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -43,10 +43,7 @@ export function GroupDetailPage() {
           <h1 className="text-title font-semibold text-heading">{group.name}</h1>
           {group.schedule && (
             <p className="mt-1 text-subhead text-foreground-secondary">
-              {WEEKDAY_ORDER.filter((day) => group.schedule?.days.includes(day))
-                .map((day) => WEEKDAY_LABEL_BY_VALUE[day])
-                .join(' · ')}{' '}
-              {group.schedule.startTime}–{group.schedule.endTime}
+              {formatSchedule(group.schedule)}
             </p>
           )}
           <p className="mt-1 text-subhead text-foreground-secondary">{group.students.length}명</p>
