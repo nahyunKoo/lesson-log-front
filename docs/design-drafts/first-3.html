@@ -1,0 +1,4154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>수업일지</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      /* Surfaces & Lines */
+      --bg: #FFFFFF;
+      --bg-subtle: #F5F6F8;
+      --bg-canvas: #ECEEF2;
+      --bg-disabled: #EDF0F4;
+      --line: #E5E8EE;
+      --line-strong: #CBD1DC;
+
+      /* Text (all >= 4.5:1 on --bg and --bg-subtle) */
+      --text: #181D27;
+      --text-sub: #4A5260;
+      --text-muted: #5C6473;
+      --text-disabled: #8A93A3;
+
+      /* Single Primary Accent (Botanical Green — zero black fills) */
+      --accent: #13754E;
+      --accent-hover: #106644;
+      --accent-active: #0D5639;
+      --accent-tint: #E8F6EF;
+      --accent-tint-active: #D5EFE3;
+      --accent-border: #7BC8A6;
+      --accent-text: #0E603F;
+
+      /* Validation / Alert */
+      --danger: #BF2626;
+      --danger-tint: #FEF2F2;
+      --danger-border: #F2B6B6;
+
+      /* Warning / Overdue subtle indicator */
+      --overdue-text: #9A4416;
+      --overdue-tint: #FFF6F0;
+      --overdue-border: #F3C8AE;
+
+      /* Sheet Dim (solid alpha, no blur) */
+      --dim: rgba(24, 29, 39, 0.44);
+
+      /* 4px / 8px Spacing Scale */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+      --pad-x: 16px;
+
+      /* 3-Step Border Radius Scale Only (no pills) */
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+
+      /* Motion */
+      --dur-fast: 160ms;
+      --dur-base: 220ms;
+      --dur-bloom: 760ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bloom: cubic-bezier(0.2, 1.26, 0.34, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 481px) {
+      body {
+        background: var(--bg-canvas);
+      }
+    }
+
+    button, input, select, textarea, a {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell: 100dvh, Top App Bar & Bottom Dock fixed, center scrolls */
+    .app-shell {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 481px) {
+      .app-shell {
+        max-width: 430px;
+        margin: 0 auto;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+      }
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      flex-shrink: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: max(var(--pad-x), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--pad-x), env(safe-area-inset-right, 0px));
+    }
+
+    .app-bar-inner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .app-bar-inner.is-sub {
+      padding-left: 0;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-title-main {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-title-sub {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-bar-meta {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-sm);
+      color: var(--text);
+      flex-shrink: 0;
+      margin-left: -8px;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .icon-btn.no-neg {
+      margin-left: 0;
+    }
+
+    .icon-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .bar-text-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--sp-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-sm);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .bar-text-btn:active {
+      background: var(--accent-tint);
+    }
+
+    .bar-text-btn:disabled {
+      color: var(--text-disabled);
+      background: transparent;
+    }
+
+    /* Student Horizontal Switcher Bar in #write */
+    .student-bar {
+      flex-shrink: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding-left: max(var(--pad-x), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--pad-x), env(safe-area-inset-right, 0px));
+      padding-top: var(--sp-2);
+      padding-bottom: var(--sp-2);
+    }
+
+    .student-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--sp-2);
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .student-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .student-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .student-tab {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .student-tab:active {
+      background: var(--bg-subtle);
+    }
+
+    .student-tab.is-done {
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+
+    .student-tab.is-active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .student-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--r-sm);
+      background: var(--line-strong);
+      flex-shrink: 0;
+    }
+
+    /* Main Scroll Area */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: var(--sp-8);
+    }
+
+    .section {
+      padding: var(--sp-5) max(var(--pad-x), env(safe-area-inset-left, 0px)) var(--sp-5) max(var(--pad-x), env(safe-area-inset-right, 0px));
+    }
+
+    .section + .section-divider {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-line-top {
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .inline-link {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--sp-2);
+      margin-right: -8px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-text);
+      border-radius: var(--r-sm);
+    }
+
+    .inline-link:active {
+      background: var(--accent-tint);
+    }
+
+    /* Weekly Strip on #home */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--sp-2);
+    }
+
+    @media (max-width: 380px) {
+      .week-strip {
+        gap: var(--sp-1);
+      }
+    }
+
+    .week-cell {
+      min-height: 76px;
+      padding: var(--sp-2) 2px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-1);
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .week-cell:active {
+      background: var(--bg-subtle);
+    }
+
+    .week-cell.is-today {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+
+    .week-dow {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .week-cell.is-today .week-dow {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .week-num {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .week-cell.is-today .week-num {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .week-flower-slot {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-dash {
+      width: 6px;
+      height: 2px;
+      background: var(--line-strong);
+      border-radius: var(--r-sm);
+    }
+
+    /* Priority Now Task & Overdue Row */
+    .priority-box {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-4);
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--accent);
+      background: var(--bg);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .priority-box:active {
+      background: var(--accent-tint);
+    }
+
+    .priority-left {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-3);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .priority-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .priority-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-bottom: 2px;
+    }
+
+    .priority-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 2px;
+    }
+
+    .priority-meta {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .overdue-bar {
+      width: 100%;
+      text-align: left;
+      margin-top: var(--sp-3);
+      padding: var(--sp-3) var(--sp-4);
+      min-height: 56px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--overdue-border);
+      background: var(--overdue-tint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .overdue-bar:active {
+      background: #FDECE1;
+    }
+
+    .overdue-bar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .overdue-bar-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .overdue-bar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--overdue-text);
+      line-height: 1.35;
+    }
+
+    .overdue-bar-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Flat Divided Lists (Sessions & Groups) */
+    .flat-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-row {
+      width: 100%;
+      text-align: left;
+      min-height: 72px;
+      padding: var(--sp-4) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .list-row:first-child {
+      padding-top: var(--sp-2);
+    }
+
+    .list-row:last-child {
+      border-bottom: 0;
+      padding-bottom: var(--sp-1);
+    }
+
+    .list-row:active {
+      background: var(--bg-subtle);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-3);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-flower {
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row-time {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .row-students {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .row-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-text.is-bloom {
+      color: var(--accent-text);
+    }
+
+    .status-text.is-bud {
+      color: var(--text);
+    }
+
+    .status-text.is-sprout {
+      color: var(--text-muted);
+    }
+
+    .status-text.is-wilt {
+      color: var(--overdue-text);
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: var(--sp-6) var(--sp-4);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--bg-subtle);
+      text-align: center;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .empty-state-sub {
+      margin: var(--sp-1) 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Write Form (#write) */
+    .form-block {
+      margin-bottom: var(--sp-6);
+    }
+
+    .form-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-2);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: var(--sp-1);
+    }
+
+    /* 3-Option Homework Selector (no initial selection, no font-size shift) */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-2);
+    }
+
+    .choice-btn {
+      min-height: 48px;
+      min-width: 44px;
+      padding: 0 var(--sp-2);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .choice-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .choice-btn.is-selected {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 11px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .textarea-input {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: var(--text-disabled);
+    }
+
+    .text-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .text-input.has-error,
+    .select-input.has-error {
+      border-color: var(--danger);
+      background: var(--danger-tint);
+    }
+
+    .select-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .select-wrap .select-input {
+      padding-right: 36px;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-sub);
+    }
+
+    /* Secondary Action Button (e.g., "모든 학생에게 적용") */
+    .aux-action-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin-top: var(--sp-2);
+    }
+
+    .aux-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .aux-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .aux-btn.is-applied {
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+    }
+
+    .aux-btn:disabled {
+      border-color: var(--line);
+      background: var(--bg-disabled);
+      color: var(--text-disabled);
+    }
+
+    /* Textbook Page Range Row */
+    .book-item {
+      padding-top: var(--sp-3);
+      margin-top: var(--sp-3);
+      border-top: 1px solid var(--line);
+    }
+
+    .book-item:first-child {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .book-top-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-2);
+    }
+
+    .book-top-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .remove-book-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .remove-book-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .page-range-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+      align-items: end;
+      gap: var(--sp-2);
+    }
+
+    .range-tilde {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-sub);
+    }
+
+    /* Absent Notice Box */
+    .absent-notice {
+      padding: var(--sp-4);
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: var(--sp-5);
+    }
+
+    /* Collapsible Extra Fields (Print HW & Memo) */
+    .collapse-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .collapse-btn:active {
+      background: var(--line);
+    }
+
+    .collapse-body {
+      padding-top: var(--sp-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    /* Error Message */
+    .error-msg {
+      margin: var(--sp-2) 0 0;
+      padding: var(--sp-2) var(--sp-3);
+      border-radius: var(--r-sm);
+      background: var(--danger-tint);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Preview Text Box (#write & #done) */
+    .journal-output {
+      padding: var(--sp-4);
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+    }
+
+    .journal-pre {
+      margin: 0;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* Done Screen (#done) Blooming Hero */
+    .bloom-stage {
+      padding: var(--sp-6) var(--pad-x) var(--sp-5);
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bloom-flower-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto var(--sp-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bloom-heading {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .bloom-desc {
+      margin: var(--sp-1) 0 0;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .copy-feedback {
+      margin-top: var(--sp-3);
+      padding: var(--sp-3);
+      border-radius: var(--r-sm);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Single Blooming Animation (600~900ms: 760ms) */
+    @keyframes flower-open {
+      0% {
+        transform: scale(0.38) rotate(-14deg);
+        opacity: 0.25;
+      }
+      55% {
+        transform: scale(1.08) rotate(3deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes petal-spread {
+      0% {
+        transform: scale(0.32);
+      }
+      65% {
+        transform: scale(1.05);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes stamen-pop {
+      0%, 25% {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+      75% {
+        transform: scale(1.14);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .svg-bloom-anim .bloom-whole {
+      transform-origin: 24px 26px;
+      animation: flower-open var(--dur-bloom) var(--ease-bloom) both;
+    }
+
+    .svg-bloom-anim .bloom-petals {
+      transform-origin: 24px 23px;
+      animation: petal-spread var(--dur-bloom) var(--ease-bloom) both;
+    }
+
+    .svg-bloom-anim .bloom-center {
+      transform-origin: 24px 23px;
+      animation: stamen-pop var(--dur-bloom) var(--ease-bloom) both;
+    }
+
+    /* Calendar (#journal) */
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+    }
+
+    .cal-month-label {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .cal-nav-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-nav-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-1);
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: var(--sp-1) 0;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--sp-2);
+    }
+
+    @media (max-width: 380px) {
+      .cal-weekdays,
+      .cal-grid {
+        gap: var(--sp-1);
+      }
+    }
+
+    .cal-blank {
+      min-height: 52px;
+    }
+
+    .cal-cell {
+      min-height: 54px;
+      padding: 4px 2px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      position: relative;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .cal-cell:active {
+      background: var(--bg-subtle);
+    }
+
+    .cal-cell.is-today {
+      border-color: var(--line-strong);
+      background: var(--bg-subtle);
+    }
+
+    .cal-cell.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+
+    .cal-day-num {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .cal-cell.is-today .cal-day-num,
+    .cal-cell.is-selected .cal-day-num {
+      font-weight: 700;
+    }
+
+    .cal-cell.is-selected .cal-day-num {
+      color: var(--accent-text);
+    }
+
+    .cal-flower-wrap {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-legend {
+      margin-top: var(--sp-3);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sp-3);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* Bottom Fixed Dock (Primary CTA + Tab Bar) */
+    .bottom-dock {
+      flex-shrink: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+    }
+
+    .cta-bar {
+      padding: var(--sp-3) max(var(--pad-x), env(safe-area-inset-left, 0px)) var(--sp-3) max(var(--pad-x), env(safe-area-inset-right, 0px));
+    }
+
+    .cta-bar.no-tabs {
+      padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 54px;
+      min-height: 52px;
+      max-height: 56px;
+      padding: 0 var(--sp-4);
+      border-radius: var(--r-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      background: var(--accent-active);
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      background: var(--bg-disabled);
+      color: var(--text-disabled);
+    }
+
+    /* Bottom Tab Bar (3 Tabs: 오늘, 일지, 반 — 24px icon + 12px label always visible) */
+    .tab-bar {
+      border-top: 1px solid var(--line);
+      padding-left: max(var(--pad-x), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--pad-x), env(safe-area-inset-right, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+    }
+
+    .tab-bar-inner {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-2);
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .tab-item {
+      min-height: 48px;
+      min-width: 44px;
+      border-radius: var(--r-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .tab-item:active {
+      background: var(--bg-subtle);
+    }
+
+    .tab-item.is-active {
+      color: var(--accent);
+    }
+
+    .tab-label {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .tab-item.is-active .tab-label {
+      font-weight: 700;
+    }
+
+    /* Bottom Sheet (Rule 9: dim, close btn, outside tap, Esc, focus move, max-height & inner scroll) */
+    .sheet-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--dim);
+      animation: fade-in var(--dur-base) var(--ease-out) both;
+    }
+
+    .sheet-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      max-height: 86vh;
+      max-height: 86dvh;
+      background: var(--bg);
+      border-top-left-radius: var(--r-lg);
+      border-top-right-radius: var(--r-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slide-up var(--dur-base) var(--ease-out) both;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slide-up {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      flex-shrink: 0;
+      min-height: 56px;
+      padding: var(--sp-2) var(--pad-x);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: var(--sp-5) var(--pad-x);
+    }
+
+    .sheet-footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--line);
+      padding: var(--sp-3) var(--pad-x) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    .sheet-sec-actions {
+      display: flex;
+      gap: var(--sp-2);
+    }
+
+    .secondary-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--r-md);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .secondary-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    /* Group Add/Edit Sheet Controls */
+    .dow-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .dow-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dow-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .dow-btn.is-selected {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .color-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-2);
+    }
+
+    .color-opt-btn {
+      min-height: 52px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .color-opt-btn:active {
+      background: var(--bg-subtle);
+    }
+
+    .color-opt-btn.is-selected {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .student-add-row {
+      display: flex;
+      gap: var(--sp-2);
+    }
+
+    .student-add-btn {
+      min-width: 68px;
+      min-height: 48px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .student-add-btn:disabled {
+      border-color: var(--line);
+      background: var(--bg-disabled);
+      color: var(--text-disabled);
+    }
+
+    .student-edit-list {
+      margin-top: var(--sp-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .student-chip-item {
+      min-height: 44px;
+      padding-left: 12px;
+      padding-right: 4px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .chip-del-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--r-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+    }
+
+    .field-hint {
+      margin: var(--sp-1) 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Hover styles strictly inside @media (hover: hover) */
+    @media (hover: hover) {
+      .icon-btn:hover {
+        background: var(--bg-subtle);
+      }
+      .bar-text-btn:hover:not(:disabled) {
+        background: var(--accent-tint);
+      }
+      .inline-link:hover {
+        background: var(--accent-tint);
+      }
+      .student-tab:hover:not(.is-active) {
+        background: var(--bg-subtle);
+      }
+      .week-cell:hover:not(.is-today) {
+        background: var(--bg-subtle);
+      }
+      .priority-box:hover {
+        background: var(--accent-tint);
+      }
+      .overdue-bar:hover {
+        background: #FDECE1;
+      }
+      .list-row:hover {
+        background: var(--bg-subtle);
+      }
+      .choice-btn:hover:not(.is-selected) {
+        background: var(--bg-subtle);
+      }
+      .aux-btn:hover:not(:disabled):not(.is-applied) {
+        background: var(--bg-subtle);
+      }
+      .collapse-btn:hover {
+        background: #ECEDF1;
+      }
+      .cal-nav-btn:hover,
+      .cal-cell:hover:not(.is-selected) {
+        background: var(--bg-subtle);
+      }
+      .primary-btn:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+      .tab-item:hover:not(.is-active) {
+        background: var(--bg-subtle);
+      }
+      .secondary-btn:hover,
+      .dow-btn:hover:not(.is-selected),
+      .color-opt-btn:hover:not(.is-selected) {
+        background: var(--bg-subtle);
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="sheet-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Fixed Reference Date & Time from Specification */
+      var TODAY = '2026-12-26';
+      var NOW_TIME = '17:40';
+      var DOW_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+      var SELECTABLE_DOWS = ['월', '화', '수', '목', '금', '토', '일'];
+      var TEXTBOOKS = ['쎈', '개념원리', 'RPM', '일품', '자이스토리', '마플시너지'];
+
+      /* Botanical Flower Palettes (Unified lighting & stroke treatment) */
+      var FLOWER_THEMES = {
+        purple: {
+          label: '보라',
+          petal: '#8B6CF6',
+          light: '#B29DFA',
+          stroke: '#5639CC',
+          wiltFill: '#ABA2CC',
+          wiltLight: '#C5BEE0',
+          wiltStroke: '#6E668C',
+          center: '#F5C242',
+          centerStroke: '#B87F14'
+        },
+        pink: {
+          label: '분홍',
+          petal: '#EC6B9E',
+          light: '#F79BC0',
+          stroke: '#B8356A',
+          wiltFill: '#CFA0B3',
+          wiltLight: '#E0C0CD',
+          wiltStroke: '#8C6273',
+          center: '#F5C242',
+          centerStroke: '#B87F14'
+        },
+        sky: {
+          label: '하늘',
+          petal: '#4BA3E3',
+          light: '#82C4F4',
+          stroke: '#216BA6',
+          wiltFill: '#98B8CF',
+          wiltLight: '#B8CFE0',
+          wiltStroke: '#5D798F',
+          center: '#F5C242',
+          centerStroke: '#B87F14'
+        },
+        apricot: {
+          label: '살구',
+          petal: '#F28B5B',
+          light: '#F9B28F',
+          stroke: '#BE5223',
+          wiltFill: '#CFA795',
+          wiltLight: '#E3C5B8',
+          wiltStroke: '#8F6A5A',
+          center: '#FFF0B8',
+          centerStroke: '#BE5223'
+        }
+      };
+
+      var STATUS_LABELS = {
+        sprout: '수업 전',
+        bud: '작성 전',
+        bloom: '작성 완료',
+        wilt: '밀린 일지'
+      };
+
+      /* Initial Groups Data */
+      var initialGroups = [
+        {
+          id: 'g-h1',
+          name: '고1 심화',
+          days: ['화', '토'],
+          startTime: '14:00',
+          endTime: '15:30',
+          color: 'purple',
+          students: ['김민준', '이서연', '박도윤']
+        },
+        {
+          id: 'g-m2',
+          name: '중2 기본',
+          days: ['토'],
+          startTime: '16:00',
+          endTime: '17:30',
+          color: 'pink',
+          students: ['정하준', '한소율', '최지우', '윤서아']
+        },
+        {
+          id: 'g-m3',
+          name: '중3 내신',
+          days: ['수', '토'],
+          startTime: '19:00',
+          endTime: '21:00',
+          color: 'sky',
+          students: ['오은우', '강시우']
+        },
+        {
+          id: 'g-e6',
+          name: '초6 선행',
+          days: ['월', '목'],
+          startTime: '15:00',
+          endTime: '16:30',
+          color: 'apricot',
+          students: ['임지호', '송하윤']
+        }
+      ];
+
+      /* Date Utilities (Timezone-safe local Y-M-D math) */
+      function parseYMD(dateStr) {
+        var parts = dateStr.split('-');
+        return {
+          year: parseInt(parts[0], 10),
+          month: parseInt(parts[1], 10),
+          day: parseInt(parts[2], 10)
+        };
+      }
+
+      function formatYMD(y, m, d) {
+        var mm = m < 10 ? '0' + m : '' + m;
+        var dd = d < 10 ? '0' + d : '' + d;
+        return y + '-' + mm + '-' + dd;
+      }
+
+      function getDowIndex(dateStr) {
+        var p = parseYMD(dateStr);
+        return new Date(p.year, p.month - 1, p.day).getDay();
+      }
+
+      function getDowKor(dateStr) {
+        return DOW_NAMES[getDowIndex(dateStr)];
+      }
+
+      function getDaysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+      }
+
+      function formatShortHeaderDate(dateStr) {
+        var p = parseYMD(dateStr);
+        return p.month + '/' + p.day + ' (' + getDowKor(dateStr) + ')';
+      }
+
+      function formatFullKorDate(dateStr) {
+        var p = parseYMD(dateStr);
+        return p.month + '월 ' + p.day + '일 ' + getDowKor(dateStr) + '요일';
+      }
+
+      function makeSessionKey(dateStr, groupId) {
+        return dateStr + '__' + groupId;
+      }
+
+      function splitSessionKey(key) {
+        var idx = key.indexOf('__');
+        return {
+          dateStr: key.slice(0, idx),
+          groupId: key.slice(idx + 2)
+        };
+      }
+
+      /* Seed Realistic December 2026 Completed Records (except 12/24 overdue & 12/26 pending) */
+      function buildInitialRecords(groups) {
+        var records = {};
+        var sampleTopics = {
+          'g-h1': { topic: '공통수학1 이차방정식과 판별식', basePage: 62 },
+          'g-m2': { topic: '중2-1 연립일차방정식의 활용', basePage: 66 },
+          'g-m3': { topic: '중3-1 제곱근과 실수 연산', basePage: 28 },
+          'g-e6': { topic: '중1-1 정수와 유리수의 덧셈', basePage: 40 }
+        };
+
+        for (var d = 1; d <= 23; d++) {
+          var ds = formatYMD(2026, 12, d);
+          var dow = getDowKor(ds);
+          for (var i = 0; i < groups.length; i++) {
+            var g = groups[i];
+            if (g.days.indexOf(dow) !== -1) {
+              var info = sampleTopics[g.id];
+              var pStart = info.basePage + Math.floor(d / 3) * 6;
+              var pEnd = pStart + 5;
+              var entries = {};
+              for (var s = 0; s < g.students.length; s++) {
+                var stName = g.students[s];
+                entries[stName] = {
+                  homeworkStatus: 'done',
+                  progress: info.topic,
+                  books: [{ name: '쎈', start: String(pStart), end: String(pEnd) }],
+                  printHw: '',
+                  memo: ''
+                };
+              }
+              records[makeSessionKey(ds, g.id)] = {
+                dateStr: ds,
+                groupId: g.id,
+                entries: entries
+              };
+            }
+          }
+        }
+
+        /* Today 12/26 (Sat) 고1 심화 14:00~15:30 is already completed */
+        records[makeSessionKey('2026-12-26', 'g-h1')] = {
+          dateStr: '2026-12-26',
+          groupId: 'g-h1',
+          entries: {
+            '김민준': {
+              homeworkStatus: 'done',
+              progress: '공통수학1 이차방정식과 이차함수',
+              books: [{ name: '쎈', start: '102', end: '108' }],
+              printHw: '',
+              memo: ''
+            },
+            '이서연': {
+              homeworkStatus: 'done',
+              progress: '공통수학1 이차방정식과 이차함수',
+              books: [{ name: '쎈', start: '102', end: '108' }],
+              printHw: '',
+              memo: '최댓값·최솟값 범위 제한 문항 복습'
+            },
+            '박도윤': {
+              homeworkStatus: 'undone',
+              progress: '공통수학1 이차방정식과 이차함수',
+              books: [{ name: '쎈', start: '96', end: '108' }],
+              printHw: '',
+              memo: ''
+            }
+          }
+        };
+
+        /* Note: 2026-12-24 g-e6 (초6 선행) is intentionally omitted -> 'wilt' (밀린 일지) */
+        /* Note: 2026-12-26 g-m2 (중2 기본) is intentionally omitted -> 'bud' (아직 안 씀) */
+        /* Note: 2026-12-26 g-m3 (중3 내신) is intentionally omitted -> 'sprout' (수업 전) */
+        return records;
+      }
+
+      /* In-Memory Application State (no localStorage) */
+      var state = {
+        groups: initialGroups,
+        records: buildInitialRecords(initialGroups),
+        drafts: {},
+        activeWriteKey: makeSessionKey(TODAY, 'g-m2'),
+        activeStudentIndex: 0,
+        writeErrors: {},
+        lastSavedKey: null,
+        justSavedAnimate: false,
+        copiedDone: false,
+        calYear: 2026,
+        calMonth: 12,
+        selectedCalDate: TODAY,
+        sheet: null
+      };
+
+      /* HTML Escaping */
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* SVG Icons (Consistent 1.8px stroke, round caps/joins, 24x24 viewBox) */
+      function renderIcon(name, filled) {
+        switch (name) {
+          case 'tab-today':
+            if (filled) {
+              return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="currentColor" stroke-width="1.8"/>' +
+                '<path d="M12 2.5V5M12 19V21.5M4.2 12H2.5M21.5 12H19.8M5.8 5.8L4.4 4.4M19.6 19.6L18.2 18.2M18.2 5.8L19.6 4.4M4.4 19.6L5.8 18.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+                '</svg>';
+            }
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/>' +
+              '<path d="M12 3V5M12 19V21M4.5 12H3M21 12H19.5M6.2 6.2L5 5M19 19L17.8 17.8M17.8 6.2L19 5M5 19L6.2 17.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'tab-journal':
+            if (filled) {
+              return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5" fill="currentColor" stroke="currentColor" stroke-width="1.8"/>' +
+                '<path d="M8 2.8V6M16 2.8V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+                '<path d="M3.5 9.5H20.5" stroke="#FFFFFF" stroke-width="1.8"/>' +
+                '<circle cx="8.5" cy="13.5" r="1.1" fill="#FFFFFF"/>' +
+                '<circle cx="12" cy="13.5" r="1.1" fill="#FFFFFF"/>' +
+                '<circle cx="15.5" cy="13.5" r="1.1" fill="#FFFFFF"/>' +
+                '<circle cx="8.5" cy="17" r="1.1" fill="#FFFFFF"/>' +
+                '<circle cx="12" cy="17" r="1.1" fill="#FFFFFF"/>' +
+                '</svg>';
+            }
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/>' +
+              '<path d="M8 2.8V6M16 2.8V6M3.5 9.5H20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '<path d="M8 13.5H8.01M12 13.5H12.01M16 13.5H16.01M8 17H8.01M12 17H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'tab-groups':
+            if (filled) {
+              return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<circle cx="9" cy="8.5" r="3.3" fill="currentColor" stroke="currentColor" stroke-width="1.8"/>' +
+                '<path d="M3.5 19.2C3.5 16.1 5.9 14 9 14C12.1 14 14.5 16.1 14.5 19.2V19.8H3.5V19.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<circle cx="16.5" cy="9.5" r="2.5" fill="currentColor" stroke="currentColor" stroke-width="1.6"/>' +
+                '<path d="M16.2 14.3C18.8 14.5 20.6 16.3 20.6 19.1V19.8H16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</svg>';
+            }
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/>' +
+              '<path d="M3.5 19.5C3.5 16.3 5.9 14.2 9 14.2C12.1 14.2 14.5 16.3 14.5 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '<circle cx="16.5" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>' +
+              '<path d="M16 14.5C18.6 14.7 20.5 16.4 20.5 19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'back':
+            return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'chevron-right':
+            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'chevron-left':
+            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'chevron-down':
+            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'chevron-up':
+            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M6 15L12 9L18 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'check-sm':
+            return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M5 12.5L9.8 17.2L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          case 'plus':
+            return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'close':
+            return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'copy':
+            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<rect x="8.5" y="8.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>' +
+              '<path d="M15.5 8.5V6.5C15.5 5.4 14.6 4.5 13.5 4.5H6.5C5.4 4.5 4.5 5.4 4.5 6.5V13.5C4.5 14.6 5.4 15.5 6.5 15.5H8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+              '</svg>';
+
+          case 'trash':
+            return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M5 7H19M9.5 7V5C9.5 4.4 9.9 4 10.5 4H13.5C14.1 4 14.5 4.4 14.5 5V7M7.5 7L8.2 18.5C8.2 19.3 8.9 20 9.7 20H14.3C15.1 20 15.8 19.3 15.8 18.5L16.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>';
+
+          default:
+            return '';
+        }
+      }
+
+      /*
+       * Botanical Flower SVG Renderer
+       * 4 States: sprout (새싹), bud (봉오리), bloom (활짝 핀 꽃), wilt (시든 봉오리)
+       * 4 Colors: purple (보라), pink (분홍), sky (하늘), apricot (살구)
+       * Shared top-left light source & 2px stroke in 48x48 viewBox (crisp at 20-24px & 88px+)
+       */
+      function renderFlowerSVG(status, colorKey, size, animateBloom) {
+        var t = FLOWER_THEMES[colorKey] || FLOWER_THEMES.pink;
+        var px = size || 24;
+        var stemBase = '#2F9466';
+        var stemLight = '#63C496';
+        var stemStroke = '#1A6342';
+        var dryStem = '#7E786E';
+        var dryLeaf = '#A69F94';
+
+        if (status === 'sprout') {
+          return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+            '<path d="M18 41H30" stroke="' + stemStroke + '" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M24 41V27" stroke="' + stemStroke + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M24 31C15.5 31 9.5 24.8 10.5 16.5C18.5 16.5 23.2 21.8 24 29.5Z" fill="' + stemBase + '" stroke="' + stemStroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M12.5 18.8C16.8 19.2 19.8 21.5 21.8 25.2" stroke="' + stemLight + '" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M24 29.5C24.8 20.8 30.2 14.5 38.2 14.5C39.2 23.5 33.2 29.8 24 29.8Z" fill="' + stemLight + '" stroke="' + stemStroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+            '<circle cx="24" cy="21" r="2.3" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="1.5"/>' +
+            '</svg>';
+        }
+
+        if (status === 'bud') {
+          return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+            '<path d="M24 43V29" stroke="' + stemStroke + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M24 38C18.5 38 15 34.2 15.5 29.5C19.8 29.8 22.8 32.8 24 36.8Z" fill="' + stemBase + '" stroke="' + stemStroke + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<path d="M24 9C16.6 13.4 14.5 21 17 26.8C18.8 29.6 21.3 30.6 24 30.6C26.7 30.6 29.2 29.6 31 26.8C33.5 21 31.4 13.4 24 9Z" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M23.5 11.2C18.6 14.8 17.2 20.6 18.8 25.4C20.5 23.2 21.5 17.4 23.5 11.2Z" fill="' + t.light + '"/>' +
+            '<path d="M24 10C21.5 15.8 21.8 22.6 24 29.8" stroke="' + t.stroke + '" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M17.2 25.5C19.2 28.8 21.5 30.5 24 30.8C26.5 30.5 28.8 28.8 30.8 25.5" stroke="' + stemStroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+
+        if (status === 'wilt') {
+          return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+            '<path d="M15 42H25" stroke="' + dryStem + '" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M19 42C18.2 31 18.5 20 24.5 17.5C28.5 15.8 31.8 18.5 32.8 22.8" stroke="' + dryStem + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M18.8 35.5C14.2 35.8 11.5 38.2 11.8 40.5C15.2 40.5 17.6 38.6 18.8 35.5Z" fill="' + dryLeaf + '" stroke="' + dryStem + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<path d="M32.6 22C27.4 23 25.2 28.2 27.2 33.4C28.8 36.6 32.5 38 36.5 36.8C38.2 31.2 36.8 24.4 32.6 22Z" fill="' + t.wiltFill + '" stroke="' + t.wiltStroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M31.8 23.8C28.8 25.2 27.6 28.6 28.6 32.2C30.2 30.2 31.2 26.8 31.8 23.8Z" fill="' + t.wiltLight + '"/>' +
+            '<path d="M28.5 23.4C31 22 33.6 22.2 35.8 24.6" stroke="' + dryStem + '" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+
+        /* Default: 'bloom' (활짝 핀 꽃) */
+        var animClass = animateBloom ? ' class="svg-bloom-anim"' : '';
+        var petalPath = 'M24 23C18.4 18.2 15.8 10.2 19.8 6.4C22 4.3 26 4.3 28.2 6.4C32.2 10.2 29.6 18.2 24 23Z';
+        var highlightPath = 'M24 20.4C20.3 16.6 18.8 10.8 21.3 8.1C22.6 6.8 24.6 6.8 25.8 8.1C23.8 10.8 23.2 15.4 24 20.4Z';
+
+        return '<svg' + animClass + ' width="' + px + '" height="' + px + '" viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+          '<g class="bloom-whole">' +
+            '<path d="M24 43V32" stroke="' + stemStroke + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M24 39.5C29 39.5 32.5 36.2 32 32C28.2 32.2 25.4 35 24 38.5Z" fill="' + stemLight + '" stroke="' + stemStroke + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<g class="bloom-petals">' +
+              '<g transform="rotate(0 24 23)"><path d="' + petalPath + '" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/><path d="' + highlightPath + '" fill="' + t.light + '"/></g>' +
+              '<g transform="rotate(72 24 23)"><path d="' + petalPath + '" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/><path d="' + highlightPath + '" fill="' + t.light + '"/></g>' +
+              '<g transform="rotate(144 24 23)"><path d="' + petalPath + '" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/></g>' +
+              '<g transform="rotate(216 24 23)"><path d="' + petalPath + '" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/></g>' +
+              '<g transform="rotate(288 24 23)"><path d="' + petalPath + '" fill="' + t.petal + '" stroke="' + t.stroke + '" stroke-width="2" stroke-linejoin="round"/><path d="' + highlightPath + '" fill="' + t.light + '"/></g>' +
+            '</g>' +
+            '<g class="bloom-center">' +
+              '<circle cx="24" cy="23" r="6.2" fill="' + t.center + '" stroke="' + t.centerStroke + '" stroke-width="2"/>' +
+              '<circle cx="22.1" cy="21.1" r="1.7" fill="#FFFDF2"/>' +
+            '</g>' +
+          '</g>' +
+        '</svg>';
+      }
+
+      /* Domain Queries */
+      function getGroupById(groupId) {
+        for (var i = 0; i < state.groups.length; i++) {
+          if (state.groups[i].id === groupId) return state.groups[i];
+        }
+        return null;
+      }
+
+      function getSessionsForDate(dateStr) {
+        var dow = getDowKor(dateStr);
+        var list = [];
+        for (var i = 0; i < state.groups.length; i++) {
+          var g = state.groups[i];
+          if (g.days.indexOf(dow) !== -1) {
+            var key = makeSessionKey(dateStr, g.id);
+            list.push({
+              key: key,
+              dateStr: dateStr,
+              group: g,
+              status: getSessionStatus(dateStr, g)
+            });
+          }
+        }
+        list.sort(function (a, b) {
+          return a.group.startTime.localeCompare(b.group.startTime);
+        });
+        return list;
+      }
+
+      function getSessionStatus(dateStr, group) {
+        var key = makeSessionKey(dateStr, group.id);
+        if (state.records[key]) {
+          return 'bloom';
+        }
+        if (dateStr < TODAY) {
+          return 'wilt';
+        }
+        if (dateStr > TODAY) {
+          return 'sprout';
+        }
+        if (group.endTime <= NOW_TIME) {
+          return 'bud';
+        }
+        return 'sprout';
+      }
+
+      function getOverdueSessions() {
+        /* Scan past days in Dec 2026 before TODAY */
+        var list = [];
+        for (var d = 25; d >= 1; d--) {
+          var ds = formatYMD(2026, 12, d);
+          var sessions = getSessionsForDate(ds);
+          for (var i = 0; i < sessions.length; i++) {
+            if (sessions[i].status === 'wilt') {
+              list.push(sessions[i]);
+            }
+          }
+        }
+        return list;
+      }
+
+      function pickRepresentativeSession(sessions) {
+        if (!sessions || sessions.length === 0) return null;
+        var priority = { wilt: 4, bud: 3, bloom: 2, sprout: 1 };
+        var best = sessions[0];
+        for (var i = 1; i < sessions.length; i++) {
+          if (priority[sessions[i].status] > priority[best.status]) {
+            best = sessions[i];
+          }
+        }
+        return best;
+      }
+
+      /* Draft Management for #write */
+      function ensureDraft(sessionKey) {
+        if (state.drafts[sessionKey]) {
+          return state.drafts[sessionKey];
+        }
+        var parts = splitSessionKey(sessionKey);
+        var group = getGroupById(parts.groupId);
+        if (!group) return null;
+
+        var existing = state.records[sessionKey];
+        var entries = {};
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          if (existing && existing.entries && existing.entries[st]) {
+            var src = existing.entries[st];
+            var clonedBooks = [];
+            for (var b = 0; b < src.books.length; b++) {
+              clonedBooks.push({
+                name: src.books[b].name,
+                start: src.books[b].start,
+                end: src.books[b].end
+              });
+            }
+            entries[st] = {
+              homeworkStatus: src.homeworkStatus,
+              progress: src.progress || '',
+              books: clonedBooks.length ? clonedBooks : [{ name: '쎈', start: '', end: '' }],
+              printHw: src.printHw || '',
+              memo: src.memo || '',
+              extraOpen: Boolean(src.printHw || src.memo)
+            };
+          } else {
+            /* Initially nothing selected for homeworkStatus */
+            entries[st] = {
+              homeworkStatus: null,
+              progress: '',
+              books: [{ name: '쎈', start: '', end: '' }],
+              printHw: '',
+              memo: '',
+              extraOpen: false
+            };
+          }
+        }
+
+        state.drafts[sessionKey] = {
+          dateStr: parts.dateStr,
+          groupId: parts.groupId,
+          entries: entries
+        };
+        return state.drafts[sessionKey];
+      }
+
+      function validateBookRange(book) {
+        var s = (book.start || '').trim();
+        var e = (book.end || '').trim();
+        if (s && e) {
+          var sn = parseInt(s, 10);
+          var en = parseInt(e, 10);
+          if (!isNaN(sn) && !isNaN(en) && en < sn) {
+            return '끝 쪽수(' + en + ')는 시작 쪽수(' + sn + ') 이상이어야 합니다.';
+          }
+        }
+        return '';
+      }
+
+      function isStudentEntryComplete(entry) {
+        if (!entry || !entry.homeworkStatus) return false;
+        if (entry.homeworkStatus === 'absent') return true;
+        for (var i = 0; i < entry.books.length; i++) {
+          if (validateBookRange(entry.books[i])) return false;
+        }
+        return true;
+      }
+
+      function getIncompleteStudentIndex(group, draft) {
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          if (!isStudentEntryComplete(draft.entries[st])) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      /* KakaoTalk Formatted Text Builder (Matches specification verbatim) */
+      function formatJournalText(dateStr, group, entriesMap) {
+        var lines = [];
+        lines.push(formatShortHeaderDate(dateStr) + ' ' + group.name + ' 수업일지');
+
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          var entry = entriesMap[st];
+          var block = [];
+          block.push('[' + st + ']');
+
+          if (!entry || !entry.homeworkStatus) {
+            block.push('(미작성)');
+          } else if (entry.homeworkStatus === 'absent') {
+            block.push('결석');
+          } else {
+            block.push(entry.homeworkStatus === 'done' ? '숙제 O' : '숙제 X');
+
+            var prog = (entry.progress || '').trim();
+            if (prog) {
+              block.push('진도: ' + prog);
+            }
+
+            var hwParts = [];
+            if (entry.books && entry.books.length) {
+              for (var b = 0; b < entry.books.length; b++) {
+                var bk = entry.books[b];
+                var s = (bk.start || '').trim();
+                var e = (bk.end || '').trim();
+                if (s && e) {
+                  hwParts.push(bk.name + ' p.' + s + (s === e ? '' : '~' + e));
+                } else if (s) {
+                  hwParts.push(bk.name + ' p.' + s);
+                } else if (e) {
+                  hwParts.push(bk.name + ' p.' + e);
+                }
+              }
+            }
+            var prt = (entry.printHw || '').trim();
+            if (prt) {
+              hwParts.push(prt);
+            }
+            if (hwParts.length > 0) {
+              block.push('숙제: ' + hwParts.join(', '));
+            }
+
+            var memo = (entry.memo || '').trim();
+            if (memo) {
+              block.push('메모: ' + memo);
+            }
+          }
+
+          lines.push('');
+          lines.push(block.join('\n'));
+        }
+
+        return lines.join('\n');
+      }
+
+      /* Fallback Completed Data when #done is opened directly on fresh load */
+      function getDoneDisplayPayload() {
+        if (state.lastSavedKey && state.records[state.lastSavedKey]) {
+          var rec = state.records[state.lastSavedKey];
+          var grp = getGroupById(rec.groupId);
+          if (grp) {
+            return {
+              key: state.lastSavedKey,
+              dateStr: rec.dateStr,
+              group: grp,
+              entries: rec.entries,
+              isFallback: false
+            };
+          }
+        }
+        var m2 = getGroupById('g-m2') || state.groups[0];
+        return {
+          key: makeSessionKey(TODAY, m2.id),
+          dateStr: TODAY,
+          group: m2,
+          isFallback: true,
+          entries: {
+            '정하준': {
+              homeworkStatus: 'done',
+              progress: '중2-1 일차함수의 그래프',
+              books: [{ name: '쎈', start: '84', end: '89' }],
+              printHw: '',
+              memo: ''
+            },
+            '한소율': {
+              homeworkStatus: 'done',
+              progress: '중2-1 일차함수의 그래프',
+              books: [{ name: '쎈', start: '84', end: '89' }],
+              printHw: '',
+              memo: ''
+            },
+            '최지우': {
+              homeworkStatus: 'absent',
+              progress: '',
+              books: [{ name: '쎈', start: '', end: '' }],
+              printHw: '',
+              memo: ''
+            },
+            '윤서아': {
+              homeworkStatus: 'undone',
+              progress: '중2-1 일차함수의 그래프',
+              books: [{ name: '쎈', start: '80', end: '89' }],
+              printHw: '',
+              memo: ''
+            }
+          }
+        };
+      }
+
+      /* Clipboard Helper with Fallback */
+      function copyTextToClipboard(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone();
+          }).catch(function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          /* silent fallback */
+        }
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      /* Hash Router */
+      function parseHash() {
+        var raw = window.location.hash || '#home';
+        var clean = raw.charAt(0) === '#' ? raw.slice(1) : raw;
+        if (!clean || clean === 'home') {
+          return { screen: 'home' };
+        }
+        if (clean === 'write' || clean.indexOf('write/') === 0) {
+          var segs = clean.split('/');
+          var dateStr = TODAY;
+          var groupId = 'g-m2';
+          if (segs.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(segs[1]) && getGroupById(segs[2])) {
+            dateStr = segs[1];
+            groupId = segs[2];
+          } else if (!getGroupById(groupId) && state.groups.length > 0) {
+            groupId = state.groups[0].id;
+          }
+          return {
+            screen: 'write',
+            sessionKey: makeSessionKey(dateStr, groupId)
+          };
+        }
+        if (clean === 'done') {
+          return { screen: 'done' };
+        }
+        if (clean === 'journal') {
+          return { screen: 'journal' };
+        }
+        if (clean === 'groups') {
+          return { screen: 'groups' };
+        }
+        return { screen: 'home' };
+      }
+
+      function navigateTo(hash) {
+        if (window.location.hash === hash) {
+          renderApp();
+        } else {
+          window.location.hash = hash;
+        }
+      }
+
+      /* Bottom Tab Bar Renderer */
+      function renderTabBar(activeTab) {
+        var tabs = [
+          { id: 'home', href: '#home', label: '오늘', icon: 'tab-today' },
+          { id: 'journal', href: '#journal', label: '일지', icon: 'tab-journal' },
+          { id: 'groups', href: '#groups', label: '반', icon: 'tab-groups' }
+        ];
+        var html = '<nav class="tab-bar" aria-label="주 메뉴"><div class="tab-bar-inner">';
+        for (var i = 0; i < tabs.length; i++) {
+          var t = tabs[i];
+          var isAct = t.id === activeTab;
+          html += '<a href="' + t.href + '" class="tab-item' + (isAct ? ' is-active' : '') + '"' +
+            (isAct ? ' aria-current="page"' : '') + '>' +
+            renderIcon(t.icon, isAct) +
+            '<span class="tab-label">' + t.label + '</span>' +
+            '</a>';
+        }
+        html += '</div></nav>';
+        return html;
+      }
+
+      /* Screen 1: #home (오늘) */
+      function renderHomeScreen() {
+        var todaySessions = getSessionsForDate(TODAY);
+        var overdueSessions = getOverdueSessions();
+
+        var urgentToday = null;
+        for (var i = 0; i < todaySessions.length; i++) {
+          if (todaySessions[i].status === 'bud') {
+            urgentToday = todaySessions[i];
+            break;
+          }
+        }
+
+        /* Weekly Strip: Dec 20 (Sun) ~ Dec 26 (Sat) */
+        var weekHtml = '<div class="week-strip">';
+        for (var wd = 20; wd <= 26; wd++) {
+          var wDate = formatYMD(2026, 12, wd);
+          var wSessions = getSessionsForDate(wDate);
+          var rep = pickRepresentativeSession(wSessions);
+          var isToday = wDate === TODAY;
+          weekHtml += '<button type="button" class="week-cell' + (isToday ? ' is-today' : '') + '" ' +
+            'data-action="jump-cal-date" data-date="' + wDate + '" ' +
+            'aria-label="12월 ' + wd + '일 ' + getDowKor(wDate) + '요일 일지 보기">' +
+            '<span class="week-dow">' + getDowKor(wDate) + '</span>' +
+            '<span class="week-num tabular">' + wd + '</span>' +
+            '<span class="week-flower-slot">' +
+              (rep ? renderFlowerSVG(rep.status, rep.group.color, 20, false) : '<span class="empty-dash"></span>') +
+            '</span>' +
+            '</button>';
+        }
+        weekHtml += '</div>';
+
+        /* Top Priority Action Section: "지금 써야 할 일지가 가장 먼저" */
+        var priorityHtml = '';
+        if (urgentToday) {
+          priorityHtml += '<button type="button" class="priority-box" data-action="open-write" data-key="' + urgentToday.key + '">' +
+            '<div class="priority-left">' +
+              renderFlowerSVG('bud', urgentToday.group.color, 36, false) +
+              '<div class="priority-body">' +
+                '<div class="priority-kicker">지금 쓸 일지 · 방금 끝난 수업</div>' +
+                '<div class="priority-title">' + esc(urgentToday.group.name) + '</div>' +
+                '<div class="priority-meta tabular">' + esc(urgentToday.group.startTime + '~' + urgentToday.group.endTime) + ' · ' + esc(urgentToday.group.students.join(', ')) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+            '</button>';
+        } else {
+          priorityHtml += '<div class="empty-state">' +
+            '<p class="empty-state-title">지금 바로 써야 할 오늘 일지를 모두 마쳤습니다</p>' +
+            '<p class="empty-state-sub">완료한 수업은 아래 목록에서 다시 복사할 수 있습니다.</p>' +
+            '</div>';
+        }
+
+        if (overdueSessions.length > 0) {
+          var firstOver = overdueSessions[0];
+          var pOver = parseYMD(firstOver.dateStr);
+          priorityHtml += '<button type="button" class="overdue-bar" data-action="open-write" data-key="' + firstOver.key + '">' +
+            '<div class="overdue-bar-left">' +
+              renderFlowerSVG('wilt', firstOver.group.color, 28, false) +
+              '<div class="overdue-bar-text">' +
+                '<div class="overdue-bar-title">밀린 일지 ' + overdueSessions.length + '건 · ' + pOver.month + '/' + pOver.day + ' (' + getDowKor(firstOver.dateStr) + ') ' + esc(firstOver.group.name) + '</div>' +
+                '<div class="overdue-bar-sub">' + esc(firstOver.group.students.join(', ')) + ' · 눌러서 바로 작성</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+            '</button>';
+        }
+
+        /* Today's Full Class List */
+        var listHtml = '<div class="flat-list">';
+        for (var j = 0; j < todaySessions.length; j++) {
+          var s = todaySessions[j];
+          var stClass = 'is-' + s.status;
+          var stText = STATUS_LABELS[s.status];
+          if (s.status === 'sprout') {
+            stText = s.group.startTime + ' 수업 전';
+          }
+          var rowAction = s.status === 'bloom' ? 'open-detail' : 'open-write';
+          listHtml += '<button type="button" class="list-row" data-action="' + rowAction + '" data-key="' + s.key + '">' +
+            '<div class="row-left">' +
+              '<span class="row-flower">' + renderFlowerSVG(s.status, s.group.color, 28, false) + '</span>' +
+              '<div class="row-info">' +
+                '<div class="row-title-line">' +
+                  '<span class="row-title">' + esc(s.group.name) + '</span>' +
+                  '<span class="row-time tabular">' + esc(s.group.startTime + '~' + s.group.endTime) + '</span>' +
+                '</div>' +
+                '<div class="row-students">' + esc(s.group.students.join(', ')) + ' (' + s.group.students.length + '명)</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="row-right">' +
+              '<span class="status-text tabular ' + stClass + '">' + esc(stText) + '</span>' +
+              '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+            '</div>' +
+            '</button>';
+        }
+        listHtml += '</div>';
+
+        /* Single Primary Bottom CTA */
+        var ctaHtml = '';
+        if (urgentToday) {
+          ctaHtml = '<button type="button" class="primary-btn" data-action="open-write" data-key="' + urgentToday.key + '">' +
+            esc(urgentToday.group.name) + ' 일지 쓰기' +
+            '</button>';
+        } else if (overdueSessions.length > 0) {
+          ctaHtml = '<button type="button" class="primary-btn" data-action="open-write" data-key="' + overdueSessions[0].key + '">' +
+            '밀린 ' + esc(overdueSessions[0].group.name) + ' 일지 쓰기' +
+            '</button>';
+        } else {
+          ctaHtml = '<button type="button" class="primary-btn" data-action="go-hash" data-hash="#journal">' +
+            '작성한 일지 달력 보기' +
+            '</button>';
+        }
+
+        return '<header class="app-bar">' +
+            '<div class="app-bar-inner">' +
+              '<h1 class="app-title-main tabular">12월 26일 토요일</h1>' +
+              '<span class="app-bar-meta tabular">17:40 현재</span>' +
+            '</div>' +
+          '</header>' +
+          '<main class="app-main">' +
+            '<section class="section" aria-label="지금 할 일">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">지금 쓸 일지</h2>' +
+                (overdueSessions.length > 0
+                  ? '<a href="#journal" class="inline-link">밀린 일지 보기' + renderIcon('chevron-right') + '</a>'
+                  : '') +
+              '</div>' +
+              priorityHtml +
+            '</section>' +
+            '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="이번 주 흐름">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">이번 주</h2>' +
+                '<a href="#journal" class="inline-link">12월 달력' + renderIcon('chevron-right') + '</a>' +
+              '</div>' +
+              weekHtml +
+            '</section>' +
+            '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="오늘 수업 목록">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">오늘 수업</h2>' +
+                '<span class="section-sub tabular">총 ' + todaySessions.length + '건</span>' +
+              '</div>' +
+              listHtml +
+            '</section>' +
+          '</main>' +
+          '<footer class="bottom-dock">' +
+            '<div class="cta-bar">' + ctaHtml + '</div>' +
+            renderTabBar('home') +
+          '</footer>';
+      }
+
+      /* Helper calculations for #write */
+      function isProgressAppliedToAll(group, draft, currentProgress) {
+        var trimmed = (currentProgress || '').trim();
+        if (!trimmed || group.students.length <= 1) return false;
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          if ((draft.entries[st].progress || '').trim() !== trimmed) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function isBooksAppliedToAll(group, draft, currentBooks) {
+        if (!currentBooks || !currentBooks.length || group.students.length <= 1) return false;
+        var hasAnyPage = false;
+        for (var k = 0; k < currentBooks.length; k++) {
+          if ((currentBooks[k].start || '').trim() || (currentBooks[k].end || '').trim()) {
+            hasAnyPage = true;
+            break;
+          }
+        }
+        if (!hasAnyPage) return false;
+        var sig = JSON.stringify(currentBooks);
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          if (JSON.stringify(draft.entries[st].books) !== sig) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function countCompletedStudents(group, draft) {
+        var cnt = 0;
+        for (var i = 0; i < group.students.length; i++) {
+          if (isStudentEntryComplete(draft.entries[group.students[i]])) {
+            cnt++;
+          }
+        }
+        return cnt;
+      }
+
+      function getWritePrimaryButtonConfig(group, draft, activeIdx) {
+        var firstIncomplete = getIncompleteStudentIndex(group, draft);
+        if (firstIncomplete === -1) {
+          return {
+            mode: 'save',
+            label: '일지 저장',
+            targetIndex: -1
+          };
+        }
+        if (activeIdx < group.students.length - 1) {
+          var nextName = group.students[activeIdx + 1];
+          return {
+            mode: 'next',
+            label: '다음 학생 · ' + nextName,
+            targetIndex: activeIdx + 1
+          };
+        }
+        if (firstIncomplete !== activeIdx) {
+          return {
+            mode: 'jump',
+            label: '미작성 학생 · ' + group.students[firstIncomplete],
+            targetIndex: firstIncomplete
+          };
+        }
+        return {
+          mode: 'save',
+          label: '일지 저장',
+          targetIndex: -1
+        };
+      }
+
+      /* Screen 2: #write (일지 쓰기) */
+      function renderWriteScreen(sessionKey) {
+        state.activeWriteKey = sessionKey;
+        var parts = splitSessionKey(sessionKey);
+        var group = getGroupById(parts.groupId) || state.groups[0];
+        var draft = ensureDraft(sessionKey);
+
+        if (state.activeStudentIndex >= group.students.length || state.activeStudentIndex < 0) {
+          state.activeStudentIndex = 0;
+        }
+
+        var studentName = group.students[state.activeStudentIndex];
+        var entry = draft.entries[studentName];
+        var doneCount = countCompletedStudents(group, draft);
+        var curStatus = getSessionStatus(parts.dateStr, group);
+        var errs = state.writeErrors || {};
+
+        /* Student Horizontal Tabs */
+        var tabsHtml = '';
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          var stDone = isStudentEntryComplete(draft.entries[st]);
+          var isAct = i === state.activeStudentIndex;
+          tabsHtml += '<button type="button" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" ' +
+            'class="student-tab' + (isAct ? ' is-active' : '') + (stDone ? ' is-done' : '') + '" ' +
+            'data-action="select-student" data-index="' + i + '">' +
+            (stDone ? renderIcon('check-sm') : '<span class="student-dot" aria-hidden="true"></span>') +
+            '<span>' + esc(st) + '</span>' +
+            '</button>';
+        }
+
+        /* Homework Status 3-Choice */
+        var hwChoices = [
+          { val: 'done', label: '했어요' },
+          { val: 'undone', label: '안 했어요' },
+          { val: 'absent', label: '결석' }
+        ];
+        var hwHtml = '<div class="hw-grid" role="radiogroup" aria-label="' + esc(studentName) + ' 지난 숙제 여부">';
+        for (var h = 0; h < hwChoices.length; h++) {
+          var ch = hwChoices[h];
+          var sel = entry.homeworkStatus === ch.val;
+          hwHtml += '<button type="button" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '" ' +
+            'class="choice-btn' + (sel ? ' is-selected' : '') + '" ' +
+            'data-action="set-hw-status" data-status="' + ch.val + '">' +
+            ch.label +
+            '</button>';
+        }
+        hwHtml += '</div>';
+        if (errs.hwStatus) {
+          hwHtml += '<p class="error-msg" role="alert">' + esc(errs.hwStatus) + '</p>';
+        }
+
+        /* Progress, Textbooks, & Foldable Extra Fields */
+        var detailFormHtml = '';
+        if (entry.homeworkStatus === 'absent') {
+          detailFormHtml = '<div class="absent-notice">' +
+            '<strong>' + esc(studentName) + '</strong> 학생은 결석으로 기록됩니다. 정리된 글에는 이름 아래 <strong>결석</strong>만 표시됩니다.' +
+            '</div>';
+        } else {
+          var progTrim = (entry.progress || '').trim();
+          var allProgApplied = isProgressAppliedToAll(group, draft, entry.progress);
+          var allBooksApplied = isBooksAppliedToAll(group, draft, entry.books);
+          var hasAnyBookInput = false;
+          for (var kb = 0; kb < entry.books.length; kb++) {
+            if ((entry.books[kb].start || '').trim() || (entry.books[kb].end || '').trim()) {
+              hasAnyBookInput = true;
+              break;
+            }
+          }
+
+          /* Books List */
+          var booksHtml = '';
+          for (var b = 0; b < entry.books.length; b++) {
+            var bk = entry.books[b];
+            var bookErr = validateBookRange(bk);
+            var optsHtml = '';
+            var hasInList = false;
+            for (var to = 0; to < TEXTBOOKS.length; to++) {
+              if (TEXTBOOKS[to] === bk.name) hasInList = true;
+              optsHtml += '<option value="' + esc(TEXTBOOKS[to]) + '"' + (TEXTBOOKS[to] === bk.name ? ' selected' : '') + '>' + esc(TEXTBOOKS[to]) + '</option>';
+            }
+            if (!hasInList && bk.name) {
+              optsHtml = '<option value="' + esc(bk.name) + '" selected>' + esc(bk.name) + '</option>' + optsHtml;
+            }
+
+            booksHtml += '<div class="book-item">' +
+              '<div class="book-top-row">' +
+                '<div class="book-top-col">' +
+                  '<label class="sub-label" for="book-name-' + b + '">교재 ' + (entry.books.length > 1 ? (b + 1) : '') + '</label>' +
+                  '<div class="select-wrap">' +
+                    '<select id="book-name-' + b + '" class="select-input" data-field="book-name" data-book-index="' + b + '">' +
+                      optsHtml +
+                    '</select>' +
+                    '<span class="select-arrow">' + renderIcon('chevron-down') + '</span>' +
+                  '</div>' +
+                '</div>' +
+                (entry.books.length > 1
+                  ? '<button type="button" class="remove-book-btn" data-action="remove-book" data-book-index="' + b + '" aria-label="교재 ' + (b + 1) + ' 삭제">' + renderIcon('trash') + '</button>'
+                  : '') +
+              '</div>' +
+              '<div class="page-range-grid">' +
+                '<div>' +
+                  '<label class="sub-label" for="book-start-' + b + '">시작 쪽수</label>' +
+                  '<input id="book-start-' + b + '" type="text" inputmode="numeric" pattern="[0-9]*" ' +
+                    'class="text-input tabular' + (bookErr ? ' has-error' : '') + '" ' +
+                    'placeholder="84" value="' + esc(bk.start) + '" ' +
+                    'data-field="book-start" data-book-index="' + b + '">' +
+                '</div>' +
+                '<span class="range-tilde" aria-hidden="true">~</span>' +
+                '<div>' +
+                  '<label class="sub-label" for="book-end-' + b + '">끝 쪽수</label>' +
+                  '<input id="book-end-' + b + '" type="text" inputmode="numeric" pattern="[0-9]*" ' +
+                    'class="text-input tabular' + (bookErr ? ' has-error' : '') + '" ' +
+                    'placeholder="89" value="' + esc(bk.end) + '" ' +
+                    'data-field="book-end" data-book-index="' + b + '">' +
+                '</div>' +
+              '</div>' +
+              (bookErr ? '<p class="error-msg" role="alert" data-role="book-err-' + b + '">' + esc(bookErr) + '</p>' : '<p class="error-msg" role="alert" data-role="book-err-' + b + '" hidden></p>') +
+            '</div>';
+          }
+
+          /* Foldable Extra Section (Print HW & Memo) */
+          var extraSummary = '프린트 숙제 · 메모';
+          if ((entry.printHw || '').trim() || (entry.memo || '').trim()) {
+            extraSummary += ' (입력됨)';
+          }
+
+          detailFormHtml =
+            '<div class="form-block">' +
+              '<div class="field-head">' +
+                '<label class="field-label" for="progress-input">오늘 진도</label>' +
+              '</div>' +
+              '<input id="progress-input" type="text" class="text-input" ' +
+                'placeholder="예: 중2-1 일차함수의 그래프" value="' + esc(entry.progress) + '" data-field="progress">' +
+              (group.students.length > 1
+                ? '<div class="aux-action-row">' +
+                    '<button type="button" id="btn-apply-progress" class="aux-btn' + (allProgApplied ? ' is-applied' : '') + '" ' +
+                      'data-action="apply-progress-all"' + (!progTrim ? ' disabled' : '') + '>' +
+                      (allProgApplied ? renderIcon('check-sm') + '<span>모든 학생에게 적용됨</span>' : '<span>모든 학생에게 적용</span>') +
+                    '</button>' +
+                  '</div>'
+                : '') +
+            '</div>' +
+            '<div class="form-block">' +
+              '<div class="field-head">' +
+                '<span class="field-label">내준 숙제 범위</span>' +
+              '</div>' +
+              booksHtml +
+              '<div class="aux-action-row">' +
+                '<button type="button" class="aux-btn" data-action="add-book">' +
+                  renderIcon('plus') + '<span>교재 추가</span>' +
+                '</button>' +
+                (group.students.length > 1
+                  ? '<button type="button" id="btn-apply-books" class="aux-btn' + (allBooksApplied ? ' is-applied' : '') + '" ' +
+                      'data-action="apply-books-all"' + (!hasAnyBookInput ? ' disabled' : '') + '>' +
+                      (allBooksApplied ? renderIcon('check-sm') + '<span>숙제 범위 전체 적용됨</span>' : '<span>모든 학생에게 숙제 적용</span>') +
+                    '</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="form-block">' +
+              '<button type="button" class="collapse-btn" data-action="toggle-extra" aria-expanded="' + (entry.extraOpen ? 'true' : 'false') + '">' +
+                '<span>' + esc(extraSummary) + '</span>' +
+                '<span>' + renderIcon(entry.extraOpen ? 'chevron-up' : 'chevron-down') + '</span>' +
+              '</button>' +
+              (entry.extraOpen
+                ? '<div class="collapse-body">' +
+                    '<div>' +
+                      '<label class="sub-label" for="print-hw-input">프린트 숙제</label>' +
+                      '<input id="print-hw-input" type="text" class="text-input" placeholder="예: 일차함수 그래프 프린트 2장" value="' + esc(entry.printHw) + '" data-field="printHw">' +
+                    '</div>' +
+                    '<div>' +
+                      '<label class="sub-label" for="memo-input">메모</label>' +
+                      '<textarea id="memo-input" class="textarea-input" placeholder="예: 기울기와 y절편 부호 실수 점검" data-field="memo">' + esc(entry.memo) + '</textarea>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
+            '</div>';
+        }
+
+        var previewText = formatJournalText(parts.dateStr, group, draft.entries);
+        var btnCfg = getWritePrimaryButtonConfig(group, draft, state.activeStudentIndex);
+
+        return '<header class="app-bar">' +
+            '<div class="app-bar-inner is-sub">' +
+              '<div class="app-bar-left">' +
+                '<button type="button" class="icon-btn no-neg" data-action="nav-back" aria-label="뒤로 가기">' +
+                  renderIcon('back') +
+                '</button>' +
+                renderFlowerSVG(curStatus, group.color, 24, false) +
+                '<h1 class="app-title-sub">' + esc(group.name) + ' <span class="app-bar-meta tabular">' + esc(formatShortHeaderDate(parts.dateStr)) + '</span></h1>' +
+              '</div>' +
+              '<button type="button" class="bar-text-btn" data-action="open-preview-sheet">미리보기</button>' +
+            '</div>' +
+          '</header>' +
+          '<div class="student-bar">' +
+            '<div class="student-bar-head">' +
+              '<span>학생 선택</span>' +
+              '<span id="write-progress-count" class="tabular">작성 ' + doneCount + ' / ' + group.students.length + '명</span>' +
+            '</div>' +
+            '<div class="student-tabs" role="tablist" aria-label="학생 목록">' +
+              tabsHtml +
+            '</div>' +
+          '</div>' +
+          '<main class="app-main">' +
+            '<section class="section" aria-label="' + esc(studentName) + ' 일지 입력">' +
+              '<div class="form-block">' +
+                '<div class="field-head">' +
+                  '<span class="field-label">' + esc(studentName) + ' · 지난 숙제</span>' +
+                '</div>' +
+                hwHtml +
+              '</div>' +
+              detailFormHtml +
+            '</section>' +
+            '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="실시간 미리보기">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">미리보기</h2>' +
+                '<span class="section-sub">저장하면 이대로 정리됩니다</span>' +
+              '</div>' +
+              '<div class="journal-output">' +
+                '<pre id="live-preview-pre" class="journal-pre">' + esc(previewText) + '</pre>' +
+              '</div>' +
+            '</section>' +
+          '</main>' +
+          '<footer class="bottom-dock">' +
+            '<div class="cta-bar no-tabs">' +
+              '<button type="button" id="write-primary-btn" class="primary-btn" data-action="write-primary">' +
+                esc(btnCfg.label) +
+              '</button>' +
+            '</div>' +
+          '</footer>';
+      }
+
+      /* Targeted DOM Refresh inside #write during text input (preserves Korean IME composition & cursor) */
+      function refreshWriteLiveBits() {
+        var sessionKey = state.activeWriteKey;
+        var parts = splitSessionKey(sessionKey);
+        var group = getGroupById(parts.groupId);
+        var draft = state.drafts[sessionKey];
+        if (!group || !draft) return;
+
+        var studentName = group.students[state.activeStudentIndex];
+        var entry = draft.entries[studentName];
+
+        /* Update preview text */
+        var preEl = document.getElementById('live-preview-pre');
+        if (preEl) {
+          preEl.textContent = formatJournalText(parts.dateStr, group, draft.entries);
+        }
+
+        /* Update progress apply button */
+        var applyProgBtn = document.getElementById('btn-apply-progress');
+        if (applyProgBtn) {
+          var progTrim = (entry.progress || '').trim();
+          var allProg = isProgressAppliedToAll(group, draft, entry.progress);
+          applyProgBtn.disabled = !progTrim;
+          applyProgBtn.classList.toggle('is-applied', allProg);
+          applyProgBtn.innerHTML = allProg
+            ? renderIcon('check-sm') + '<span>모든 학생에게 적용됨</span>'
+            : '<span>모든 학생에게 적용</span>';
+        }
+
+        /* Update books apply button */
+        var applyBooksBtn = document.getElementById('btn-apply-books');
+        if (applyBooksBtn) {
+          var hasPages = false;
+          for (var i = 0; i < entry.books.length; i++) {
+            if ((entry.books[i].start || '').trim() || (entry.books[i].end || '').trim()) {
+              hasPages = true;
+              break;
+            }
+          }
+          var allBks = isBooksAppliedToAll(group, draft, entry.books);
+          applyBooksBtn.disabled = !hasPages;
+          applyBooksBtn.classList.toggle('is-applied', allBks);
+          applyBooksBtn.innerHTML = allBks
+            ? renderIcon('check-sm') + '<span>숙제 범위 전체 적용됨</span>'
+            : '<span>모든 학생에게 숙제 적용</span>';
+        }
+
+        /* Validate each book range inline */
+        for (var b = 0; b < entry.books.length; b++) {
+          var errText = validateBookRange(entry.books[b]);
+          var sInp = document.getElementById('book-start-' + b);
+          var eInp = document.getElementById('book-end-' + b);
+          var errEl = document.querySelector('[data-role="book-err-' + b + '"]');
+          if (sInp) sInp.classList.toggle('has-error', Boolean(errText));
+          if (eInp) eInp.classList.toggle('has-error', Boolean(errText));
+          if (errEl) {
+            if (errText) {
+              errEl.textContent = errText;
+              errEl.hidden = false;
+            } else {
+              errEl.textContent = '';
+              errEl.hidden = true;
+            }
+          }
+        }
+
+        /* Update student completion count & primary button text */
+        var doneCount = countCompletedStudents(group, draft);
+        var countEl = document.getElementById('write-progress-count');
+        if (countEl) {
+          countEl.textContent = '작성 ' + doneCount + ' / ' + group.students.length + '명';
+        }
+
+        var tabBtns = document.querySelectorAll('.student-tab');
+        for (var t = 0; t < tabBtns.length; t++) {
+          var stDone = isStudentEntryComplete(draft.entries[group.students[t]]);
+          tabBtns[t].classList.toggle('is-done', stDone);
+          tabBtns[t].innerHTML =
+            (stDone ? renderIcon('check-sm') : '<span class="student-dot" aria-hidden="true"></span>') +
+            '<span>' + esc(group.students[t]) + '</span>';
+        }
+
+        var primBtn = document.getElementById('write-primary-btn');
+        if (primBtn) {
+          var cfg = getWritePrimaryButtonConfig(group, draft, state.activeStudentIndex);
+          primBtn.textContent = cfg.label;
+        }
+      }
+
+      /* Screen 3: #done (저장 직후) */
+      function renderDoneScreen() {
+        var payload = getDoneDisplayPayload();
+        var theme = FLOWER_THEMES[payload.group.color] || FLOWER_THEMES.pink;
+        var formattedText = formatJournalText(payload.dateStr, payload.group, payload.entries);
+        var shouldAnimate = state.justSavedAnimate;
+
+        /* Remaining uncompleted tasks reminder */
+        var remaining = [];
+        var todaySessions = getSessionsForDate(TODAY);
+        for (var i = 0; i < todaySessions.length; i++) {
+          if (todaySessions[i].status === 'bud' && todaySessions[i].key !== payload.key) {
+            remaining.push(todaySessions[i]);
+          }
+        }
+        var overdues = getOverdueSessions();
+        for (var j = 0; j < overdues.length; j++) {
+          if (overdues[j].key !== payload.key) {
+            remaining.push(overdues[j]);
+          }
+        }
+
+        var nextTaskHtml = '';
+        if (remaining.length > 0) {
+          var nxt = remaining[0];
+          nextTaskHtml = '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="남은 미작성 일지">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">남은 작성 대기 일지</h2>' +
+              '</div>' +
+              '<button type="button" class="list-row" data-action="open-write" data-key="' + nxt.key + '">' +
+                '<div class="row-left">' +
+                  '<span class="row-flower">' + renderFlowerSVG(nxt.status, nxt.group.color, 28, false) + '</span>' +
+                  '<div class="row-info">' +
+                    '<div class="row-title-line">' +
+                      '<span class="row-title">' + esc(nxt.group.name) + '</span>' +
+                      '<span class="row-time tabular">' + esc(formatShortHeaderDate(nxt.dateStr)) + '</span>' +
+                    '</div>' +
+                    '<div class="row-students">' + esc(nxt.group.students.join(', ')) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="row-right">' +
+                  '<span class="status-text is-' + nxt.status + '">' + esc(STATUS_LABELS[nxt.status]) + '</span>' +
+                  '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+                '</div>' +
+              '</button>' +
+            '</section>';
+        }
+
+        var editHash = '#write/' + payload.dateStr + '/' + payload.group.id;
+
+        return '<header class="app-bar">' +
+            '<div class="app-bar-inner is-sub">' +
+              '<div class="app-bar-left">' +
+                '<a href="#home" class="icon-btn no-neg" aria-label="오늘 화면으로 돌아가기">' +
+                  renderIcon('back') +
+                '</a>' +
+                '<h1 class="app-title-sub">저장 완료</h1>' +
+              '</div>' +
+              '<a href="' + esc(editHash) + '" class="bar-text-btn">수정</a>' +
+            '</div>' +
+          '</header>' +
+          '<main class="app-main">' +
+            '<div class="bloom-stage">' +
+              '<div class="bloom-flower-wrap">' +
+                renderFlowerSVG('bloom', payload.group.color, 88, shouldAnimate) +
+              '</div>' +
+              '<h2 class="bloom-heading">' + esc(payload.group.name) + ' 꽃이 피었습니다</h2>' +
+              '<p class="bloom-desc tabular">' + esc(formatFullKorDate(payload.dateStr)) + ' · ' + esc(theme.label) + ' 꽃 작성 완료</p>' +
+            '</div>' +
+            '<section class="section" aria-label="정리된 수업일지">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">정리된 글</h2>' +
+                '<span class="section-sub">카카오톡에 그대로 붙여 넣으세요</span>' +
+              '</div>' +
+              '<div class="journal-output">' +
+                '<pre id="done-journal-pre" class="journal-pre">' + esc(formattedText) + '</pre>' +
+              '</div>' +
+              (state.copiedDone
+                ? '<div class="copy-feedback" role="status" aria-live="polite">클립보드에 복사했습니다. 카카오톡 대화창에 붙여 넣으세요.</div>'
+                : '') +
+            '</section>' +
+            nextTaskHtml +
+          '</main>' +
+          '<footer class="bottom-dock">' +
+            '<div class="cta-bar no-tabs">' +
+              '<button type="button" class="primary-btn" data-action="copy-done-text">' +
+                renderIcon(state.copiedDone ? 'check-sm' : 'copy') +
+                '<span>' + (state.copiedDone ? '복사 완료 (다시 복사하기)' : '복사하기') + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</footer>';
+      }
+
+      /* Screen 4: #journal (일지 달력) */
+      function renderJournalScreen() {
+        var year = state.calYear;
+        var month = state.calMonth;
+        var daysInMonth = getDaysInMonth(year, month);
+        var firstDayDow = getDowIndex(formatYMD(year, month, 1));
+
+        var weekdayHtml = '<div class="cal-weekdays">';
+        for (var w = 0; w < 7; w++) {
+          weekdayHtml += '<div class="cal-weekday">' + DOW_NAMES[w] + '</div>';
+        }
+        weekdayHtml += '</div>';
+
+        var gridHtml = '<div class="cal-grid">';
+        for (var b = 0; b < firstDayDow; b++) {
+          gridHtml += '<div class="cal-blank" aria-hidden="true"></div>';
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          var ds = formatYMD(year, month, d);
+          var daySessions = getSessionsForDate(ds);
+          var rep = pickRepresentativeSession(daySessions);
+          var isToday = ds === TODAY;
+          var isSel = ds === state.selectedCalDate;
+          var ariaStatus = rep ? ', ' + rep.group.name + ' ' + STATUS_LABELS[rep.status] : ', 수업 없음';
+
+          gridHtml += '<button type="button" class="cal-cell' +
+            (isToday ? ' is-today' : '') +
+            (isSel ? ' is-selected' : '') + '" ' +
+            'data-action="select-cal-date" data-date="' + ds + '" ' +
+            'aria-pressed="' + (isSel ? 'true' : 'false') + '" ' +
+            'aria-label="' + month + '월 ' + d + '일' + ariaStatus + '">' +
+            '<span class="cal-day-num tabular">' + d + '</span>' +
+            '<span class="cal-flower-wrap">' +
+              (rep ? renderFlowerSVG(rep.status, rep.group.color, 20, false) : '') +
+            '</span>' +
+            '</button>';
+        }
+        gridHtml += '</div>';
+
+        /* Selected Date Sessions */
+        var selSessions = getSessionsForDate(state.selectedCalDate);
+        var selListHtml = '';
+        if (selSessions.length === 0) {
+          selListHtml = '<div class="empty-state">' +
+            '<p class="empty-state-title">배정된 수업이 없는 날입니다</p>' +
+            '<p class="empty-state-sub">꽃이 표시된 날짜를 누르면 그날의 일지를 볼 수 있습니다.</p>' +
+            '</div>';
+        } else {
+          selListHtml = '<div class="flat-list">';
+          for (var s = 0; s < selSessions.length; s++) {
+            var item = selSessions[s];
+            var actionName = item.status === 'bloom' ? 'open-detail' : 'open-write';
+            var stLabel = STATUS_LABELS[item.status];
+            if (item.status === 'sprout' && item.dateStr === TODAY) {
+              stLabel = item.group.startTime + ' 수업 전';
+            }
+            selListHtml += '<button type="button" class="list-row" data-action="' + actionName + '" data-key="' + item.key + '">' +
+              '<div class="row-left">' +
+                '<span class="row-flower">' + renderFlowerSVG(item.status, item.group.color, 28, false) + '</span>' +
+                '<div class="row-info">' +
+                  '<div class="row-title-line">' +
+                    '<span class="row-title">' + esc(item.group.name) + '</span>' +
+                    '<span class="row-time tabular">' + esc(item.group.startTime + '~' + item.group.endTime) + '</span>' +
+                  '</div>' +
+                  '<div class="row-students">' + esc(item.group.students.join(', ')) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row-right">' +
+                '<span class="status-text is-' + item.status + '">' + esc(stLabel) + '</span>' +
+                '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+              '</div>' +
+              '</button>';
+          }
+          selListHtml += '</div>';
+        }
+
+        /* Overdue Sessions List */
+        var overdues = getOverdueSessions();
+        var overdueHtml = '';
+        if (overdues.length === 0) {
+          overdueHtml = '<div class="empty-state">' +
+            '<p class="empty-state-title">밀린 일지가 없습니다</p>' +
+            '<p class="empty-state-sub">지난 수업의 꽃이 모두 활짝 피었습니다.</p>' +
+            '</div>';
+        } else {
+          overdueHtml = '<div class="flat-list">';
+          for (var o = 0; o < overdues.length; o++) {
+            var ov = overdues[o];
+            overdueHtml += '<button type="button" class="list-row" data-action="open-write" data-key="' + ov.key + '">' +
+              '<div class="row-left">' +
+                '<span class="row-flower">' + renderFlowerSVG('wilt', ov.group.color, 28, false) + '</span>' +
+                '<div class="row-info">' +
+                  '<div class="row-title-line">' +
+                    '<span class="row-title">' + esc(ov.group.name) + '</span>' +
+                    '<span class="row-time tabular">' + esc(formatFullKorDate(ov.dateStr)) + '</span>' +
+                  '</div>' +
+                  '<div class="row-students">' + esc(ov.group.students.join(', ')) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row-right">' +
+                '<span class="status-text is-wilt">지금 쓰기</span>' +
+                '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+              '</div>' +
+              '</button>';
+          }
+          overdueHtml += '</div>';
+        }
+
+        /* Single Bottom Primary CTA */
+        var pendingOnSelected = null;
+        var completedOnSelected = null;
+        for (var k = 0; k < selSessions.length; k++) {
+          if (!pendingOnSelected && (selSessions[k].status === 'bud' || selSessions[k].status === 'wilt')) {
+            pendingOnSelected = selSessions[k];
+          }
+          if (!completedOnSelected && selSessions[k].status === 'bloom') {
+            completedOnSelected = selSessions[k];
+          }
+        }
+
+        var ctaBtnHtml = '';
+        if (pendingOnSelected) {
+          ctaBtnHtml = '<button type="button" class="primary-btn" data-action="open-write" data-key="' + pendingOnSelected.key + '">' +
+            esc(pendingOnSelected.group.name) + ' 일지 쓰기' +
+            '</button>';
+        } else if (completedOnSelected) {
+          ctaBtnHtml = '<button type="button" class="primary-btn" data-action="open-detail" data-key="' + completedOnSelected.key + '">' +
+            esc(completedOnSelected.group.name) + ' 일지 보기 · 복사' +
+            '</button>';
+        } else if (overdues.length > 0) {
+          ctaBtnHtml = '<button type="button" class="primary-btn" data-action="open-write" data-key="' + overdues[0].key + '">' +
+            '밀린 ' + esc(overdues[0].group.name) + ' 일지 쓰기' +
+            '</button>';
+        } else if (selSessions.length > 0) {
+          ctaBtnHtml = '<button type="button" class="primary-btn" data-action="open-write" data-key="' + selSessions[0].key + '">' +
+            esc(selSessions[0].group.name) + ' 일지 미리 쓰기' +
+            '</button>';
+        } else {
+          ctaBtnHtml = '<button type="button" class="primary-btn" disabled>선택한 날에 수업이 없습니다</button>';
+        }
+
+        var isOnTodayView = (year === 2026 && month === 12 && state.selectedCalDate === TODAY);
+
+        return '<header class="app-bar">' +
+            '<div class="app-bar-inner">' +
+              '<h1 class="app-title-main">일지</h1>' +
+              '<button type="button" class="bar-text-btn" data-action="cal-go-today"' + (isOnTodayView ? ' disabled' : '') + '>오늘로 이동</button>' +
+            '</div>' +
+          '</header>' +
+          '<main class="app-main">' +
+            '<section class="section" aria-label="월별 꽃 달력">' +
+              '<div class="cal-toolbar">' +
+                '<h2 class="cal-month-label tabular">' + year + '년 ' + month + '월</h2>' +
+                '<div class="cal-nav-group">' +
+                  '<button type="button" class="cal-nav-btn" data-action="cal-prev-month" aria-label="이전 달">' +
+                    renderIcon('chevron-left') +
+                  '</button>' +
+                  '<button type="button" class="cal-nav-btn" data-action="cal-next-month" aria-label="다음 달">' +
+                    renderIcon('chevron-right') +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              weekdayHtml +
+              gridHtml +
+              '<div class="cal-legend" aria-label="꽃 상태 안내">' +
+                '<span class="legend-item">' + renderFlowerSVG('sprout', 'sky', 18, false) + '<span>새싹(수업 전)</span></span>' +
+                '<span class="legend-item">' + renderFlowerSVG('bud', 'pink', 18, false) + '<span>봉오리(미작성)</span></span>' +
+                '<span class="legend-item">' + renderFlowerSVG('bloom', 'purple', 18, false) + '<span>꽃(완료)</span></span>' +
+                '<span class="legend-item">' + renderFlowerSVG('wilt', 'apricot', 18, false) + '<span>시듦(밀림)</span></span>' +
+              '</div>' +
+            '</section>' +
+            '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="선택한 날짜 일지">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title tabular">' + esc(formatFullKorDate(state.selectedCalDate)) + '</h2>' +
+                '<span class="section-sub tabular">' + selSessions.length + '건</span>' +
+              '</div>' +
+              selListHtml +
+            '</section>' +
+            '<div class="section-divider"></div>' +
+            '<section class="section" aria-label="밀린 일지">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">밀린 일지</h2>' +
+                '<span class="section-sub tabular">' + overdues.length + '건</span>' +
+              '</div>' +
+              overdueHtml +
+            '</section>' +
+          '</main>' +
+          '<footer class="bottom-dock">' +
+            '<div class="cta-bar">' + ctaBtnHtml + '</div>' +
+            renderTabBar('journal') +
+          '</footer>';
+      }
+
+      /* Screen 5: #groups (반 관리) */
+      function renderGroupsScreen() {
+        var totalStudents = 0;
+        for (var i = 0; i < state.groups.length; i++) {
+          totalStudents += state.groups[i].students.length;
+        }
+
+        var listHtml = '<div class="flat-list">';
+        for (var g = 0; g < state.groups.length; g++) {
+          var grp = state.groups[g];
+          var theme = FLOWER_THEMES[grp.color] || FLOWER_THEMES.purple;
+          listHtml += '<button type="button" class="list-row" data-action="open-edit-group" data-group-id="' + grp.id + '">' +
+            '<div class="row-left">' +
+              '<span class="row-flower">' + renderFlowerSVG('bloom', grp.color, 30, false) + '</span>' +
+              '<div class="row-info">' +
+                '<div class="row-title-line">' +
+                  '<span class="row-title">' + esc(grp.name) + '</span>' +
+                  '<span class="row-time">' + esc(theme.label) + ' 꽃 · 학생 ' + grp.students.length + '명</span>' +
+                '</div>' +
+                '<div class="row-time tabular" style="margin-top:2px;">' + esc(grp.days.join('·')) + ' · ' + esc(grp.startTime + '~' + grp.endTime) + '</div>' +
+                '<div class="row-students">' + esc(grp.students.join(', ')) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="row-right">' +
+              '<span class="chevron">' + renderIcon('chevron-right') + '</span>' +
+            '</div>' +
+            '</button>';
+        }
+        listHtml += '</div>';
+
+        return '<header class="app-bar">' +
+            '<div class="app-bar-inner">' +
+              '<h1 class="app-title-main">반</h1>' +
+              '<span class="app-bar-meta tabular">' + state.groups.length + '개 반 · 학생 ' + totalStudents + '명</span>' +
+            '</div>' +
+          '</header>' +
+          '<main class="app-main">' +
+            '<section class="section" aria-label="전체 반 목록">' +
+              '<div class="section-head">' +
+                '<h2 class="section-title">수업 중인 반</h2>' +
+                '<span class="section-sub">눌러서 정보 수정</span>' +
+              '</div>' +
+              listHtml +
+            '</section>' +
+          '</main>' +
+          '<footer class="bottom-dock">' +
+            '<div class="cta-bar">' +
+              '<button type="button" class="primary-btn" data-action="open-add-group">' +
+                renderIcon('plus') +
+                '<span>반 추가</span>' +
+              '</button>' +
+            '</div>' +
+            renderTabBar('groups') +
+          '</footer>';
+      }
+
+      /* Bottom Sheet Rendering & Focus Management */
+      var lastFocusedTrigger = null;
+
+      function openSheet(sheetObj, triggerEl) {
+        lastFocusedTrigger = triggerEl || document.activeElement;
+        state.sheet = sheetObj;
+        renderSheet();
+        var sheetRoot = document.getElementById('sheet-root');
+        var firstInput = sheetRoot.querySelector('input, button[data-sheet-initial], button.icon-btn');
+        if (firstInput) {
+          firstInput.focus();
+        }
+      }
+
+      function closeSheet() {
+        if (!state.sheet) return;
+        state.sheet = null;
+        renderSheet();
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+          lastFocusedTrigger.focus();
+        }
+        lastFocusedTrigger = null;
+      }
+
+      function renderSheet() {
+        var root = document.getElementById('sheet-root');
+        var appEl = document.getElementById('app');
+        if (!state.sheet) {
+          root.innerHTML = '';
+          appEl.removeAttribute('aria-hidden');
+          return;
+        }
+        appEl.setAttribute('aria-hidden', 'true');
+
+        var sh = state.sheet;
+        var title = '';
+        var bodyHtml = '';
+        var footerHtml = '';
+
+        if (sh.type === 'preview') {
+          var parts = splitSessionKey(sh.sessionKey);
+          var group = getGroupById(parts.groupId);
+          var draft = ensureDraft(sh.sessionKey);
+          var text = formatJournalText(parts.dateStr, group, draft.entries);
+          title = group.name + ' 일지 미리보기';
+          bodyHtml = '<div class="journal-output">' +
+            '<pre class="journal-pre">' + esc(text) + '</pre>' +
+            '</div>';
+          footerHtml = '<button type="button" class="primary-btn" data-action="close-sheet" data-sheet-initial="1">닫기</button>';
+        } else if (sh.type === 'detail') {
+          var dParts = splitSessionKey(sh.sessionKey);
+          var dGroup = getGroupById(dParts.groupId);
+          var rec = state.records[sh.sessionKey];
+          var dText = rec ? formatJournalText(dParts.dateStr, dGroup, rec.entries) : '';
+          title = formatShortHeaderDate(dParts.dateStr) + ' ' + dGroup.name;
+          bodyHtml = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">' +
+              renderFlowerSVG('bloom', dGroup.color, 32, false) +
+              '<div>' +
+                '<div style="font-size:15px;font-weight:700;">작성 완료된 일지</div>' +
+                '<div class="tabular" style="font-size:13px;color:var(--text-sub);">' + esc(dGroup.startTime + '~' + dGroup.endTime) + ' · ' + esc(dGroup.students.join(', ')) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="journal-output">' +
+              '<pre class="journal-pre">' + esc(dText) + '</pre>' +
+            '</div>' +
+            (sh.copied
+              ? '<div class="copy-feedback" role="status" aria-live="polite">클립보드에 복사했습니다.</div>'
+              : '');
+          footerHtml = '<div class="sheet-sec-actions">' +
+              '<button type="button" class="secondary-btn" data-action="edit-from-sheet" data-key="' + sh.sessionKey + '">일지 수정</button>' +
+            '</div>' +
+            '<button type="button" class="primary-btn" data-action="copy-sheet-text" data-key="' + sh.sessionKey + '" data-sheet-initial="1">' +
+              renderIcon(sh.copied ? 'check-sm' : 'copy') +
+              '<span>' + (sh.copied ? '복사 완료' : '복사하기') + '</span>' +
+            '</button>';
+        } else if (sh.type === 'groupForm') {
+          var fd = sh.form;
+          title = fd.id ? '반 정보 수정' : '반 추가';
+
+          var dowHtml = '<div class="dow-picker" role="group" aria-label="수업 요일 선택">';
+          for (var d = 0; d < SELECTABLE_DOWS.length; d++) {
+            var dw = SELECTABLE_DOWS[d];
+            var on = fd.days.indexOf(dw) !== -1;
+            dowHtml += '<button type="button" class="dow-btn' + (on ? ' is-selected' : '') + '" ' +
+              'aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+              'data-action="toggle-form-dow" data-dow="' + dw + '">' + dw + '</button>';
+          }
+          dowHtml += '</div>';
+
+          var colorKeys = ['purple', 'pink', 'sky', 'apricot'];
+          var colorHtml = '<div class="color-picker-grid" role="radiogroup" aria-label="꽃 색 선택">';
+          for (var c = 0; c < colorKeys.length; c++) {
+            var ck = colorKeys[c];
+            var cSel = fd.color === ck;
+            colorHtml += '<button type="button" role="radio" aria-checked="' + (cSel ? 'true' : 'false') + '" ' +
+              'class="color-opt-btn' + (cSel ? ' is-selected' : '') + '" ' +
+              'data-action="set-form-color" data-color="' + ck + '">' +
+              renderFlowerSVG('bloom', ck, 24, false) +
+              '<span>' + FLOWER_THEMES[ck].label + '</span>' +
+              '</button>';
+          }
+          colorHtml += '</div>';
+
+          var chipsHtml = '';
+          if (fd.students.length > 0) {
+            chipsHtml = '<div class="student-edit-list">';
+            for (var s = 0; s < fd.students.length; s++) {
+              chipsHtml += '<span class="student-chip-item">' +
+                '<span>' + esc(fd.students[s]) + '</span>' +
+                '<button type="button" class="chip-del-btn" data-action="remove-form-student" data-idx="' + s + '" aria-label="' + esc(fd.students[s]) + ' 삭제">' +
+                  renderIcon('close') +
+                '</button>' +
+                '</span>';
+            }
+            chipsHtml += '</div>';
+          }
+
+          var isFormValid = fd.name.trim().length > 0 &&
+            fd.days.length > 0 &&
+            fd.students.length >= 1 &&
+            fd.students.length <= 8 &&
+            /^\d{2}:\d{2}$/.test(fd.startTime.trim()) &&
+            /^\d{2}:\d{2}$/.test(fd.endTime.trim());
+
+          bodyHtml =
+            '<div class="form-block">' +
+              '<label class="field-label" for="gf-name" style="margin-bottom:8px;">반 이름</label>' +
+              '<input id="gf-name" type="text" class="text-input" placeholder="예: 중1 심화" value="' + esc(fd.name) + '" data-gfield="name">' +
+            '</div>' +
+            '<div class="form-block">' +
+              '<span class="field-label" style="margin-bottom:8px;">수업 요일</span>' +
+              dowHtml +
+            '</div>' +
+            '<div class="form-block">' +
+              '<div class="page-range-grid">' +
+                '<div>' +
+                  '<label class="sub-label" for="gf-start">시작 시각</label>' +
+                  '<input id="gf-start" type="text" class="text-input tabular" placeholder="17:30" value="' + esc(fd.startTime) + '" data-gfield="startTime">' +
+                '</div>' +
+                '<span class="range-tilde" aria-hidden="true">~</span>' +
+                '<div>' +
+                  '<label class="sub-label" for="gf-end">종료 시각</label>' +
+                  '<input id="gf-end" type="text" class="text-input tabular" placeholder="19:00" value="' + esc(fd.endTime) + '" data-gfield="endTime">' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="form-block">' +
+              '<span class="field-label" style="margin-bottom:8px;">반 꽃 색</span>' +
+              colorHtml +
+            '</div>' +
+            '<div class="form-block">' +
+              '<div class="field-head">' +
+                '<label class="field-label" for="gf-student-input">학생 명단 (1~8명)</label>' +
+                '<span id="gf-student-count" class="section-sub tabular">' + fd.students.length + ' / 8명</span>' +
+              '</div>' +
+              '<div class="student-add-row">' +
+                '<input id="gf-student-input" type="text" class="text-input" placeholder="이름 입력 (쉼표로 여러 명 가능)" value="' + esc(fd.pendingStudent) + '" data-gfield="pendingStudent"' + (fd.students.length >= 8 ? ' disabled' : '') + '>' +
+                '<button type="button" id="gf-add-student-btn" class="student-add-btn" data-action="add-form-student"' + (fd.students.length >= 8 ? ' disabled' : '') + '>추가</button>' +
+              '</div>' +
+              '<p class="field-hint">쉼표(,)로 구분하면 최대 8명까지 한 번에 등록됩니다.</p>' +
+              chipsHtml +
+              (sh.error ? '<p class="error-msg" role="alert">' + esc(sh.error) + '</p>' : '') +
+            '</div>';
+
+          footerHtml =
+            (fd.id
+              ? '<div class="sheet-sec-actions">' +
+                  '<button type="button" class="secondary-btn" data-action="write-today-group" data-group-id="' + fd.id + '">오늘 일지 쓰기</button>' +
+                '</div>'
+              : '') +
+            '<button type="button" id="gf-save-btn" class="primary-btn" data-action="save-group-form"' + (!isFormValid ? ' disabled' : '') + '>' +
+              (fd.id ? '변경사항 저장' : '반 저장') +
+            '</button>';
+        }
+
+        root.innerHTML =
+          '<div class="sheet-layer">' +
+            '<div class="sheet-backdrop" data-action="close-sheet" aria-hidden="true"></div>' +
+            '<section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-dialog-title">' +
+              '<header class="sheet-header">' +
+                '<h2 id="sheet-dialog-title" class="sheet-title">' + esc(title) + '</h2>' +
+                '<button type="button" class="icon-btn no-neg" data-action="close-sheet" aria-label="닫기">' +
+                  renderIcon('close') +
+                '</button>' +
+              '</header>' +
+              '<div class="sheet-body">' + bodyHtml + '</div>' +
+              '<footer class="sheet-footer">' + footerHtml + '</footer>' +
+            '</section>' +
+          '</div>';
+      }
+
+      function refreshGroupFormSaveButton() {
+        if (!state.sheet || state.sheet.type !== 'groupForm') return;
+        var fd = state.sheet.form;
+        var btn = document.getElementById('gf-save-btn');
+        if (!btn) return;
+        var valid = fd.name.trim().length > 0 &&
+          fd.days.length > 0 &&
+          fd.students.length >= 1 &&
+          fd.students.length <= 8 &&
+          /^\d{2}:\d{2}$/.test(fd.startTime.trim()) &&
+          /^\d{2}:\d{2}$/.test(fd.endTime.trim());
+        btn.disabled = !valid;
+      }
+
+      /* Top-Level Render */
+      var lastRenderedScreen = null;
+
+      function renderApp() {
+        var route = parseHash();
+        var appEl = document.getElementById('app');
+
+        if (route.screen === 'done' && lastRenderedScreen !== 'done') {
+          state.justSavedAnimate = true;
+        }
+
+        if (route.screen === 'write') {
+          if (state.activeWriteKey !== route.sessionKey) {
+            state.activeWriteKey = route.sessionKey;
+            state.activeStudentIndex = 0;
+            state.writeErrors = {};
+          }
+          appEl.innerHTML = renderWriteScreen(route.sessionKey);
+          scrollActiveStudentTabIntoView();
+        } else if (route.screen === 'done') {
+          appEl.innerHTML = renderDoneScreen();
+          state.justSavedAnimate = false;
+        } else if (route.screen === 'journal') {
+          appEl.innerHTML = renderJournalScreen();
+        } else if (route.screen === 'groups') {
+          appEl.innerHTML = renderGroupsScreen();
+        } else {
+          appEl.innerHTML = renderHomeScreen();
+        }
+
+        lastRenderedScreen = route.screen;
+      }
+
+      function scrollActiveStudentTabIntoView() {
+        var activeTab = document.querySelector('.student-tab.is-active');
+        if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+          activeTab.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+      }
+
+      /* Save Journal Action from #write */
+      function attemptSaveJournal() {
+        var key = state.activeWriteKey;
+        var parts = splitSessionKey(key);
+        var group = getGroupById(parts.groupId);
+        var draft = ensureDraft(key);
+        if (!group || !draft) return;
+
+        /* Verify every student has homeworkStatus & valid page ranges */
+        for (var i = 0; i < group.students.length; i++) {
+          var st = group.students[i];
+          var ent = draft.entries[st];
+          if (!ent.homeworkStatus) {
+            state.activeStudentIndex = i;
+            state.writeErrors = { hwStatus: st + ' 학생의 숙제 여부를 선택해 주세요.' };
+            renderApp();
+            return;
+          }
+          if (ent.homeworkStatus !== 'absent') {
+            for (var b = 0; b < ent.books.length; b++) {
+              var rangeErr = validateBookRange(ent.books[b]);
+              if (rangeErr) {
+                state.activeStudentIndex = i;
+                state.writeErrors = {};
+                renderApp();
+                return;
+              }
+            }
+          }
+        }
+
+        /* Deep copy entries into state.records */
+        var savedEntries = {};
+        for (var s = 0; s < group.students.length; s++) {
+          var sName = group.students[s];
+          var src = draft.entries[sName];
+          var bList = [];
+          for (var k = 0; k < src.books.length; k++) {
+            bList.push({
+              name: src.books[k].name,
+              start: (src.books[k].start || '').trim(),
+              end: (src.books[k].end || '').trim()
+            });
+          }
+          savedEntries[sName] = {
+            homeworkStatus: src.homeworkStatus,
+            progress: (src.progress || '').trim(),
+            books: bList,
+            printHw: (src.printHw || '').trim(),
+            memo: (src.memo || '').trim()
+          };
+        }
+
+        state.records[key] = {
+          dateStr: parts.dateStr,
+          groupId: group.id,
+          entries: savedEntries
+        };
+        state.lastSavedKey = key;
+        state.copiedDone = false;
+        state.justSavedAnimate = true;
+        state.writeErrors = {};
+        navigateTo('#done');
+      }
+
+      /* Add Pending Student(s) in Group Form Sheet */
+      function addStudentsFromInput() {
+        if (!state.sheet || state.sheet.type !== 'groupForm') return;
+        var fd = state.sheet.form;
+        var raw = (fd.pendingStudent || '').trim();
+        if (!raw) return;
+
+        var tokens = raw.split(',');
+        var err = '';
+        for (var i = 0; i < tokens.length; i++) {
+          var nm = tokens[i].trim();
+          if (!nm) continue;
+          if (fd.students.length >= 8) {
+            err = '학생은 한 반에 최대 8명까지 등록할 수 있습니다.';
+            break;
+          }
+          if (fd.students.indexOf(nm) === -1) {
+            fd.students.push(nm);
+          }
+        }
+        fd.pendingStudent = '';
+        state.sheet.error = err;
+        renderSheet();
+        var inp = document.getElementById('gf-student-input');
+        if (inp && !inp.disabled) inp.focus();
+      }
+
+      /* Event Delegation: Clicks */
+      document.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        var action = target.getAttribute('data-action');
+
+        if (action === 'close-sheet') {
+          closeSheet();
+          return;
+        }
+
+        if (action === 'go-hash') {
+          navigateTo(target.getAttribute('data-hash') || '#home');
+          return;
+        }
+
+        if (action === 'nav-back') {
+          if (window.history.length > 1) {
+            navigateTo('#home');
+          } else {
+            navigateTo('#home');
+          }
+          return;
+        }
+
+        if (action === 'open-write') {
+          var key = target.getAttribute('data-key');
+          var parts = splitSessionKey(key);
+          closeSheet();
+          state.activeWriteKey = key;
+          state.activeStudentIndex = 0;
+          state.writeErrors = {};
+          if (parts.dateStr === TODAY && parts.groupId === 'g-m2') {
+            navigateTo('#write');
+          } else {
+            navigateTo('#write/' + parts.dateStr + '/' + parts.groupId);
+          }
+          return;
+        }
+
+        if (action === 'open-detail') {
+          var dKey = target.getAttribute('data-key');
+          openSheet({ type: 'detail', sessionKey: dKey, copied: false }, target);
+          return;
+        }
+
+        if (action === 'edit-from-sheet') {
+          var eKey = target.getAttribute('data-key');
+          var eParts = splitSessionKey(eKey);
+          closeSheet();
+          state.activeWriteKey = eKey;
+          state.activeStudentIndex = 0;
+          state.writeErrors = {};
+          navigateTo('#write/' + eParts.dateStr + '/' + eParts.groupId);
+          return;
+        }
+
+        if (action === 'copy-sheet-text') {
+          var cKey = target.getAttribute('data-key');
+          var cParts = splitSessionKey(cKey);
+          var cGrp = getGroupById(cParts.groupId);
+          var cRec = state.records[cKey];
+          if (cGrp && cRec) {
+            var txt = formatJournalText(cParts.dateStr, cGrp, cRec.entries);
+            copyTextToClipboard(txt, function () {
+              if (state.sheet && state.sheet.type === 'detail') {
+                state.sheet.copied = true;
+                renderSheet();
+              }
+            });
+          }
+          return;
+        }
+
+        if (action === 'jump-cal-date') {
+          var jDate = target.getAttribute('data-date');
+          var jp = parseYMD(jDate);
+          state.calYear = jp.year;
+          state.calMonth = jp.month;
+          state.selectedCalDate = jDate;
+          navigateTo('#journal');
+          return;
+        }
+
+        if (action === 'select-cal-date') {
+          state.selectedCalDate = target.getAttribute('data-date');
+          renderApp();
+          return;
+        }
+
+        if (action === 'cal-prev-month') {
+          state.calMonth -= 1;
+          if (state.calMonth < 1) {
+            state.calMonth = 12;
+            state.calYear -= 1;
+          }
+          state.selectedCalDate = formatYMD(state.calYear, state.calMonth, 1);
+          renderApp();
+          return;
+        }
+
+        if (action === 'cal-next-month') {
+          state.calMonth += 1;
+          if (state.calMonth > 12) {
+            state.calMonth = 1;
+            state.calYear += 1;
+          }
+          state.selectedCalDate = formatYMD(state.calYear, state.calMonth, 1);
+          renderApp();
+          return;
+        }
+
+        if (action === 'cal-go-today') {
+          state.calYear = 2026;
+          state.calMonth = 12;
+          state.selectedCalDate = TODAY;
+          renderApp();
+          return;
+        }
+
+        /* #write Actions */
+        if (action === 'select-student') {
+          var idx = parseInt(target.getAttribute('data-index'), 10);
+          state.activeStudentIndex = idx;
+          state.writeErrors = {};
+          renderApp();
+          return;
+        }
+
+        if (action === 'set-hw-status') {
+          var statusVal = target.getAttribute('data-status');
+          var wParts = splitSessionKey(state.activeWriteKey);
+          var wGroup = getGroupById(wParts.groupId);
+          var wDraft = ensureDraft(state.activeWriteKey);
+          var stName = wGroup.students[state.activeStudentIndex];
+          wDraft.entries[stName].homeworkStatus = statusVal;
+          state.writeErrors = {};
+          renderApp();
+          return;
+        }
+
+        if (action === 'apply-progress-all') {
+          var pParts = splitSessionKey(state.activeWriteKey);
+          var pGroup = getGroupById(pParts.groupId);
+          var pDraft = ensureDraft(state.activeWriteKey);
+          var curSt = pGroup.students[state.activeStudentIndex];
+          var val = pDraft.entries[curSt].progress;
+          for (var i = 0; i < pGroup.students.length; i++) {
+            pDraft.entries[pGroup.students[i]].progress = val;
+          }
+          refreshWriteLiveBits();
+          return;
+        }
+
+        if (action === 'apply-books-all') {
+          var bParts = splitSessionKey(state.activeWriteKey);
+          var bGroup = getGroupById(bParts.groupId);
+          var bDraft = ensureDraft(state.activeWriteKey);
+          var srcSt = bGroup.students[state.activeStudentIndex];
+          var srcBooks = bDraft.entries[srcSt].books;
+          for (var bi = 0; bi < bGroup.students.length; bi++) {
+            var targetSt = bGroup.students[bi];
+            var copyBooks = [];
+            for (var bk = 0; bk < srcBooks.length; bk++) {
+              copyBooks.push({
+                name: srcBooks[bk].name,
+                start: srcBooks[bk].start,
+                end: srcBooks[bk].end
+              });
+            }
+            bDraft.entries[targetSt].books = copyBooks;
+          }
+          refreshWriteLiveBits();
+          return;
+        }
+
+        if (action === 'add-book') {
+          var abParts = splitSessionKey(state.activeWriteKey);
+          var abGroup = getGroupById(abParts.groupId);
+          var abDraft = ensureDraft(state.activeWriteKey);
+          var abSt = abGroup.students[state.activeStudentIndex];
+          var usedCount = abDraft.entries[abSt].books.length;
+          var nextBook = TEXTBOOKS[usedCount % TEXTBOOKS.length] || '쎈';
+          abDraft.entries[abSt].books.push({ name: nextBook, start: '', end: '' });
+          renderApp();
+          return;
+        }
+
+        if (action === 'remove-book') {
+          var rbIdx = parseInt(target.getAttribute('data-book-index'), 10);
+          var rbParts = splitSessionKey(state.activeWriteKey);
+          var rbGroup = getGroupById(rbParts.groupId);
+          var rbDraft = ensureDraft(state.activeWriteKey);
+          var rbSt = rbGroup.students[state.activeStudentIndex];
+          if (rbDraft.entries[rbSt].books.length > 1) {
+            rbDraft.entries[rbSt].books.splice(rbIdx, 1);
+            renderApp();
+          }
+          return;
+        }
+
+        if (action === 'toggle-extra') {
+          var teParts = splitSessionKey(state.activeWriteKey);
+          var teGroup = getGroupById(teParts.groupId);
+          var teDraft = ensureDraft(state.activeWriteKey);
+          var teSt = teGroup.students[state.activeStudentIndex];
+          teDraft.entries[teSt].extraOpen = !teDraft.entries[teSt].extraOpen;
+          renderApp();
+          return;
+        }
+
+        if (action === 'open-preview-sheet') {
+          openSheet({ type: 'preview', sessionKey: state.activeWriteKey }, target);
+          return;
+        }
+
+        if (action === 'write-primary') {
+          var wpParts = splitSessionKey(state.activeWriteKey);
+          var wpGroup = getGroupById(wpParts.groupId);
+          var wpDraft = ensureDraft(state.activeWriteKey);
+          var curStudent = wpGroup.students[state.activeStudentIndex];
+          var curEntry = wpDraft.entries[curStudent];
+
+          /* Validate current student first */
+          if (!curEntry.homeworkStatus) {
+            state.writeErrors = { hwStatus: curStudent + ' 학생의 숙제 여부를 선택해 주세요.' };
+            renderApp();
+            return;
+          }
+          if (curEntry.homeworkStatus !== 'absent') {
+            for (var v = 0; v < curEntry.books.length; v++) {
+              if (validateBookRange(curEntry.books[v])) {
+                refreshWriteLiveBits();
+                return;
+              }
+            }
+          }
+
+          var cfg = getWritePrimaryButtonConfig(wpGroup, wpDraft, state.activeStudentIndex);
+          if (cfg.mode === 'next' || cfg.mode === 'jump') {
+            state.activeStudentIndex = cfg.targetIndex;
+            state.writeErrors = {};
+            renderApp();
+            var mainEl = document.querySelector('.app-main');
+            if (mainEl) mainEl.scrollTop = 0;
+          } else {
+            attemptSaveJournal();
+          }
+          return;
+        }
+
+        /* #done Copy */
+        if (action === 'copy-done-text') {
+          var payload = getDoneDisplayPayload();
+          var outText = formatJournalText(payload.dateStr, payload.group, payload.entries);
+          copyTextToClipboard(outText, function () {
+            state.copiedDone = true;
+            state.justSavedAnimate = false;
+            renderApp();
+          });
+          return;
+        }
+
+        /* #groups Add / Edit Sheet */
+        if (action === 'open-add-group') {
+          openSheet({
+            type: 'groupForm',
+            error: '',
+            form: {
+              id: null,
+              name: '',
+              days: ['토'],
+              startTime: '17:30',
+              endTime: '19:00',
+              color: 'purple',
+              students: [],
+              pendingStudent: ''
+            }
+          }, target);
+          return;
+        }
+
+        if (action === 'open-edit-group') {
+          var gid = target.getAttribute('data-group-id');
+          var grpObj = getGroupById(gid);
+          if (!grpObj) return;
+          openSheet({
+            type: 'groupForm',
+            error: '',
+            form: {
+              id: grpObj.id,
+              name: grpObj.name,
+              days: grpObj.days.slice(),
+              startTime: grpObj.startTime,
+              endTime: grpObj.endTime,
+              color: grpObj.color,
+              students: grpObj.students.slice(),
+              pendingStudent: ''
+            }
+          }, target);
+          return;
+        }
+
+        if (action === 'toggle-form-dow') {
+          if (!state.sheet || state.sheet.type !== 'groupForm') return;
+          var dow = target.getAttribute('data-dow');
+          var arr = state.sheet.form.days;
+          var pos = arr.indexOf(dow);
+          if (pos === -1) {
+            arr.push(dow);
+            arr.sort(function (a, b) {
+              return SELECTABLE_DOWS.indexOf(a) - SELECTABLE_DOWS.indexOf(b);
+            });
+          } else {
+            arr.splice(pos, 1);
+          }
+          renderSheet();
+          return;
+        }
+
+        if (action === 'set-form-color') {
+          if (!state.sheet || state.sheet.type !== 'groupForm') return;
+          state.sheet.form.color = target.getAttribute('data-color');
+          renderSheet();
+          return;
+        }
+
+        if (action === 'add-form-student') {
+          addStudentsFromInput();
+          return;
+        }
+
+        if (action === 'remove-form-student') {
+          if (!state.sheet || state.sheet.type !== 'groupForm') return;
+          var sIdx = parseInt(target.getAttribute('data-idx'), 10);
+          state.sheet.form.students.splice(sIdx, 1);
+          state.sheet.error = '';
+          renderSheet();
+          return;
+        }
+
+        if (action === 'write-today-group') {
+          var wGid = target.getAttribute('data-group-id');
+          closeSheet();
+          state.activeStudentIndex = 0;
+          state.writeErrors = {};
+          navigateTo('#write/' + TODAY + '/' + wGid);
+          return;
+        }
+
+        if (action === 'save-group-form') {
+          if (!state.sheet || state.sheet.type !== 'groupForm') return;
+          var f = state.sheet.form;
+          if ((f.pendingStudent || '').trim() && f.students.length < 8) {
+            var extras = f.pendingStudent.split(',');
+            for (var ex = 0; ex < extras.length; ex++) {
+              var enm = extras[ex].trim();
+              if (enm && f.students.length < 8 && f.students.indexOf(enm) === -1) {
+                f.students.push(enm);
+              }
+            }
+            f.pendingStudent = '';
+          }
+          if (!f.name.trim() || f.days.length === 0 || f.students.length === 0) {
+            state.sheet.error = '반 이름, 요일, 학생(1~8명)을 모두 입력해 주세요.';
+            renderSheet();
+            return;
+          }
+          if (f.id) {
+            var existingGrp = getGroupById(f.id);
+            if (existingGrp) {
+              existingGrp.name = f.name.trim();
+              existingGrp.days = f.days.slice();
+              existingGrp.startTime = f.startTime.trim();
+              existingGrp.endTime = f.endTime.trim();
+              existingGrp.color = f.color;
+              existingGrp.students = f.students.slice();
+              delete state.drafts[makeSessionKey(TODAY, existingGrp.id)];
+            }
+          } else {
+            var newId = 'g-custom-' + (state.groups.length + 1);
+            state.groups.push({
+              id: newId,
+              name: f.name.trim(),
+              days: f.days.slice(),
+              startTime: f.startTime.trim(),
+              endTime: f.endTime.trim(),
+              color: f.color,
+              students: f.students.slice()
+            });
+          }
+          closeSheet();
+          renderApp();
+          return;
+        }
+      });
+
+      /* Event Delegation: Form Inputs (IME-safe live state updates) */
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+
+        /* #write form fields */
+        var field = el.getAttribute('data-field');
+        if (field) {
+          var parts = splitSessionKey(state.activeWriteKey);
+          var group = getGroupById(parts.groupId);
+          var draft = state.drafts[state.activeWriteKey];
+          if (!group || !draft) return;
+          var stName = group.students[state.activeStudentIndex];
+          var entry = draft.entries[stName];
+
+          if (field === 'progress') {
+            entry.progress = el.value;
+          } else if (field === 'book-name') {
+            var bIdx = parseInt(el.getAttribute('data-book-index'), 10);
+            if (entry.books[bIdx]) entry.books[bIdx].name = el.value;
+          } else if (field === 'book-start') {
+            var bsIdx = parseInt(el.getAttribute('data-book-index'), 10);
+            var cleanS = el.value.replace(/[^0-9]/g, '');
+            if (el.value !== cleanS) el.value = cleanS;
+            if (entry.books[bsIdx]) entry.books[bsIdx].start = cleanS;
+          } else if (field === 'book-end') {
+            var beIdx = parseInt(el.getAttribute('data-book-index'), 10);
+            var cleanE = el.value.replace(/[^0-9]/g, '');
+            if (el.value !== cleanE) el.value = cleanE;
+            if (entry.books[beIdx]) entry.books[beIdx].end = cleanE;
+          } else if (field === 'printHw') {
+            entry.printHw = el.value;
+          } else if (field === 'memo') {
+            entry.memo = el.value;
+          }
+          refreshWriteLiveBits();
+          return;
+        }
+
+        /* Group Form Sheet fields */
+        var gfield = el.getAttribute('data-gfield');
+        if (gfield && state.sheet && state.sheet.type === 'groupForm') {
+          state.sheet.form[gfield] = el.value;
+          refreshGroupFormSaveButton();
+        }
+      });
+
+      /* Keyboard Handling: Escape closes sheet, Enter adds student in group form */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.sheet) {
+          e.preventDefault();
+          closeSheet();
+          return;
+        }
+        if (e.key === 'Enter' && e.target && e.target.id === 'gf-student-input') {
+          if (e.isComposing) return;
+          e.preventDefault();
+          addStudentsFromInput();
+        }
+      });
+
+      /* Hash Change Listener & Boot */
+      window.addEventListener('hashchange', function () {
+        if (state.sheet) {
+          closeSheet();
+        }
+        renderApp();
+      });
+
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
