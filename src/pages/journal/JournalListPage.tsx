@@ -6,7 +6,6 @@ import { StateMessage } from '../../components/common/StateMessage'
 import { LessonRow } from '../../components/journal/LessonRow'
 import { MonthGrid } from '../../components/journal/MonthGrid'
 import { MonthHeader } from '../../components/journal/MonthHeader'
-import { TabScreen } from '../../components/layout/TabScreen'
 import { getLessonKey } from '../../utils/lessonSummary'
 import {
   formatFullDateWithWeekday,
@@ -46,14 +45,14 @@ export function JournalListPage() {
   }
 
   return (
-    <TabScreen>
+    <>
       <MonthHeader
         date={selectedDate}
         isToday={isSameDay(selectedDate, now)}
         onMove={handleMoveMonth}
         onToday={() => selectDate(now)}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-ui-bar">
         <div className="border-b-8 border-ui-press px-2.5 pb-2">
           <MonthGrid
             selectedDate={selectedDate}
@@ -84,6 +83,6 @@ export function JournalListPage() {
         )}
       </div>
       <AddedLessonToast />
-    </TabScreen>
+    </>
   )
 }

@@ -54,6 +54,7 @@
 ```
 
 - `look`은 학생의 캐릭터예요. 수업과 일지의 `students`에도 같은 값을 넣어요. 없으면 화면이 아이디로 하나를 골라요.
+- `look.shape`는 캐릭터 17종 중 하나예요. 쓸 수 있는 값은 [`src/types/character.ts`](../src/types/character.ts)에 있어요.
 - `timesByDay`에는 기본 시간과 다른 요일만 넣어요. 모두 같으면 칸을 빼요.
 
 `place`는 반마다 다른 배경이에요. `meadow` 들판, `beach` 바닷가, `forest` 가을 숲, `snow` 눈밭, `night` 밤 캠프가 있어요.

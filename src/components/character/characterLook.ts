@@ -1,6 +1,15 @@
 import type { Character, CharacterLook } from '../../types/character'
 
-const SHAPES: CharacterLook['shape'][] = ['bean', 'bear', 'star', 'drop', 'bunny']
+const SHAPES: CharacterLook['shape'][] = [
+  'bean',
+  'bear',
+  'star',
+  'drop',
+  'bunny',
+  'cat',
+  'dog',
+  'chick',
+]
 const COLORS = ['#ff6242', '#2f8fff', '#14b887', '#ffc02b', '#ff74b1', '#8f7bff']
 const ACCESSORIES: CharacterLook['accessory'][] = [
   null,
