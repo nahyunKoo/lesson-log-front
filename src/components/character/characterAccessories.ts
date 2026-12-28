@@ -1,5 +1,6 @@
 import type { CharacterLook } from '../../types/character'
-import { CHARACTER_SHAPES, getDistanceToLine, type Point } from './characterShapes'
+import { CHARACTER_SHAPES } from './characterShapes'
+import { getDistanceToLine, type Point } from './shapes/geometry'
 
 interface AccessoryPart {
   color: string

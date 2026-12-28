@@ -9,7 +9,6 @@ import { NoLessonToday } from '../../components/home/NoLessonToday'
 import { OverdueLink } from '../../components/home/OverdueLink'
 import { SelectedLessonCard } from '../../components/home/SelectedLessonCard'
 import { TodayLessonRow } from '../../components/home/TodayLessonRow'
-import { TabScreen } from '../../components/layout/TabScreen'
 import { readAddedLesson } from '../../utils/extraLesson'
 import { getLessonKey, isOverdue, pickCurrentLesson } from '../../utils/lessonSummary'
 import { addDays, formatFullDateWithWeekday, toDateParam } from '../../utils/weekRange'
@@ -47,7 +46,7 @@ export function HomePage() {
   }
 
   return (
-    <TabScreen>
+    <>
       <header className="flex shrink-0 items-baseline gap-2 px-5 pt-3 pb-2.5">
         <h1 className="text-ui-title font-bold">오늘</h1>
         <p className="text-ui-control font-medium text-ui-ink-sub">
@@ -81,7 +80,7 @@ export function HomePage() {
           ) : (
             <NoLessonToday nextLesson={lessons.find(({ classDate }) => classDate > today)} />
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-ui-line">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-ui-bar border-t border-ui-line">
             <OverdueLink lessons={lessons.filter((lesson) => isOverdue(lesson, now))} />
             <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
               <h2 className="text-ui-body font-semibold">오늘 수업</h2>
@@ -102,6 +101,6 @@ export function HomePage() {
         </>
       )}
       <AddedLessonToast />
-    </TabScreen>
+    </>
   )
 }

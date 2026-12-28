@@ -4,7 +4,6 @@ import { expect, type Page, test } from '@playwright/test'
 import { openHome, openLesson, waitForAnimations } from './seed'
 
 async function expectAccessible(page: Page) {
-  await expect(page.getByAltText('Lesson Log')).toBeHidden()
   await waitForAnimations(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
   const problems = violations.map(({ help, nodes }) => `${help}: ${nodes[0].html}`)

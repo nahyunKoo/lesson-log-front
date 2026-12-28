@@ -6,7 +6,6 @@ export const FILES_USING_STORAGE = [
 ]
 
 export const FILES_USING_OLD_DESIGN = [
-  'src/components/common/SplashScreen.tsx',
   'src/components/common/chipStyles.ts',
   'src/components/common/detailActionStyles.ts',
   'src/components/home/GroupColorPicker.tsx',
