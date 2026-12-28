@@ -44,7 +44,11 @@ test('반 정보와 신규 반은 접근성 검사를 통과한다', async ({ pa
   await page.goto('/group/g1')
   await expect(page.getByRole('heading', { name: '학생 3명' })).toBeVisible()
   await expectAccessible(page)
-  await page.getByRole('button', { name: /김민준/ }).click()
+  await page.getByRole('link', { name: /김민준/ }).click()
+  await expect(page.getByText('아직 수업 기록이 없어요.')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '정보' }).click()
+  await page.getByRole('button', { name: '수정' }).click()
   await expectAccessible(page)
 
   await page.goto('/group/new')
@@ -52,6 +56,18 @@ test('반 정보와 신규 반은 접근성 검사를 통과한다', async ({ pa
   await expectAccessible(page)
   await page.getByRole('button', { name: '다음', exact: true }).click()
   await page.getByRole('button', { name: '신규 학생' }).click()
+  await expectAccessible(page)
+})
+
+test('학생 목록과 교재는 접근성 검사를 통과한다', async ({ page }) => {
+  await page.goto('/group?tab=students')
+  await expect(page.getByRole('link', { name: /남궁하늘별/ })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '교재' }).click()
+  await page.getByRole('link', { name: /쎈 중2-1/ }).click()
+  await expect(page.getByLabel('교재 이름', { exact: true })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '붙여넣기' }).click()
   await expectAccessible(page)
 })
 

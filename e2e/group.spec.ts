@@ -74,14 +74,21 @@ test('반을 지우면 목록에서 사라진다', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '반 1개' })).toBeVisible()
 })
 
-test('반 화면에서 학생 정보를 고친다', async ({ page }) => {
+test('반에서 연 학생을 수정하고, 반으로 돌아가 삭제된 것을 본다', async ({ page }) => {
   await openGroups(page)
   await page.goto('/group/g1')
-  await press(page, /김민준/)
+  await page.getByRole('link', { name: /김민준/ }).click()
+  await press(page, '수정')
   await page.getByRole('dialog').getByLabel('이름').fill('김민재')
   await press(page, '저장')
+  await expect(page.getByRole('heading', { name: '김민재' })).toBeVisible()
 
-  await expect(page.getByRole('button', { name: /김민재/ })).toBeVisible()
+  await press(page, '수정')
+  await press(page, '학생 삭제')
+  await press(page, '삭제')
+  await expect(page).toHaveURL(/\/group\/g1$/)
+  await expect(page.getByText('김민재 학생을 삭제했어요')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '학생 2명' })).toBeVisible()
 })
 
 test('지난 일지에서 연 일지를 수정하고 나와도 반으로 돌아간다', async ({ page }) => {

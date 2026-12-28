@@ -152,6 +152,34 @@
 { "name": "김민준", "schoolLevel": "middle", "grade": 3, "semester": "first" }
 ```
 
+## `DELETE /api/students/:studentId`
+
+학생을 지워요. 다니는 반에서도 빼고, 쓴 일지는 남겨요. 응답은 `204`예요. 반에 혼자 있는 학생이면 `409`로 답해요.
+
+## `GET /api/students/:studentId/lessons`
+
+학생 화면의 `수업 기록`이에요. 마친 수업 중 이 학생의 기록이 있는 것을 **최근 날짜부터** 줘요. 반을 옮긴 학생이면 전에 다닌 반의 기록도 넣어요.
+
+응답
+
+```json
+[
+  {
+    "groupId": "group-1",
+    "groupName": "중2 심화반",
+    "classDate": "2026-12-28",
+    "result": "done",
+    "progress": "일차함수의 활용",
+    "homework": [
+      { "id": "homework-2", "kind": "book", "title": "쎈 중2-1", "startPage": 84, "endPage": 88 }
+    ],
+    "memo": "오답 노트 가져오기"
+  }
+]
+```
+
+`result`는 그날 확인한 지난 숙제이고, `homework`는 그날 새로 낸 숙제예요.
+
 ## `GET /api/textbooks`
 
 학원에서 쓰는 교재와 목차예요. 진도를 단원 중에서 고르고, 숙제를 단원의 시작 쪽부터 낼 때 써요.
@@ -163,6 +191,8 @@
   {
     "id": "book-1",
     "name": "쎈 중2-1",
+    "schoolLevel": "middle",
+    "grade": 2,
     "units": [
       { "name": "일차함수의 그래프", "startPage": 76 },
       { "name": "일차함수와 일차방정식", "startPage": 100 }
@@ -175,6 +205,45 @@
 |---|---|
 | `name` | 학생의 `textbooks`와 숙제의 `title`에 쓰는 이름. 겹치면 안 돼요 |
 | `units` | 책에 나온 순서대로. 목차를 아직 안 넣었으면 `[]`이고, 그때는 진도를 직접 써요 |
+
+## `POST /api/textbooks`
+
+교재를 추가해요. 응답은 `204`, 이름이 같은 교재가 있으면 `409`예요.
+
+요청
+
+```json
+{
+  "name": "쎈 중2-2",
+  "schoolLevel": "middle",
+  "grade": 2,
+  "units": [{ "name": "삼각형의 성질", "startPage": 8 }]
+}
+```
+
+## `PUT /api/textbooks/:textbookId`
+
+교재 이름, 학년, 목차를 통째로 바꿔요. 응답은 `204`, 이름이 같은 다른 교재가 있으면 `409`예요.
+
+요청
+
+```json
+{
+  "name": "쎈 중2-2 개정판",
+  "schoolLevel": "middle",
+  "grade": 2,
+  "units": [
+    { "name": "삼각형의 성질", "startPage": 8 },
+    { "name": "사각형의 성질", "startPage": 34 }
+  ]
+}
+```
+
+이름이 바뀌면 학생의 `textbooks`와 저장된 숙제의 `title`도 함께 바꿔요. 이미 만든 업무일지의 글은 그대로 둬요.
+
+## `DELETE /api/textbooks/:textbookId`
+
+교재를 지워요. 학생의 `textbooks`에서도 빼고, 쓴 일지는 그대로 둬요. 응답은 `204`예요.
 
 ## `GET /api/lessons?from=:date&to=:date`
 

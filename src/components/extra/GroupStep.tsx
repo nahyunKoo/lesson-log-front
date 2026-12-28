@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 import type { Group } from '../../types/group'
+import { SearchField } from '../common/SearchField'
 import { StateMessage } from '../common/StateMessage'
-import { GroupSearchField } from '../group/GroupSearchField'
 import { GroupSummary } from '../group/GroupSummary'
 
 interface GroupStepProps {
@@ -25,7 +25,7 @@ export function GroupStep({
   return (
     <>
       <div className="flex items-center gap-1 pt-2.5 pr-2 pb-1 pl-5">
-        <GroupSearchField value={query} onChange={onSearch} />
+        <SearchField placeholder="반이나 학생 이름" value={query} onChange={onSearch} />
         {action}
       </div>
       {groups.length === 0 && <StateMessage message="찾는 반이 없어요." />}

@@ -86,6 +86,16 @@ export const lessonMoveSchema = timeRangeSchema.extend({ classDate: z.string() }
 export const lessonNoteSchema = z.object({ note: z.string() })
 export const completedLessonSchema = z.object({ journalId: z.string() })
 
+export const studentLessonSchema = lessonEntrySchema
+  .pick({ progress: true, homework: true, memo: true })
+  .extend({
+    groupId: z.string(),
+    groupName: z.string(),
+    classDate: z.string(),
+    result: lessonEntrySchema.shape.previousResult,
+  })
+
+export type StudentLesson = z.infer<typeof studentLessonSchema>
 export type HomeworkResult = z.infer<typeof homeworkResultSchema>
 export type ExtraLesson = z.infer<typeof extraLessonSchema>
 export type LessonMove = z.infer<typeof lessonMoveSchema>

@@ -1,9 +1,15 @@
 import type { Textbook } from '../../types/textbook'
+import { parseGrade } from '../../utils/studentGrade'
 
 type Unit = [name: string, startPage: number]
 
 function createTextbook(id: string, name: string, units: Unit[]): Textbook {
-  return { id, name, units: units.map(([unit, startPage]) => ({ name: unit, startPage })) }
+  return {
+    id,
+    name,
+    ...parseGrade(name.split(' ')[1]?.slice(0, 2) ?? ''),
+    units: units.map(([unit, startPage]) => ({ name: unit, startPage })),
+  }
 }
 
 export const sampleTextbooks: Textbook[] = [

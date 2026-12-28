@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 
 import type { Group } from '../../types/group'
 import { searchGroups } from '../../utils/groupSearch'
+import { SearchField } from '../common/SearchField'
 import { StateMessage } from '../common/StateMessage'
-import { GroupSearchField } from './GroupSearchField'
 import { GroupSummary } from './GroupSummary'
 
 interface GroupListProps {
@@ -18,8 +18,8 @@ export function GroupList({ groups, action }: GroupListProps) {
 
   return (
     <>
-      <div className="px-5 pt-1">
-        <GroupSearchField value={query} onChange={setQuery} />
+      <div className="flex px-5 pt-3.5">
+        <SearchField placeholder="반이나 학생 이름" value={query} onChange={setQuery} />
       </div>
       <div className="flex min-h-11 items-center justify-between pt-1.5 pr-2 pl-5">
         <h2 className="text-ui-body font-semibold">반 {found.length}개</h2>

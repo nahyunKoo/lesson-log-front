@@ -18,8 +18,9 @@ import {
   lessonNoteSchema,
   lessonSchema,
   lessonSummarySchema,
+  studentLessonSchema,
 } from '../types/lesson'
-import { textbookSchema } from '../types/textbook'
+import { textbookFormSchema, textbookSchema } from '../types/textbook'
 
 const LESSON = '/api/groups/:groupId/lessons/:date'
 const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
@@ -29,7 +30,10 @@ const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   'GET /api/students': z.array(studentSchema),
   'POST /api/students': newStudentSchema,
   'PUT /api/students/:studentId': studentInfoSchema,
+  'GET /api/students/:studentId/lessons': z.array(studentLessonSchema),
   'GET /api/textbooks': z.array(textbookSchema),
+  'POST /api/textbooks': textbookFormSchema,
+  'PUT /api/textbooks/:textbookId': textbookFormSchema,
   'GET /api/lessons?from=:date&to=:date': z.array(lessonSummarySchema),
   [`GET ${LESSON}`]: lessonSchema,
   [`PUT ${LESSON}/students/:studentId`]: lessonEntrySchema,

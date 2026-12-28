@@ -6,11 +6,13 @@ import { ExtraLessonPage } from './pages/extra/ExtraLessonPage'
 import { FlowerDemoPage } from './pages/flowerDemo/FlowerDemoPage'
 import { GroupDetailPage } from './pages/group/GroupDetailPage'
 import { GroupFormPage } from './pages/group/GroupFormPage'
-import { GroupListPage } from './pages/group/GroupListPage'
+import { ManagePage } from './pages/group/ManagePage'
 import { HomePage } from './pages/home/HomePage'
 import { JournalDetailPage } from './pages/journal/JournalDetailPage'
 import { JournalListPage } from './pages/journal/JournalListPage'
+import { StudentDetailPage } from './pages/student/StudentDetailPage'
 import { NotFoundPage } from './pages/system/NotFoundPage'
+import { TextbookPage } from './pages/textbook/TextbookPage'
 import { LessonPage } from './pages/write/LessonPage'
 import { MoveLessonPage } from './pages/write/MoveLessonPage'
 
@@ -21,10 +23,13 @@ export function App() {
         <Route element={<TabScreen />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/home" element={<HomePage />} />
-          <Route path="/group" element={<GroupListPage />} />
+          <Route path="/group" element={<ManagePage />} />
           <Route path="/journal" element={<JournalListPage />} />
         </Route>
         <Route path="/group/new" element={<GroupFormPage />} />
+        <Route path="/group/student/:id" element={<StudentDetailPage />} />
+        <Route path="/group/textbook/new" element={<TextbookPage />} />
+        <Route path="/group/textbook/:id" element={<TextbookPage />} />
         <Route path="/group/:id" element={<GroupDetailPage />} />
         <Route path="/group/:id/edit" element={<GroupFormPage />} />
         <Route path="/write" element={<ExtraLessonPage />} />

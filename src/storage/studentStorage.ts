@@ -41,3 +41,10 @@ export function registerStudents(students: Student[]): void {
   const others = getRegisteredStudents().filter(({ id }) => !ids.has(id))
   writeStoredList(STORAGE_KEY, [...others, ...students])
 }
+
+export function removeRegisteredStudent(studentId: string): void {
+  writeStoredList(
+    STORAGE_KEY,
+    getRegisteredStudents().filter(({ id }) => id !== studentId),
+  )
+}

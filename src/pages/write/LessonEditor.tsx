@@ -13,9 +13,9 @@ import type { Lesson } from '../../types/lesson'
 import type { BackTarget } from '../../utils/backPath'
 import { findMissingPart, isPresent, type LessonStep, needsCheck } from '../../utils/lessonEntry'
 import { formatShortDate, parseDateParam } from '../../utils/weekRange'
+import { useTextbooks } from '../useTextbooks'
 import { ScheduleMenu } from './ScheduleMenu'
 import { useLessonDraft } from './useLessonDraft'
-import { useTextbooks } from './useTextbooks'
 
 const STEPS: { value: LessonStep; label: string }[] = [
   { value: 'previous', label: '지난 숙제' },
@@ -32,7 +32,7 @@ export function LessonEditor({ savedLesson, backTo }: LessonEditorProps) {
   const navigate = useNavigate()
   const { lesson, completion, ...draft } = useLessonDraft(savedLesson)
   const [step, setStep] = useState<LessonStep>('previous')
-  const textbooks = useTextbooks()
+  const { textbooks } = useTextbooks()
   const { message, showToast } = useToast()
 
   const { students, journalId } = lesson
