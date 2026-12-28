@@ -39,14 +39,18 @@ export async function connectStudent(code: string): Promise<'connected' | 'wrong
   }
 }
 
+// 선생님이 코드를 재설정하면 예전 연결은 401로 막힌다.
+function forgetBlockedToken(error: unknown): void {
+  if (error instanceof ApiError && error.status === 401) deleteStudentToken()
+}
+
 // 아직 안 보낸 체크와 옷이 예전 값으로 돌아가지 않게, 먼저 보내고 읽는다.
 async function read<T>(schema: z.ZodType<T>, path: string): Promise<T> {
   try {
     await studentSaveQueue.flush()
     return await requestData(schema, { method: 'GET', path })
   } catch (error) {
-    // 선생님이 코드를 재설정하면 예전 연결은 401로 막힌다.
-    if (error instanceof ApiError && error.status === 401) deleteStudentToken()
+    forgetBlockedToken(error)
     throw error
   }
 }
@@ -67,12 +71,15 @@ export function fetchStudentClasses(): Promise<StudentClass[]> {
   return read(z.array(studentClassSchema), '/api/student/class')
 }
 
+const REFUSED_STATUSES = [400, 404, 409]
+
 // 서버가 거절한 저장은 다시 보내도 같다. 버리고, 다음에 읽은 값을 보여준다.
 async function sendUnlessRefused(request: ApiRequest): Promise<void> {
   try {
     await sendRequest(request)
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status >= 500) throw error
+    forgetBlockedToken(error)
+    if (!(error instanceof ApiError) || !REFUSED_STATUSES.includes(error.status)) throw error
   }
 }
 

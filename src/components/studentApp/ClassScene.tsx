@@ -26,7 +26,7 @@ export function ClassScene({ studentClass: { place, students } }: ClassSceneProp
     if (!canvasRef.current) return
     const stage = createStage(canvasRef.current, {
       place,
-      pixelSize: window.innerWidth < 360 ? 2 : 2.5,
+      pixelSize: window.innerWidth < 360 || window.innerHeight < 700 ? 2 : 2.5,
       arrangement: 'apart',
       floorTop: 0.6,
       bottomSpace: BAR_SPACE,

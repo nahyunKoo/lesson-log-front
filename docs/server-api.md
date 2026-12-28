@@ -25,10 +25,10 @@
 ## 공통 약속
 
 - 날짜는 `2026-12-28`, 시간은 `19:00`처럼 한국 시간으로 적어요. 주소의 `:date`는 **수업한 날**이에요.
-- 값이 없으면 `null`이에요. 단, 반의 `schedule`, `color`, `place`, 학생의 `look`, 학생 기록의 `memo`는 없으면 칸을 빼요.
+- 값이 없으면 `null`이에요. 단, 반의 `schedule`, `color`, `place`, 학생의 `look`, `look`의 `hat`·`glasses`·`outfit`, 학생 기록의 `memo`는 없으면 칸을 빼요.
 - 성공은 `200`, 돌려줄 내용이 없으면 `204`예요. 없는 반이나 학생은 `404`, 지금 상태에서 할 수 없는 일은 `409`로 답해요.
 - 예시와 모양이 다르면 화면은 실패로 보고 안내를 띄워요.
-- `POST /api/login`, `POST /api/teacher-codes/check`, `POST /api/teacher-codes/use`를 뺀 모든 요청은 로그인해야 해요. 아니면 `401`로 답해요.
+- `POST /api/login`, `POST /api/teacher-codes/check`, `POST /api/teacher-codes/use`를 뺀 모든 요청은 로그인해야 해요. 아니면 `401`로 답해요. 단, `/api/student/`로 시작하는 요청은 선생님 로그인을 보지 않고 [학생 토큰](student-api.md)을 봐요. `/api/students`는 선생님 요청이에요.
 - 관리자(`admin`)는 모든 반을 봐요. 맡은 반만 보는 선생님(`member`)에게는 자기가 담당인 반과 그 반의 수업, 일지, 학생만 줘요. 반이 없는 학생은 함께 줘요. 다른 반을 주소로 부르면 `404`로 답해요. 화면에서 숨기는 것으로는 부족해서 **서버가 꼭 확인해야 해요.**
 
 ## `GET /api/me`

@@ -36,8 +36,14 @@ export function getCurrentHomework(groupId: string, studentId: string): Homework
 export function listHistory(studentId: string): PastHomework[] {
   const amountById = new Map(listCoins(studentId).map(({ id, amount }) => [id, amount]))
 
-  return getGroupsOf(studentId)
-    .flatMap(({ id: groupId, name: groupName }) => {
+  // 반을 옮겨도 받은 코인과 기록이 맞도록, 전에 다닌 반의 일지도 센다.
+  const groupNames = new Map([
+    ...getJournals().map((journal) => [journal.groupId, journal.groupName] as const),
+    ...getGroups().map(({ id, name }) => [id, name] as const),
+  ])
+
+  return [...groupNames]
+    .flatMap(([groupId, groupName]) => {
       const records = listRecords(groupId, studentId)
       return records.flatMap(({ journalId, classDate, entry: { previousResult } }, index) => {
         if (previousResult === null) return []

@@ -33,7 +33,7 @@ export function CharacterPage() {
   return (
     <SceneScreen
       title="내 캐릭터"
-      backTo={{ path: '/student/start', label: '이전', state: { code } }}
+      backTo={code ? { path: '/student/start', label: '이전', state: { code } } : null}
       steps={
         <div className="relative h-[min(264px,34dvh)] shrink-0">
           <MyCharacterScene look={look} place={look.place} pixelSize={4} />

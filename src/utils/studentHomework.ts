@@ -18,6 +18,7 @@ export function getDaysLeftText(nextClassDate: string | null, now: Date): string
   const next = parseDateParam(nextClassDate)
   if (!next) return '다음 수업이 아직 없어요'
   const days = getDaysBetween(toDateParam(now), next)
+  if (days < 0) return '지난 수업'
   return days === 0 ? '오늘 수업' : `다음 수업까지 ${days}일`
 }
 
