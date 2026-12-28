@@ -16,16 +16,22 @@ const SEMESTERS = [
 interface EditStudentDialogProps {
   student: Student
   isPending: boolean
-  hasFailed: boolean
+  hasSaveFailed: boolean
+  hasDeleteFailed: boolean
+  deleteBlockedBy: string | undefined
   onSave: (info: StudentInfo) => void
+  onDelete: () => void
   onClose: () => void
 }
 
 export function EditStudentDialog({
   student,
   isPending,
-  hasFailed,
+  hasSaveFailed,
+  hasDeleteFailed,
+  deleteBlockedBy,
   onSave,
+  onDelete,
   onClose,
 }: EditStudentDialogProps) {
   const [name, setName] = useState(student.name)
@@ -54,7 +60,8 @@ export function EditStudentDialog({
           />
         </div>
       </div>
-      {hasFailed && <FailureNotice message="저장하지 못했어요." onRetry={handleSave} />}
+      {hasSaveFailed && <FailureNotice message="저장하지 못했어요." onRetry={handleSave} />}
+      {hasDeleteFailed && <FailureNotice message="삭제하지 못했어요." onRetry={onDelete} />}
       <Button
         className="mt-5 w-full"
         disabled={name.trim() === '' || isPending}
@@ -62,6 +69,19 @@ export function EditStudentDialog({
       >
         저장
       </Button>
+      <Button
+        variant="text"
+        className="mt-2 w-full text-ui-danger"
+        disabled={deleteBlockedBy !== undefined || isPending}
+        onClick={onDelete}
+      >
+        학생 삭제
+      </Button>
+      {deleteBlockedBy && (
+        <p className="text-center text-ui-note text-ui-ink-sub">
+          {deleteBlockedBy}에 혼자 있는 학생이에요. 반을 먼저 삭제해 주세요.
+        </p>
+      )}
     </Dialog>
   )
 }

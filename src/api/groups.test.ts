@@ -10,7 +10,14 @@ import type { GroupForm } from '../types/group'
 import { createEntry } from '../utils/lessonEntry'
 import { createGroup, deleteGroup, fetchGroups, updateGroup } from './groups'
 import { completeLesson, fetchLessons, fetchPastLessons, saveLessonEntry } from './lessons'
-import { createStudent, fetchStudents, updateStudent } from './students'
+import {
+  createStudent,
+  deleteStudent,
+  fetchStudentLessons,
+  fetchStudents,
+  updateStudent,
+} from './students'
+import { deleteTextbook, fetchTextbooks, updateTextbook } from './textbooks'
 
 const MONDAY = { groupId: 'group-1', classDate: '2026-12-21' }
 const DECEMBER = { from: '2026-12-01', to: '2026-12-31' }
@@ -99,5 +106,68 @@ describe('학생 API', () => {
     await completeLesson(MONDAY)
 
     expect(getGroup('group-1')?.students[0]?.textbooks).toEqual(['블랙라벨', '쎈'])
+  })
+
+  it('수업 기록에는 마친 수업만 최근부터 나온다', async () => {
+    const later = { ...MONDAY, classDate: '2026-12-28' }
+    for (const key of [MONDAY, later]) {
+      await saveLessonEntry(key, {
+        ...createEntry('student-1', '일차함수'),
+        previousResult: 'done',
+      })
+    }
+    await completeLesson(MONDAY)
+    expect(await fetchStudentLessons('student-1')).toHaveLength(1)
+
+    await completeLesson(later)
+    expect(await fetchStudentLessons('student-1')).toMatchObject([
+      { classDate: '2026-12-28', groupName: '중2', result: 'done' },
+      { classDate: '2026-12-21' },
+    ])
+  })
+
+  it('학생을 지우면 반에서도 빠지고, 반에 혼자 남은 학생은 지우지 않는다', async () => {
+    await deleteStudent('student-1')
+
+    expect((await fetchStudents()).map(({ id }) => id)).toEqual(['student-2'])
+    expect(getGroup('group-1')?.students).toHaveLength(1)
+    await expect(deleteStudent('student-2')).rejects.toThrow()
+  })
+})
+
+describe('교재 API', () => {
+  const homework = [{ id: 'b', kind: 'book' as const, title: '쎈 중2-1', startPage: 4, endPage: 6 }]
+  const findBook = async () => {
+    const book = (await fetchTextbooks()).find(({ name }) => name === '쎈 중2-1')
+    if (!book) throw new Error('샘플 교재가 없다')
+    return book
+  }
+
+  beforeEach(async () => {
+    await saveLessonEntry(MONDAY, { ...createEntry('student-1', '일차함수'), homework })
+    await completeLesson(MONDAY)
+  })
+
+  it('이름을 바꾸면 이미 낸 숙제와 학생의 교재 이름도 바뀐다', async () => {
+    const { id, ...book } = await findBook()
+    await updateTextbook(id, { ...book, name: '쎈 개정판' })
+
+    const [lesson] = await fetchStudentLessons('student-1')
+    expect(lesson?.homework[0]?.title).toBe('쎈 개정판')
+    expect(getGroup('group-1')?.students[0]?.textbooks).toContain('쎈 개정판')
+  })
+
+  it('다른 교재와 같은 이름으로는 바꾸지 않는다', async () => {
+    const { id, ...book } = await findBook()
+
+    await expect(updateTextbook(id, { ...book, name: '최상위 초6-1' })).rejects.toThrow()
+  })
+
+  it('지우면 학생의 교재에서 빠지고, 이미 낸 숙제는 남는다', async () => {
+    await deleteTextbook((await findBook()).id)
+
+    const [lesson] = await fetchStudentLessons('student-1')
+    expect(lesson?.homework[0]?.title).toBe('쎈 중2-1')
+    expect(getGroup('group-1')?.students[0]?.textbooks).not.toContain('쎈 중2-1')
   })
 })

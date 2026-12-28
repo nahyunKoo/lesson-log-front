@@ -13,7 +13,8 @@ const units = [
   { name: '일차함수의 그래프', startPage: 76 },
   { name: '일차함수와 일차방정식', startPage: 100 },
 ]
-const textbook = { id: 'book', name: '쎈 중2-1', units }
+const grade = { schoolLevel: 'middle' as const, grade: 2 }
+const textbook = { id: 'book', name: '쎈 중2-1', ...grade, units }
 
 describe('교재 단원', () => {
   it('쪽 번호가 들어 있는 단원을 찾는다', () => {
@@ -29,7 +30,7 @@ describe('교재 단원', () => {
   })
 
   it('목차가 있는 교재 중 가장 많은 학생이 쓰는 교재를 고른다', () => {
-    const withoutUnits = { id: 'empty', name: '프린트 묶음', units: [] }
+    const withoutUnits = { id: 'empty', name: '프린트 묶음', ...grade, units: [] }
     const students = [
       createLessonStudent({ textbooks: ['프린트 묶음', '쎈 중2-1'] }),
       createLessonStudent({ textbooks: ['프린트 묶음'] }),

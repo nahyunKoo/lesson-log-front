@@ -1,9 +1,12 @@
 import type { Group, Student } from '../types/group'
 import { formatGrade, GRADE_OPTIONS } from './studentGrade'
 
-interface StudentFilter {
+export interface StudentSearch {
   query: string
   grade: string
+}
+
+interface StudentFilter extends StudentSearch {
   memberIds: string[]
 }
 
@@ -11,6 +14,8 @@ export interface StudentSection {
   title: string
   students: Student[]
 }
+
+export const EMPTY_SEARCH: StudentSearch = { query: '', grade: '' }
 
 export function listStudentSections(
   students: Student[],
@@ -31,9 +36,11 @@ export function listStudentSections(
   ].filter((section) => section.students.length > 0)
 }
 
+export function findStudentGroups(groups: Group[], studentId: string): Group[] {
+  return groups.filter(({ students }) => students.some(({ id }) => id === studentId))
+}
+
 export function formatGroupNames(groups: Group[], studentId: string): string {
-  const names = groups
-    .filter(({ students }) => students.some(({ id }) => id === studentId))
-    .map(({ name }) => name)
+  const names = findStudentGroups(groups, studentId).map(({ name }) => name)
   return names.join(', ') || '반 없음'
 }

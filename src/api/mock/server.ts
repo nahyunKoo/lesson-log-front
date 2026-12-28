@@ -1,4 +1,3 @@
-import { sampleTextbooks } from '../../storage/sample/sampleTextbooks'
 import { StoredDataError } from '../../storage/storedList'
 import {
   extraLessonSchema,
@@ -15,6 +14,8 @@ import { listLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
 import { respond } from './respond'
 import { cancelLesson, moveLesson, resumeLesson } from './scheduleService'
+import { handleStudentRequest } from './studentRequests'
+import { handleTextbookRequest } from './textbookRequests'
 
 const LESSON_PATH = /^\/api\/groups\/([^/]+)\/lessons\/(\d{4}-\d{2}-\d{2})(\/.*)?$/
 
@@ -64,15 +65,18 @@ function handleJournalRequest(method: ApiRequest['method'], journalId: string): 
 
 function handleRequest(request: ApiRequest): Response {
   const { method, path } = request
-  if (method === 'GET' && path === '/api/textbooks') return respond(200, sampleTextbooks)
-
   const [, from, to] = LESSONS_PATH.exec(path) ?? []
   if (method === 'GET' && from && to) return respond(200, listLessons({ from, to }))
 
   const [, journalId] = JOURNAL_PATH.exec(path) ?? []
   if (journalId) return handleJournalRequest(method, decodeURIComponent(journalId))
 
-  return handleGroupRequest(request) ?? handleLessonRequest(request)
+  return (
+    handleGroupRequest(request) ??
+    handleStudentRequest(request) ??
+    handleTextbookRequest(request) ??
+    handleLessonRequest(request)
+  )
 }
 
 export function handleMockRequest(request: ApiRequest): Response {

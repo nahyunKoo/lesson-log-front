@@ -17,11 +17,16 @@ import { StudentHomeworkRow } from './StudentHomeworkRow'
 interface TodayStepProps {
   students: LessonStudent[]
   previousProgress: string
-  textbooks: Textbook[]
+  textbooks?: Textbook[]
   onChange: (entries: LessonEntry[]) => void
 }
 
-export function TodayStep({ students, previousProgress, textbooks, onChange }: TodayStepProps) {
+export function TodayStep({
+  students,
+  previousProgress,
+  textbooks = [],
+  onChange,
+}: TodayStepProps) {
   const [openedId, setOpenedId] = useState<string | null>(null)
   const [isAdding, setIsAdding] = useState(false)
   const [adjustingIds, setAdjustingIds] = useState<string[] | null>(null)

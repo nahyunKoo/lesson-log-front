@@ -12,8 +12,8 @@ interface SceneScreenProps {
   subtitle?: string
   backTo: BackTarget
   onBack?: (event: MouseEvent) => void
-  place: Place
-  students: Character[]
+  place?: Place
+  students?: Character[]
   action?: ReactNode
   steps?: ReactNode
   contentKey?: string
@@ -27,7 +27,7 @@ export function SceneScreen({
   backTo,
   onBack,
   place,
-  students,
+  students = [],
   action,
   steps,
   contentKey,
@@ -54,9 +54,11 @@ export function SceneScreen({
           </div>
           <div className="justify-self-end">{action}</div>
         </header>
-        <div className="relative h-[clamp(88px,15.5vh,136px)] shrink-0 [@media(max-height:440px)]:hidden">
-          <CharacterScene place={place} students={students} />
-        </div>
+        {place && (
+          <div className="relative h-[clamp(88px,15.5vh,136px)] shrink-0 [@media(max-height:440px)]:hidden">
+            <CharacterScene place={place} students={students} />
+          </div>
+        )}
         {steps}
         <main
           key={contentKey}

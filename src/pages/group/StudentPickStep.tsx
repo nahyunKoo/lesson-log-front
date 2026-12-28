@@ -1,15 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { createStudent } from '../../api/students'
-import { NewStudentDialog } from '../../components/group/NewStudentDialog'
-import { type StudentSearch, StudentStep } from '../../components/group/StudentStep'
+import { StudentStep } from '../../components/group/StudentStep'
 import type { Group, Student } from '../../types/group'
-import { formatGrade, getCommonGrade } from '../../utils/studentGrade'
-import { formatGroupNames, listStudentSections } from '../../utils/studentList'
-import { STUDENTS_KEY } from '../useStudentList'
-
-const EMPTY_SEARCH: StudentSearch = { query: '', grade: '' }
+import { getCommonGrade } from '../../utils/studentGrade'
+import { EMPTY_SEARCH, listStudentSections } from '../../utils/studentList'
+import { NewStudent } from '../student/NewStudent'
 
 interface StudentPickStepProps {
   group: Group | undefined
@@ -28,31 +23,16 @@ export function StudentPickStep({
   onChange,
   onAdd,
 }: StudentPickStepProps) {
-  const queryClient = useQueryClient()
   const [search, setSearch] = useState(EMPTY_SEARCH)
   const [isAdding, setIsAdding] = useState(false)
   const [addedId, setAddedId] = useState<string | null>(null)
   const memberIds = group?.students.map(({ id }) => id) ?? []
 
-  const addition = useMutation({
-    mutationFn: createStudent,
-    onSuccess: (student) => {
-      queryClient.setQueryData<Student[]>(STUDENTS_KEY, (list = []) => [...list, student])
-      onAdd(student.id)
-      setAddedId(student.id)
-      setSearch(EMPTY_SEARCH)
-      setIsAdding(false)
-    },
-  })
-
-  const findSameName = (name: string) => {
-    const same = students.find((student) => student.name === name)
-    return same ? `${formatGrade(same)}, ${formatGroupNames(groups, same.id)}` : null
-  }
-
-  const handleOpen = () => {
-    addition.reset()
-    setIsAdding(true)
+  const handleAdded = ({ id }: Student) => {
+    onAdd(id)
+    setAddedId(id)
+    setSearch(EMPTY_SEARCH)
+    setIsAdding(false)
   }
 
   return (
@@ -65,18 +45,17 @@ export function StudentPickStep({
         addedId={addedId}
         onSearch={setSearch}
         onChange={onChange}
-        onAdd={handleOpen}
+        onAdd={() => setIsAdding(true)}
       />
       {isAdding && (
-        <NewStudentDialog
+        <NewStudent
           firstName={search.query.trim()}
           firstGrade={
             search.grade || getCommonGrade(students.filter(({ id }) => selectedIds.includes(id)))
           }
-          findSameName={findSameName}
-          isPending={addition.isPending}
-          hasFailed={addition.isError}
-          onAdd={(student) => addition.mutate(student)}
+          groups={groups}
+          students={students}
+          onAdded={handleAdded}
           onClose={() => setIsAdding(false)}
         />
       )}

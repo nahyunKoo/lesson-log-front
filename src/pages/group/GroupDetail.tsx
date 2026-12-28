@@ -1,8 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 
-import { AddLink } from '../../components/common/AddLink'
 import { buttonClassName } from '../../components/common/buttonStyles'
-import { StateMessage } from '../../components/common/StateMessage'
 import { StepTabs } from '../../components/common/StepTabs'
 import { SceneScreen } from '../../components/layout/SceneScreen'
 import type { Group } from '../../types/group'
@@ -52,18 +50,7 @@ export function GroupDetail({ group }: GroupDetailProps) {
       }
     >
       {tab === 'past' && <PastLessons group={group} />}
-      {tab === 'students' && (
-        <>
-          <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
-            <h2 className="text-ui-body font-semibold">학생 {group.students.length}명</h2>
-            <AddLink to={`${editPath}?step=students`} replace>
-              학생 추가
-            </AddLink>
-          </div>
-          {group.students.length === 0 && <StateMessage message="아직 학생이 없어요." />}
-          <GroupStudents students={group.students} />
-        </>
-      )}
+      {tab === 'students' && <GroupStudents group={group} />}
       <NoticeToast />
     </SceneScreen>
   )

@@ -1,5 +1,5 @@
-import { Button } from '../common/Button'
-import { Dialog } from '../common/Dialog'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
 
 interface LeaveDialogProps {
   isNew: boolean

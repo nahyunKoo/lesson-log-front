@@ -11,6 +11,8 @@ export type BackTarget = z.infer<typeof backSchema>
 
 export const HOME: BackTarget = { path: '/home', label: '오늘' }
 export const GROUP_LIST: BackTarget = { path: '/group', label: '반' }
+export const STUDENT_LIST: BackTarget = { path: '/group?tab=students', label: '학생' }
+export const TEXTBOOK_LIST: BackTarget = { path: '/group?tab=textbooks', label: '교재' }
 
 export function getCalendar(classDate?: string): BackTarget {
   return { path: classDate ? `/journal?date=${classDate}` : '/journal', label: '달력' }
