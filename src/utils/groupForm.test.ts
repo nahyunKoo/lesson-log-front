@@ -17,7 +17,7 @@ const other = createGroup({ name: '초6 선행', schedule })
 
 describe('신규 반', () => {
   it('고른 날의 요일과 비어 있는 시간으로 시작한다', () => {
-    const draft = createEmptyDraft(1, monday)
+    const draft = createEmptyDraft(1, monday, 'teacher-1')
 
     expect(draft).toMatchObject({ place: 'beach', days: ['mon'] })
     expect(getDraftTime(draft, [other])).toEqual({ start: 14 * 60 + 30, length: 90 })
@@ -25,7 +25,7 @@ describe('신규 반', () => {
   })
 
   it('이름과 요일이 없거나 같은 이름의 반이 있으면 알려 준다', () => {
-    const draft = createEmptyDraft(0, monday)
+    const draft = createEmptyDraft(0, monday, 'teacher-1')
 
     expect(findMissingInfo(draft, [])).toBe('반 이름을 써 주세요')
     expect(findMissingInfo({ ...draft, name: ' 초6 선행 ' }, [other])).toBe(

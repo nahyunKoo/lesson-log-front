@@ -54,6 +54,7 @@ describe('숙제 코인', () => {
     await updateGroup('group-1', {
       name: '중2',
       place: 'meadow',
+      teacherId: 'teacher-1',
       schedule: { days: ['thu'], startTime: '19:00', endTime: '20:30' },
       studentIds: ['student-1', 'student-2'],
     })

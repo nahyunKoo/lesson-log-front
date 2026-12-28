@@ -9,6 +9,7 @@ import { getDatesBetween, toDateParam } from '../../utils/weekRange'
 import type { DateRange, LessonKey } from '../lessons'
 import { getRoster, isChangedAfter } from './lessonRoster'
 import { getLessonTimes, getScheduledTime } from './lessonTimes'
+import { getMe, listVisibleGroups } from './teacherService'
 
 interface LessonRecord {
   groupId: string
@@ -88,7 +89,7 @@ function getStartOrder({ classDate, startTime }: LessonSummary): string {
   return `${classDate} ${startTime ?? '99'}`
 }
 
-export function listLessons({ from, to }: DateRange): LessonSummary[] {
+function listLessons({ from, to }: DateRange): LessonSummary[] {
   const groups = getGroups()
   const journals = getJournals()
   const lessons = getStoredLessons()
@@ -114,6 +115,14 @@ export function listLessons({ from, to }: DateRange): LessonSummary[] {
   return [...current, ...deleted.map(summarizeDeletedGroup)].sort((a, b) =>
     getStartOrder(a).localeCompare(getStartOrder(b)),
   )
+}
+
+// 지운 반의 일지는 맡은 선생님을 알 수 없어서 관리자에게만 보인다.
+export function listMyLessons(range: DateRange): LessonSummary[] {
+  if (getMe()?.role === 'admin') return listLessons(range)
+
+  const groupIds = listVisibleGroups().map(({ id }) => id)
+  return listLessons(range).filter(({ groupId }) => groupIds.includes(groupId))
 }
 
 export function findSummary({ groupId, classDate }: LessonKey): LessonSummary | undefined {

@@ -1,7 +1,9 @@
+import { getGroups } from '../../storage/groupStorage'
 import type { Student, StudentProfile } from '../../types/group'
 import { countCoins, readCoinSources } from './coinService'
 import { listConnections } from './connectionService'
 import { listStudents } from './groupService'
+import { getMe, listVisibleGroups } from './teacherService'
 
 export function toProfiles(students: Student[]): StudentProfile[] {
   const sources = readCoinSources()
@@ -15,5 +17,11 @@ export function toProfiles(students: Student[]): StudentProfile[] {
 }
 
 export function listProfiles(): StudentProfile[] {
-  return toProfiles(listStudents())
+  if (getMe()?.role === 'admin') return toProfiles(listStudents())
+
+  const groupedIds = getGroups().flatMap((group) => group.students.map(({ id }) => id))
+  const myIds = listVisibleGroups().flatMap((group) => group.students.map(({ id }) => id))
+  return toProfiles(
+    listStudents().filter(({ id }) => myIds.includes(id) || !groupedIds.includes(id)),
+  )
 }

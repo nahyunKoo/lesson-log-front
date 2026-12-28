@@ -1,9 +1,10 @@
-import { getGroup, getGroups } from '../../storage/groupStorage'
+import { getGroup } from '../../storage/groupStorage'
 import { groupFormSchema } from '../../types/group'
 import type { ApiRequest } from '../client'
 import { changeGroup, createGroup, removeGroup } from './groupService'
 import { listPastLessons } from './lessonList'
 import { respond } from './respond'
+import { listVisibleGroups } from './teacherService'
 
 const GROUP_PATH = /^\/api\/groups\/([^/]+)(\/lessons)?$/
 
@@ -16,7 +17,7 @@ function handleOneGroup({ method, body }: ApiRequest, groupId: string): Response
 }
 
 function handleGroupList({ method, body }: ApiRequest): Response {
-  if (method === 'GET') return respond(200, getGroups())
+  if (method === 'GET') return respond(200, listVisibleGroups())
 
   const created = method === 'POST' && createGroup(groupFormSchema.parse(body))
   return created ? respond(200, created) : respond(409)

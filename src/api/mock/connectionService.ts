@@ -5,8 +5,9 @@ import {
 } from '../../storage/connectionStorage'
 import type { ConnectionCode } from '../../types/connection'
 import { listStudents } from './groupService'
+import { CODE_LIFE_MS, createCode, isCodeAlive } from './randomCode'
 
-const CODE_LIFE_MS = 7 * 24 * 60 * 60 * 1000
+const DIGITS = '0123456789'
 const UNCONNECTED_SAMPLE_GAP = 8
 
 function getNextSequence(connections: StudentConnection[], year: string): number {
@@ -38,24 +39,14 @@ export function listConnections(): StudentConnection[] {
   return all
 }
 
-function createCode(usedCodes: Set<string | undefined>): string {
-  const [value = 0] = crypto.getRandomValues(new Uint32Array(1))
-  const code = String(value % 1_000_000).padStart(6, '0')
-  return usedCodes.has(code) ? createCode(usedCodes) : code
-}
-
-function isCodeAlive({ code, codeExpiresAt = 0 }: StudentConnection): boolean {
-  return code !== undefined && codeExpiresAt > Date.now()
-}
-
 export function issueCodes(studentIds: string[]): ConnectionCode[] {
   const connections = listConnections()
-  const usedCodes = new Set(connections.map(({ code }) => code))
+  const usedCodes = connections.map(({ code }) => code)
   const issued = connections.map((connection) => {
     const { studentId, isConnected } = connection
     if (isConnected || !studentIds.includes(studentId) || isCodeAlive(connection)) return connection
-    const code = createCode(usedCodes)
-    usedCodes.add(code)
+    const code = createCode(DIGITS, usedCodes)
+    usedCodes.push(code)
     return { ...connection, code, codeExpiresAt: Date.now() + CODE_LIFE_MS }
   })
   saveConnections(issued)

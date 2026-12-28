@@ -10,7 +10,7 @@ const JOURNALS_KEY = 'lesson-log:journals'
 const BACKUP_KEY = 'lesson-log:groups:backup'
 const BROKEN = '[{"id":"g1","name":"중2"'
 
-const group = { id: 'new', name: '새 반', students: [] }
+const group = { id: 'new', name: '새 반', teacherId: 'teacher-1', students: [] }
 const journal = {
   id: 'j',
   createdAt: '2026-12-21T10:00:00.000Z',

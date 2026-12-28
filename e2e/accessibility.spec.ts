@@ -122,3 +122,21 @@ test('없는 화면 안내는 접근성 검사를 통과한다', async ({ page }
 
   await expectAccessible(page)
 })
+
+test('선생님 목록과 로그인은 접근성 검사를 통과한다', async ({ page }) => {
+  await openHome(page)
+  await page.goto('/group?tab=teachers')
+  await expect(page.getByRole('heading', { name: '선생님 3명' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: /오태경/ }).click()
+  await expect(page.getByRole('button', { name: '코드 복사' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '닫기', exact: true }).click()
+
+  await page.getByRole('button', { name: /한지우/ }).click()
+  await page.getByRole('button', { name: '로그아웃' }).click()
+  await expect(page.getByLabel('비밀번호')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '연결 코드로 시작' }).click()
+  await expectAccessible(page)
+})

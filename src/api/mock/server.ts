@@ -11,11 +11,13 @@ import { handleCoinRequest } from './coinRequests'
 import { addExtraLesson, removeExtraLesson } from './extraLessonService'
 import { handleGroupRequest } from './groupRequests'
 import { readJournal, removeJournal } from './journalService'
-import { listLessons } from './lessonList'
+import { listMyLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
 import { respond } from './respond'
 import { cancelLesson, moveLesson, resumeLesson } from './scheduleService'
 import { handleStudentRequest } from './studentRequests'
+import { handleSessionRequest, handleTeacherRequest } from './teacherRequests'
+import { getMe } from './teacherService'
 import { handleTextbookRequest } from './textbookRequests'
 
 const LESSON_PATH = /^\/api\/groups\/([^/]+)\/lessons\/(\d{4}-\d{2}-\d{2})(\/.*)?$/
@@ -66,8 +68,12 @@ function handleJournalRequest(method: ApiRequest['method'], journalId: string): 
 
 function handleRequest(request: ApiRequest): Response {
   const { method, path } = request
+  const session = handleSessionRequest(request)
+  if (session) return session
+  if (!getMe()) return respond(401)
+
   const [, from, to] = LESSONS_PATH.exec(path) ?? []
-  if (method === 'GET' && from && to) return respond(200, listLessons({ from, to }))
+  if (method === 'GET' && from && to) return respond(200, listMyLessons({ from, to }))
 
   const [, journalId] = JOURNAL_PATH.exec(path) ?? []
   if (journalId) return handleJournalRequest(method, decodeURIComponent(journalId))
@@ -75,6 +81,7 @@ function handleRequest(request: ApiRequest): Response {
   return (
     handleGroupRequest(request) ??
     handleStudentRequest(request) ??
+    handleTeacherRequest(request) ??
     handleCoinRequest(request) ??
     handleTextbookRequest(request) ??
     handleLessonRequest(request)

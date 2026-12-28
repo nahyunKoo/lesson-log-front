@@ -15,28 +15,37 @@ export interface GroupDraft {
   days: Weekday[]
   // 고르기 전에는 비어 있는 시간을 대신 보여준다.
   time: LessonTime | null
+  teacherId: string
   studentIds: string[]
 }
 
 const DEFAULT_TIME: LessonTime = { start: 16 * 60, length: 90 }
 
-export function createEmptyDraft(groupCount: number, date: Date): GroupDraft {
+export function createEmptyDraft(groupCount: number, date: Date, teacherId: string): GroupDraft {
   return {
     name: '',
     place: getPlaceByIndex(groupCount),
     days: [getWeekdayOf(date)],
     time: null,
+    teacherId,
     studentIds: [],
   }
 }
 
-export function createDraftFrom({ name, place = 'meadow', schedule, students }: Group): GroupDraft {
+export function createDraftFrom({
+  name,
+  place = 'meadow',
+  schedule,
+  teacherId,
+  students,
+}: Group): GroupDraft {
   const start = toMinutes(schedule?.startTime ?? '')
   return {
     name,
     place,
     days: schedule?.days ?? [],
     time: schedule ? { start, length: toMinutes(schedule.endTime) - start } : null,
+    teacherId,
     studentIds: students.map(({ id }) => id),
   }
 }
@@ -97,6 +106,6 @@ export function isDraftChanged(before: GroupDraft, after: GroupDraft): boolean {
 }
 
 export function toGroupForm(draft: GroupDraft, schedule: GroupSchedule): GroupForm {
-  const { name, place, studentIds } = draft
-  return { name: name.trim(), place, schedule, studentIds }
+  const { name, place, teacherId, studentIds } = draft
+  return { name: name.trim(), place, schedule, teacherId, studentIds }
 }

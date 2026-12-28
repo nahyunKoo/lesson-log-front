@@ -12,6 +12,7 @@ import { SceneScreen } from '../../components/layout/SceneScreen'
 import type { Group, StudentProfile } from '../../types/group'
 import type { BackTarget } from '../../utils/backPath'
 import { DeleteGroup } from './DeleteGroup'
+import { GroupTeacher } from './GroupTeacher'
 import { StudentPickStep } from './StudentPickStep'
 import { useGroupDraft } from './useGroupDraft'
 import { useGroupSave } from './useGroupSave'
@@ -26,16 +27,18 @@ const STEPS: { value: Step; label: string }[] = [
 interface GroupFormProps {
   group: Group | undefined
   groups: Group[]
+  myId: string
   students: StudentProfile[]
   backTo: BackTarget
 }
 
-export function GroupForm({ group, groups, students, backTo }: GroupFormProps) {
+export function GroupForm({ group, groups, myId, students, backTo }: GroupFormProps) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { draft, change, addStudent, missingInfo, missingStudents, form, ...info } = useGroupDraft(
     group,
     groups,
+    myId,
   )
   const saving = useGroupSave(group, form)
   const [step, setStep] = useState<Step>(
@@ -116,7 +119,15 @@ export function GroupForm({ group, groups, students, backTo }: GroupFormProps) {
     >
       {step === 'info' ? (
         <GroupInfoStep draft={draft} {...info} onChange={change}>
-          {group && <DeleteGroup group={group} />}
+          {group && (
+            <>
+              <GroupTeacher
+                value={draft.teacherId}
+                onChange={(teacherId) => change({ teacherId })}
+              />
+              <DeleteGroup group={group} />
+            </>
+          )}
         </GroupInfoStep>
       ) : (
         <StudentPickStep

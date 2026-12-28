@@ -3,15 +3,17 @@ import { useSearchParams } from 'react-router-dom'
 import { StepTabs } from '../../components/common/StepTabs'
 import { NoticeToast } from '../NoticeToast'
 import { StudentListTab } from '../student/StudentListTab'
+import { TeacherListTab } from '../teacher/TeacherListTab'
 import { TextbookListTab } from '../textbook/TextbookListTab'
 import { GroupListTab } from './GroupListTab'
 
-type Tab = 'groups' | 'students' | 'textbooks'
+type Tab = 'groups' | 'students' | 'textbooks' | 'teachers'
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'groups', label: '반' },
   { value: 'students', label: '학생' },
   { value: 'textbooks', label: '교재' },
+  { value: 'teachers', label: '선생님' },
 ]
 
 export function ManagePage() {
@@ -32,6 +34,7 @@ export function ManagePage() {
         {tab === 'groups' && <GroupListTab />}
         {tab === 'students' && <StudentListTab />}
         {tab === 'textbooks' && <TextbookListTab />}
+        {tab === 'teachers' && <TeacherListTab />}
       </div>
       <NoticeToast />
     </>

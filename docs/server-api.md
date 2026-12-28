@@ -1,13 +1,14 @@
 # 서버 API
 
-선생님 화면이 지금 부르는 요청이에요. 서버가 이대로 답하면 화면 코드는 고치지 않아도 돼요. 학생 화면과 코인은 아직 없어요. 앞으로 만들 요청은 [제품 기획안](product-plan.md)의 7장에 있어요.
+선생님 화면이 지금 부르는 요청이에요. 서버가 이대로 답하면 화면 코드는 고치지 않아도 돼요. 학생 화면은 아직 없어요. 앞으로 만들 요청은 [제품 기획안](product-plan.md)의 7장에 있어요.
 
 아래 예시는 `npm run test`가 화면의 실제 타입과 맞는지 확인해요. 모양을 바꾸려면 `src/types`와 이 문서를 함께 고쳐요.
 
 ## 연결하기
 
 1. `.env.local`에 `VITE_API_URL=http://localhost:8080`처럼 서버 주소를 적고 `npm run dev`를 다시 켜요.
-2. 서버에서 앱 주소를 CORS로 허용해요. 메서드는 `GET`, `PUT`, `POST`, `DELETE`, 헤더는 `Content-Type`이 필요해요.
+2. 서버에서 앱 주소를 CORS로 허용해요. 메서드는 `GET`, `PUT`, `POST`, `DELETE`, 헤더는 `Content-Type`이 필요해요. 로그인 쿠키를 쓰므로 `Access-Control-Allow-Credentials: true`를 답하고, 허용 주소에는 `*` 대신 앱 주소를 적어요.
+3. 배포할 때는 앱과 서버의 주소를 같게 맞춰요. 아이폰은 주소가 다른 서버의 쿠키를 막아서 로그인이 풀려요. `vercel.json`의 `rewrites` 맨 앞에 `{ "source": "/api/(.*)", "destination": "https://서버주소/api/$1" }`을 넣고, `VITE_API_URL`에는 앱 주소를 적으면 돼요.
 
 ## 공통 약속
 
@@ -15,7 +16,97 @@
 - 값이 없으면 `null`이에요. 단, 반의 `schedule`, `color`, `place`, 학생의 `look`, 학생 기록의 `memo`는 없으면 칸을 빼요.
 - 성공은 `200`, 돌려줄 내용이 없으면 `204`예요. 없는 반이나 학생은 `404`, 지금 상태에서 할 수 없는 일은 `409`로 답해요.
 - 예시와 모양이 다르면 화면은 실패로 보고 안내를 띄워요.
-- 로그인은 아직 정하지 않았어요. 정하기 전에는 실제 학생 정보를 서버에 넣지 않아요.
+- `POST /api/login`, `POST /api/teacher-codes/check`, `POST /api/teacher-codes/use`를 뺀 모든 요청은 로그인해야 해요. 아니면 `401`로 답해요.
+- 관리자(`admin`)는 모든 반을 봐요. 맡은 반만 보는 선생님(`member`)에게는 자기가 담당인 반과 그 반의 수업, 일지, 학생만 줘요. 반이 없는 학생은 함께 줘요. 다른 반을 주소로 부르면 `404`로 답해요. 화면에서 숨기는 것으로는 부족해서 **서버가 꼭 확인해야 해요.**
+
+## `GET /api/me`
+
+지금 로그인한 선생님이에요. 앱을 열 때 가장 먼저 불러요. `401`이면 로그인 화면이 나와요.
+
+응답
+
+```json
+{ "id": "teacher-1", "name": "한지우", "role": "admin" }
+```
+
+## `POST /api/login`
+
+맞으면 로그인 쿠키를 심고 `204`로 답해요. 아이디나 비밀번호가 다르면 어느 쪽이 틀렸는지 알리지 않고 `401`로 답해요.
+
+요청
+
+```json
+{ "loginId": "jiwoo", "password": "비밀번호" }
+```
+
+- 쿠키는 `HttpOnly`, `Secure`, `SameSite=Lax`로 심어요.
+- 비밀번호는 그대로 저장하지 않고 `bcrypt`나 `argon2`로 바꿔서 저장해요.
+- 여러 번 틀리면 잠시 막아요. 코드를 확인하는 두 요청도 똑같이 막아요.
+
+## `POST /api/logout`
+
+로그인을 끝내고 쿠키를 지워요. 응답은 `204`예요.
+
+## `POST /api/teacher-codes/check`
+
+초대받은 선생님이 넣은 연결 코드를 확인해요. 없거나 7일이 지났거나 이미 쓴 코드면 `404`로 답해요.
+
+요청
+
+```json
+{ "code": "K7MPQ2" }
+```
+
+응답은 코드 주인의 이름이에요. `{ "name": "오태경" }` 모양이에요.
+
+## `POST /api/teacher-codes/use`
+
+로그인할 아이디와 비밀번호를 정하고 바로 로그인해요. 응답은 `204`이고, 다른 선생님이 쓰는 아이디면 `409`로 답해요. 쓴 코드는 바로 못 쓰게 해요. 비밀번호를 재설정한 것이면 예전 비밀번호와 로그인도 모두 끊어요.
+
+요청
+
+```json
+{ "code": "K7MPQ2", "loginId": "taekyung", "password": "새로 정한 비밀번호" }
+```
+
+## `GET /api/teachers`
+
+관리자에게는 모든 선생님을, 맡은 반만 보는 선생님에게는 자기만 줘요.
+
+응답
+
+```json
+[
+  { "id": "teacher-1", "name": "한지우", "role": "admin", "isConnected": true },
+  { "id": "teacher-3", "name": "오태경", "role": "member", "isConnected": false }
+]
+```
+
+`isConnected`는 연결 코드로 아이디와 비밀번호를 정했는지예요.
+
+## `POST /api/teachers`
+
+선생님을 초대해요. 관리자만 할 수 있고, 아니면 `403`이에요. 응답은 `GET /api/teachers`의 한 명과 같아요.
+
+요청
+
+```json
+{ "name": "오태경", "role": "member" }
+```
+
+## `POST /api/teachers/:teacherId/code`
+
+연결 코드를 줘요. 초대와 비밀번호 재설정에 함께 써요. 관리자만 할 수 있어요. 아직 쓸 수 있는 코드가 있으면 그 코드를 그대로 줘요. 영어 대문자와 숫자 6자리이고, `0`과 `O`, `1`과 `I`처럼 헷갈리는 글자는 빼요.
+
+응답
+
+```json
+{ "code": "K7MPQ2" }
+```
+
+## `DELETE /api/teachers/:teacherId`
+
+선생님을 내보내거나 초대를 취소해요. 관리자만 할 수 있어요. 응답은 `204`예요. 맡은 반이 있거나 자기 자신이면 `409`로 답해요. 쓴 일지는 남겨요.
 
 ## `GET /api/groups`
 
@@ -28,6 +119,7 @@
   {
     "id": "group-1",
     "name": "중2 심화반",
+    "teacherId": "teacher-1",
     "students": [
       {
         "id": "student-1",
@@ -53,6 +145,7 @@
 
 - `look`은 학생의 캐릭터예요. 수업과 일지의 `students`에도 같은 값을 넣어요. 없으면 화면이 아이디로 하나를 골라요.
 - `look.shape`는 캐릭터 17종 중 하나예요. 쓸 수 있는 값은 [`src/types/character.ts`](../src/types/character.ts)에 있어요.
+- `teacherId`는 담당 선생님이에요. 신규 반은 만든 선생님이 담당이에요.
 - `timesByDay`에는 기본 시간과 다른 요일만 넣어요. 모두 같으면 칸을 빼요.
 
 `place`는 반마다 다른 배경이에요. `meadow` 들판, `beach` 바닷가, `forest` 가을 숲, `snow` 눈밭, `night` 밤 캠프가 있어요.
@@ -69,6 +162,7 @@
 {
   "name": "중1 심화",
   "place": "beach",
+  "teacherId": "teacher-1",
   "schedule": { "days": ["tue", "thu"], "startTime": "16:00", "endTime": "17:30" },
   "studentIds": ["student-1", "student-2"]
 }
@@ -84,6 +178,7 @@
 {
   "name": "중1 심화",
   "place": "night",
+  "teacherId": "teacher-2",
   "schedule": {
     "days": ["tue", "sat"],
     "startTime": "16:00",

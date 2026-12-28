@@ -13,6 +13,7 @@ import {
   toDateParam,
 } from '../../utils/weekRange'
 import type { StoredLesson } from '../lessonStorage'
+import { getTeacherIdByIndex } from '../teacherStorage'
 import { type SampleClass, sampleClasses } from './sampleClasses'
 import { sampleLooks } from './sampleLooks'
 import { sampleTextbooks } from './sampleTextbooks'
@@ -50,19 +51,20 @@ export interface SampleData {
 function toGroup(sample: SampleClass): Group {
   const { id, name, place, schoolLevel, grade, names, textbook, firstLook } = sample
   const { days, startTime, endTime, timesByDay } = sample
-  const students = names.map((studentName, index): Student => ({
-    id: `${id}-student-${index + 1}`,
+  const students = names.map((studentName, order): Student => ({
+    id: `${id}-student-${order + 1}`,
     name: studentName,
     schoolLevel,
     grade,
     semester: 'first',
     textbooks: [textbook],
-    look: sampleLooks[(firstLook + index) % sampleLooks.length],
+    look: sampleLooks[(firstLook + order) % sampleLooks.length],
   }))
   return {
     id,
     name,
     place,
+    teacherId: getTeacherIdByIndex(sampleClasses.indexOf(sample)),
     students,
     schedule: { days, startTime, endTime, ...(timesByDay && { timesByDay }) },
   }
