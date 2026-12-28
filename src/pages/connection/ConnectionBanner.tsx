@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 
 import { issueCodes } from '../../api/connections'
 import { ChevronRightIcon } from '../../components/common/icons'
-import { CodeDialog } from '../../components/connection/CodeDialog'
 import { CodeListDialog } from '../../components/connection/CodeListDialog'
+import { StudentCodeDialog } from '../../components/connection/StudentCodeDialog'
 import type { StudentProfile } from '../../types/group'
 
 interface ConnectionBannerProps {
@@ -38,7 +38,7 @@ export function ConnectionBanner({ message, students, isList }: ConnectionBanner
       )}
       {codes && isList && <CodeListDialog students={students} codes={codes} onClose={reset} />}
       {first && firstCode && !isList && (
-        <CodeDialog studentName={first.name} code={firstCode.code} onClose={reset} />
+        <StudentCodeDialog studentName={first.name} code={firstCode.code} onClose={reset} />
       )}
     </>
   )

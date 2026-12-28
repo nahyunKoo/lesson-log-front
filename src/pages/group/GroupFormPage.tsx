@@ -6,6 +6,7 @@ import { GroupListFallback } from '../../components/group/GroupListFallback'
 import { AppScreen } from '../../components/layout/AppScreen'
 import { GROUP_LIST, readBack } from '../../utils/backPath'
 import { useGroupList } from '../useGroupList'
+import { useMe } from '../useMe'
 import { useStudentList } from '../useStudentList'
 import { GroupForm } from './GroupForm'
 
@@ -14,6 +15,7 @@ export function GroupFormPage() {
   const location = useLocation()
   const groupList = useGroupList()
   const studentList = useStudentList()
+  const { me } = useMe()
   const { groups } = groupList
   const { students } = studentList
   const group = groups?.find((item) => item.id === id)
@@ -22,12 +24,13 @@ export function GroupFormPage() {
     ? { path: `/group/${group.id}`, label: group.name }
     : readBack(location.state, GROUP_LIST)
 
-  if (groups && students && !isMissing) {
+  if (groups && students && me && !isMissing) {
     return (
       <GroupForm
         key={id ?? 'new'}
         group={group}
         groups={groups}
+        myId={me.id}
         students={students}
         backTo={backTo}
       />

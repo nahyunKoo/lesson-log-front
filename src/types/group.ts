@@ -35,6 +35,7 @@ export const studentProfileSchema = studentSchema.extend({
 export const groupSchema = z.object({
   id: z.string(),
   name: z.string(),
+  teacherId: z.string(),
   students: z.array(studentSchema),
   schedule: groupScheduleSchema.optional(),
   color: groupColorSchema.optional(),
@@ -45,6 +46,7 @@ export const groupFormSchema = z.object({
   name: z.string().min(1),
   place: placeSchema,
   schedule: groupScheduleSchema,
+  teacherId: z.string(),
   studentIds: z.array(z.string()).min(1),
 })
 

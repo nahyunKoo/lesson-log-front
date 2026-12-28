@@ -22,10 +22,25 @@ import {
   lessonSummarySchema,
   studentLessonSchema,
 } from '../types/lesson'
+import {
+  accountStartSchema,
+  loginSchema,
+  meSchema,
+  newTeacherSchema,
+  teacherCodeSchema,
+  teacherSchema,
+} from '../types/teacher'
 import { textbookFormSchema, textbookSchema } from '../types/textbook'
 
 const LESSON = '/api/groups/:groupId/lessons/:date'
 const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
+  'GET /api/me': meSchema,
+  'POST /api/login': loginSchema,
+  'POST /api/teacher-codes/check': teacherCodeSchema,
+  'POST /api/teacher-codes/use': accountStartSchema,
+  'GET /api/teachers': z.array(teacherSchema),
+  'POST /api/teachers': newTeacherSchema,
+  'POST /api/teachers/:teacherId/code': teacherCodeSchema,
   'GET /api/groups': z.array(groupSchema),
   'POST /api/groups': groupFormSchema,
   'PUT /api/groups/:groupId': groupFormSchema,

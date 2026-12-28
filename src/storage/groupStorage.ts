@@ -9,6 +9,7 @@ import { isOutdatedSample } from './sample/outdatedSample'
 import { createSampleData } from './sample/sampleRecords'
 import { moveStoredDataAside, readStoredList, writeStoredList } from './storedList'
 import { normalizeStudent, storedStudentSchema } from './studentStorage'
+import { getTeacherIdByIndex } from './teacherStorage'
 
 const STORAGE_KEY = 'lesson-log:groups'
 const SAMPLE_KEYS = [STORAGE_KEY, JOURNALS_KEY, LESSONS_KEY]
@@ -16,6 +17,7 @@ const SAMPLE_KEYS = [STORAGE_KEY, JOURNALS_KEY, LESSONS_KEY]
 const storedGroupSchema = z.object({
   id: z.string(),
   name: z.string(),
+  teacherId: z.string().optional(),
   students: z.array(storedStudentSchema),
   schedule: groupScheduleSchema.optional().catch(undefined),
   color: groupColorSchema.optional(),
@@ -35,6 +37,7 @@ function normalizeGroup(group: StoredGroup, index: number): GroupRecord {
     students: group.students.map(normalizeStudent),
     color: group.color ?? getGroupColorByIndex(index),
     place: group.place ?? getPlaceByIndex(index),
+    teacherId: group.teacherId ?? getTeacherIdByIndex(index),
   }
 }
 

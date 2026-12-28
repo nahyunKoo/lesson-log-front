@@ -25,6 +25,7 @@ const DECEMBER = { from: '2026-12-01', to: '2026-12-31' }
 const form: GroupForm = {
   name: '중2 심화반',
   place: 'night',
+  teacherId: 'teacher-1',
   schedule: { days: ['mon'], startTime: '19:00', endTime: '20:30' },
   studentIds: ['student-1', 'student-2'],
 }

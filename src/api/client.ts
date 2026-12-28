@@ -12,7 +12,7 @@ export interface ApiRequest {
   body?: unknown
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   readonly status: number
 
   constructor(status: number) {
@@ -24,6 +24,8 @@ class ApiError extends Error {
 function sendToServer({ method, path, body }: ApiRequest): Promise<Response> {
   return fetch(`${SERVER_URL}${path}`, {
     method,
+    // 로그인 쿠키를 함께 보낸다.
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     // 앱을 닫는 순간에 보낸 저장도 끝까지 가게 한다.

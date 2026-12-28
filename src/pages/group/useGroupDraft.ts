@@ -16,12 +16,16 @@ import {
 } from '../../utils/groupForm'
 import { parseDateParam } from '../../utils/weekRange'
 
-export function useGroupDraft(group: Group | undefined, groups: Group[]) {
+export function useGroupDraft(group: Group | undefined, groups: Group[], myId: string) {
   const [searchParams] = useSearchParams()
   const [first] = useState(() =>
     group
       ? createDraftFrom(group)
-      : createEmptyDraft(groups.length, parseDateParam(searchParams.get('date')) ?? new Date()),
+      : createEmptyDraft(
+          groups.length,
+          parseDateParam(searchParams.get('date')) ?? new Date(),
+          myId,
+        ),
   )
   const [draft, setDraft] = useState(first)
 

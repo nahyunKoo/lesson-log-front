@@ -5,7 +5,7 @@ import { resetConnection } from '../../api/connections'
 import { Button } from '../../components/common/Button'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { FailureNotice } from '../../components/common/FailureNotice'
-import { CodeDialog } from '../../components/connection/CodeDialog'
+import { StudentCodeDialog } from '../../components/connection/StudentCodeDialog'
 import type { StudentProfile } from '../../types/group'
 import { STUDENTS_KEY } from '../useStudentList'
 
@@ -52,7 +52,7 @@ export function ConnectionStatus({ student }: ConnectionStatusProps) {
         />
       )}
       {resetting.data && (
-        <CodeDialog
+        <StudentCodeDialog
           studentName={student.name}
           code={resetting.data.code}
           onClose={resetting.reset}
