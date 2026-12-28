@@ -128,7 +128,7 @@ const sortedStudents = sortByName(students)
 | 지우기 전에 묻기, 아래에서 올라오는 창 | `common/ConfirmDialog`, `common/Dialog` |
 | 실패 안내, 빈 목록과 불러오는 중 | `common/FailureNotice`, `common/StateMessage` |
 
-- 새 화면의 색, 글자 크기, 모서리는 `ui-`로 시작하는 토큰만 써요. 나머지 토큰은 옛 화면용이라 린트가 막아요.
+- 새 화면의 색, 글자 크기, 모서리는 `ui-`로 시작하는 토큰만 써요. 나머지 토큰은 꽃 그림이 쓰는 옛 값이라 린트가 막아요.
 - 색, 간격, 모서리는 `src/index.css`의 토큰과 레이아웃 컴포넌트로 써요. 화면 코드에 색상값을 직접 적지 않아요. 캐릭터와 꽃 같은 그림 데이터는 예외예요.
 - 한 화면에 주요 버튼은 하나예요.
 - 누르는 영역 44px 이상, 입력칸 글자 16px 이상이에요.
@@ -159,7 +159,5 @@ const sortedStudents = sortByName(students)
 
 ## 10. 알고 있는 예외
 
-- `AddGroupPage`는 150줄을 조금 넘고 조건도 많아서 복잡도 검사에서 빼 두었어요. 새 화면으로 바뀔 때 예외도 함께 지워요.
 - `components/character`, `components/splash`, `components/flower`의 색상값은 토큰으로 옮기지 않았어요. 그림 데이터예요.
 - 꽃 그림은 지금 `/flower-demo`에서만 써요. 새 화면이 자리 잡으면 함께 지워요.
-- 반 정보와 반 만들기 화면은 아직 옛 모양이고 `src/storage`를 직접 불러요. 이런 파일은 `eslint.legacy.js`에 적혀 있어요. 새 화면으로 바꾸면서 줄을 지우고, 새로 더하지 않아요.

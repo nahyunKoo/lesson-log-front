@@ -198,6 +198,7 @@
   /* 새 화면은 ui- 토큰만 쓴다. */
   --color-ui-ink: #19282a;
   --color-ui-ink-sub: #58666c;
+  --color-ui-ink-faint: #687577;
   --color-ui-line: #e8edec;
   --color-ui-border: #cfd9d8;
   --color-ui-press: #f1f6f5;

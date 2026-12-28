@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 import type { LessonSummary } from '../types/lesson'
 
 const DAY_START = 8 * 60
@@ -36,10 +34,12 @@ export function getLengthOptions(start: number, selected: number): number[] {
     .sort((a, b) => a - b)
 }
 
-export function findClash(
-  lessons: LessonSummary[],
+type TimedLesson = Pick<LessonSummary, 'groupName' | 'startTime' | 'endTime'>
+
+export function findClash<T extends TimedLesson>(
+  lessons: T[],
   { start, length }: { start: number; length: number },
-): LessonSummary | undefined {
+): T | undefined {
   return lessons.find(
     ({ startTime, endTime }) =>
       startTime !== null &&
@@ -49,21 +49,11 @@ export function findClash(
   )
 }
 
-export function suggestStart(lessons: LessonSummary[], usual: number, length: number): number {
+export function suggestStart(lessons: TimedLesson[], usual: number, length: number): number {
   if (!findClash(lessons, { start: usual, length })) return usual
 
   const free = getStartOptions(usual).filter(
     (start) => start + length < DAY_END && !findClash(lessons, { start, length }),
   )
   return free.sort((a, b) => Math.abs(a - usual) - Math.abs(b - usual))[0] ?? usual
-}
-
-const addedStateSchema = z.object({
-  added: z.object({ groupId: z.string(), classDate: z.string(), groupName: z.string() }),
-})
-
-export type AddedLesson = z.infer<typeof addedStateSchema>['added']
-
-export function readAddedLesson(state: unknown): AddedLesson | null {
-  return addedStateSchema.safeParse(state).data?.added ?? null
 }

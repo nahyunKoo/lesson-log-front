@@ -155,7 +155,7 @@ interface LessonEntry {
 | 학생 | `POST /api/student/items/:itemId/purchase` | 장식 사기 |
 | 학생 | `PUT /api/student/look` | 장식 입기 |
 
-반·학생 추가와 수정, 일지 수정과 삭제, 달력 조회는 지금 `src/storage`의 함수를 기준으로 이어서 정해요.
+지금 화면이 부르는 요청은 [서버 API](server-api.md)에 있어요.
 
 서버에서 지켜야 할 것
 

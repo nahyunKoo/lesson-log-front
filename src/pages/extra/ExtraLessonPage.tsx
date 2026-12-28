@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
+import { AddLink } from '../../components/common/AddLink'
 import { Button } from '../../components/common/Button'
 import { StepTabs } from '../../components/common/StepTabs'
 import { GroupStep } from '../../components/extra/GroupStep'
 import { GroupListFallback } from '../../components/group/GroupListFallback'
 import { SceneScreen } from '../../components/layout/SceneScreen'
 import type { Group, Student } from '../../types/group'
-import { readBackPath } from '../../utils/backPath'
+import { readBack } from '../../utils/backPath'
 import { searchGroups } from '../../utils/groupSearch'
 import { parseDateParam, startOfDay } from '../../utils/weekRange'
 import { useGroupList } from '../useGroupList'
@@ -31,7 +32,7 @@ function getScene(group: Group | undefined, comingIds: string[] | null): Student
 export function ExtraLessonPage() {
   const now = new Date()
   const location = useLocation()
-  const backTo = readBackPath(location.state)
+  const backTo = readBack(location.state)
   const [searchParams] = useSearchParams()
   const groupList = useGroupList()
   const { groups = [], isError, reload } = groupList
@@ -92,6 +93,20 @@ export function ExtraLessonPage() {
           groups={found}
           query={query}
           selectedId={group?.id}
+          action={
+            <AddLink
+              to={`/group/new?date=${draft.classDate}`}
+              state={{
+                back: {
+                  path: `/write?date=${draft.classDate}`,
+                  label: TITLE,
+                  state: { back: backTo },
+                },
+              }}
+            >
+              신규 반
+            </AddLink>
+          }
           onSearch={setQuery}
           onSelect={handleSelect}
         />

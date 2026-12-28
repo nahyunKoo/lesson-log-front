@@ -5,7 +5,7 @@ import { fetchJournal } from '../../api/journals'
 import { LinkButton } from '../../components/common/LinkButton'
 import { StateMessage } from '../../components/common/StateMessage'
 import { AppScreen } from '../../components/layout/AppScreen'
-import { readBackPath } from '../../utils/backPath'
+import { getCalendar, readBack } from '../../utils/backPath'
 import { JournalDetail } from './JournalDetail'
 
 export function JournalDetailPage() {
@@ -17,7 +17,7 @@ export function JournalDetailPage() {
     gcTime: 0,
     retry: false,
   })
-  const backTo = readBackPath(location.state, '/journal')
+  const backTo = readBack(location.state, getCalendar())
 
   if (query.data) return <JournalDetail journal={query.data} backTo={backTo} />
 

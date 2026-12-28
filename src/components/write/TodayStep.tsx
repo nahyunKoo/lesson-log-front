@@ -58,7 +58,7 @@ export function TodayStep({ students, previousProgress, textbooks, onChange }: T
 
   return (
     <>
-      <div className="px-5 pt-4">
+      <div className="px-5 pt-1.5">
         {textbook || previousProgress ? (
           <ProgressPicker
             students={present}
@@ -71,8 +71,8 @@ export function TodayStep({ students, previousProgress, textbooks, onChange }: T
           <ProgressTextField students={present} classProgress={classProgress} onChange={onChange} />
         )}
       </div>
-      <div className="mt-5 flex items-center justify-between pr-2 pl-5">
-        <h2 className="text-ui-section font-bold">다음 숙제</h2>
+      <div className="mt-3.5 flex items-center justify-between pr-2 pl-5">
+        <h2 className="text-ui-body font-semibold">다음 숙제</h2>
         <Button variant="text" className="gap-1" onClick={() => setIsAdding(true)}>
           <PlusIcon className="h-[18px] w-[18px]" />
           모두에게 추가

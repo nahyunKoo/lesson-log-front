@@ -7,7 +7,10 @@ export const semesterSchema = z.enum(['first', 'second'])
 export const groupColorSchema = z.enum(['lav', 'pink', 'sky', 'peach'])
 export const placeSchema = z.enum(['meadow', 'beach', 'forest', 'snow', 'night'])
 const weekdaySchema = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
-const timeRangeSchema = z.object({ startTime: z.string().min(1), endTime: z.string().min(1) })
+export const timeRangeSchema = z.object({
+  startTime: z.string().min(1),
+  endTime: z.string().min(1),
+})
 export const groupScheduleSchema = timeRangeSchema.extend({
   days: z.array(weekdaySchema),
   timesByDay: z.partialRecord(weekdaySchema, timeRangeSchema).optional(),
@@ -32,6 +35,16 @@ export const groupSchema = z.object({
   place: placeSchema.optional(),
 })
 
+export const groupFormSchema = z.object({
+  name: z.string().min(1),
+  place: placeSchema,
+  schedule: groupScheduleSchema,
+  studentIds: z.array(z.string()).min(1),
+})
+
+export const newStudentSchema = studentSchema.pick({ name: true, schoolLevel: true, grade: true })
+export const studentInfoSchema = newStudentSchema.extend({ semester: semesterSchema })
+
 export type SchoolLevel = z.infer<typeof schoolLevelSchema>
 export type Semester = z.infer<typeof semesterSchema>
 export type GroupColor = z.infer<typeof groupColorSchema>
@@ -41,12 +54,6 @@ export type TimeRange = z.infer<typeof timeRangeSchema>
 export type Weekday = z.infer<typeof weekdaySchema>
 export type Student = z.infer<typeof studentSchema>
 export type Group = z.infer<typeof groupSchema>
-
-export interface DraftStudent {
-  id: string
-  name: string
-  schoolLevel: SchoolLevel | null
-  grade: number | null
-  semester: Semester | null
-  textbooks: string[]
-}
+export type GroupForm = z.infer<typeof groupFormSchema>
+export type NewStudent = z.infer<typeof newStudentSchema>
+export type StudentInfo = z.infer<typeof studentInfoSchema>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import type { LessonSummary } from '../../types/lesson'
+import { getCalendar } from '../../utils/backPath'
 import { getLessonPath } from '../../utils/lessonPath'
 import {
   getLessonStatus,
@@ -26,7 +27,7 @@ export function LessonRow({ lesson, now }: LessonRowProps) {
   return (
     <Link
       to={getLessonPath(lesson)}
-      state={{ from: `/journal?date=${classDate}` }}
+      state={{ back: getCalendar(classDate) }}
       className="flex min-h-18 items-start gap-2 border-b border-ui-line px-5 py-3 active:bg-ui-press"
     >
       {startTime && (

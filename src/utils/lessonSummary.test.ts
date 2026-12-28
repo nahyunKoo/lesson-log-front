@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createLessonSummary } from '../testFixtures'
 import { getLessonPath } from './lessonPath'
-import { getStatusLabel, getTimingLabel, pickCurrentLesson } from './lessonSummary'
+import { getStatusLabel, getTimingLabel, isOverdue, pickCurrentLesson } from './lessonSummary'
 
 const at = (time: string) => new Date(`2026-12-28T${time}:00`)
 
@@ -19,6 +19,13 @@ describe('getStatusLabel', () => {
     expect(getStatusLabel(createLessonSummary({ classDate: '2026-12-25' }), at('09:00'))).toBe(
       '3일 밀림',
     )
+  })
+
+  it('휴강한 수업은 날짜가 지나도 밀리지 않는다', () => {
+    const lesson = createLessonSummary({ classDate: '2026-12-25', isOff: true })
+
+    expect(getStatusLabel(lesson, at('09:00'))).toBe('휴강')
+    expect(isOverdue(lesson, at('09:00'))).toBe(false)
   })
 
   it('일지가 있으면 날짜가 지나도 다 쓴 것이다', () => {

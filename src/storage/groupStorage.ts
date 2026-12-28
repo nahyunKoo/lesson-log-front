@@ -1,15 +1,6 @@
 import { z } from 'zod'
 
-import { characterLookSchema } from '../types/character'
-import {
-  type Group,
-  groupColorSchema,
-  groupScheduleSchema,
-  placeSchema,
-  schoolLevelSchema,
-  semesterSchema,
-  type Student,
-} from '../types/group'
+import { type Group, groupColorSchema, groupScheduleSchema, placeSchema } from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
 import { getPlaceByIndex } from '../utils/place'
 import { addSampleJournals, JOURNALS_KEY } from './journalStorage'
@@ -17,20 +8,10 @@ import { addSampleLessons, LESSONS_KEY } from './lessonStorage'
 import { isOutdatedSample } from './sample/outdatedSample'
 import { createSampleData } from './sample/sampleRecords'
 import { moveStoredDataAside, readStoredList, writeStoredList } from './storedList'
+import { normalizeStudent, storedStudentSchema } from './studentStorage'
 
 const STORAGE_KEY = 'lesson-log:groups'
 const SAMPLE_KEYS = [STORAGE_KEY, JOURNALS_KEY, LESSONS_KEY]
-
-const storedStudentSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  schoolLevel: schoolLevelSchema.optional(),
-  grade: z.number().optional(),
-  semester: semesterSchema.optional(),
-  textbook: z.string().optional(),
-  textbooks: z.array(z.string()).optional(),
-  look: characterLookSchema.optional().catch(undefined),
-})
 
 const storedGroupSchema = z.object({
   id: z.string(),
@@ -39,24 +20,16 @@ const storedGroupSchema = z.object({
   schedule: groupScheduleSchema.optional().catch(undefined),
   color: groupColorSchema.optional(),
   place: placeSchema.optional(),
+  // 시간표를 바꾸기 전 수업이 달력에서 바뀌지 않게, 언제까지 쓴 시간표인지 남긴다.
+  pastSchedules: z
+    .array(z.object({ until: z.string(), schedule: groupScheduleSchema.optional() }))
+    .optional(),
 })
 
-type StoredStudent = z.infer<typeof storedStudentSchema>
 type StoredGroup = z.infer<typeof storedGroupSchema>
+export type GroupRecord = Group & Pick<StoredGroup, 'pastSchedules'>
 
-function normalizeStudent(student: StoredStudent): Student {
-  return {
-    id: student.id,
-    name: student.name,
-    schoolLevel: student.schoolLevel ?? 'middle',
-    grade: student.grade ?? 1,
-    semester: student.semester ?? 'first',
-    textbooks: student.textbooks ?? (student.textbook ? [student.textbook] : []),
-    ...(student.look && { look: student.look }),
-  }
-}
-
-function normalizeGroup(group: StoredGroup, index: number): Group {
+function normalizeGroup(group: StoredGroup, index: number): GroupRecord {
   return {
     ...group,
     students: group.students.map(normalizeStudent),
@@ -65,11 +38,11 @@ function normalizeGroup(group: StoredGroup, index: number): Group {
   }
 }
 
-function writeGroups(groups: Group[]): void {
+function writeGroups(groups: GroupRecord[]): void {
   writeStoredList(STORAGE_KEY, groups)
 }
 
-export function getGroups(): Group[] {
+export function getGroups(): GroupRecord[] {
   const stored = readStoredList(STORAGE_KEY, storedGroupSchema)?.map(normalizeGroup)
   if (stored && !isOutdatedSample(stored)) return stored
   if (stored) SAMPLE_KEYS.forEach(moveStoredDataAside)
@@ -82,15 +55,15 @@ export function getGroups(): Group[] {
   return groups
 }
 
-export function addGroup(group: Group): void {
+export function addGroup(group: GroupRecord): void {
   writeGroups([...getGroups(), group])
 }
 
-export function getGroup(id: string): Group | undefined {
+export function getGroup(id: string): GroupRecord | undefined {
   return getGroups().find((group) => group.id === id)
 }
 
-export function updateGroup(group: Group): void {
+export function updateGroup(group: GroupRecord): void {
   writeGroups(getGroups().map((existing) => (existing.id === group.id ? group : existing)))
 }
 

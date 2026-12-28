@@ -6,6 +6,7 @@ import { StateMessage } from '../../components/common/StateMessage'
 import { LessonRow } from '../../components/journal/LessonRow'
 import { MonthGrid } from '../../components/journal/MonthGrid'
 import { MonthHeader } from '../../components/journal/MonthHeader'
+import { getCalendar } from '../../utils/backPath'
 import { getLessonKey } from '../../utils/lessonSummary'
 import {
   formatFullDateWithWeekday,
@@ -15,8 +16,9 @@ import {
   startOfDay,
   toDateParam,
 } from '../../utils/weekRange'
-import { AddedLessonToast } from '../AddedLessonToast'
+import { NoticeToast } from '../NoticeToast'
 import { useLessonList } from '../useLessonList'
+import { OffLesson } from './OffLesson'
 
 export function JournalListPage() {
   const now = new Date()
@@ -63,7 +65,7 @@ export function JournalListPage() {
         </div>
         <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
           <h2 className="text-ui-section font-bold">{formatFullDateWithWeekday(selectedDate)}</h2>
-          <AddLink to={`/write?date=${classDate}`} state={{ from: `/journal?date=${classDate}` }}>
+          <AddLink to={`/write?date=${classDate}`} state={{ back: getCalendar(classDate) }}>
             보강 추가
           </AddLink>
         </div>
@@ -74,15 +76,19 @@ export function JournalListPage() {
             </Button>
           </StateMessage>
         ) : (
-          dayLessons.map((lesson) => (
-            <LessonRow key={getLessonKey(lesson)} lesson={lesson} now={now} />
-          ))
+          dayLessons.map((lesson) =>
+            lesson.isOff ? (
+              <OffLesson key={getLessonKey(lesson)} lesson={lesson} />
+            ) : (
+              <LessonRow key={getLessonKey(lesson)} lesson={lesson} now={now} />
+            ),
+          )
         )}
         {!isError && dayLessons.length === 0 && (
           <p className="px-5 py-3 text-ui-body text-ui-ink-sub">수업이 없어요</p>
         )}
       </div>
-      <AddedLessonToast />
+      <NoticeToast />
     </>
   )
 }

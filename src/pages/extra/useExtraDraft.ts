@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import type { Group } from '../../types/group'
-import { suggestStart, toMinutes, toTime } from '../../utils/extraLesson'
+import { findClash, suggestStart, toMinutes, toTime } from '../../utils/extraLesson'
 import { getTimeOn } from '../../utils/formatSchedule'
 import { getWeekdayOf } from '../../utils/scheduleOptions'
 import { getMonthDays, toDateParam } from '../../utils/weekRange'
@@ -27,11 +27,12 @@ export function useExtraDraft(group: Group | undefined, firstDate: Date) {
   })
 
   const dayLessons = lessons.filter((lesson) => lesson.classDate === classDate)
+  const activeLessons = dayLessons.filter(({ isOff }) => !isOff)
   const usual = getTimeOn(group?.schedule, getWeekdayOf(date)) ?? group?.schedule ?? DEFAULT_TIME
   const usualStart = toMinutes(usual.startTime)
   const usualLength = toMinutes(usual.endTime) - usualStart
   const time = draft.time ?? {
-    start: suggestStart(dayLessons, usualStart, usualLength),
+    start: suggestStart(activeLessons, usualStart, usualLength),
     length: usualLength,
   }
   const studentIds =
@@ -43,10 +44,10 @@ export function useExtraDraft(group: Group | undefined, firstDate: Date) {
     date,
     classDate,
     lessons,
-    dayLessons,
     time,
+    clash: findClash(activeLessons, time)?.groupName,
     studentIds,
-    hasLesson: dayLessons.some(({ groupId }) => groupId === group?.id),
+    ownLesson: dayLessons.find(({ groupId }) => groupId === group?.id),
     extra: {
       startTime: toTime(time.start),
       endTime: toTime(time.start + time.length),

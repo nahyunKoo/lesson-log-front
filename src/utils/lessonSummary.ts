@@ -2,9 +2,11 @@ import type { Character } from '../types/character'
 import type { LessonSummary } from '../types/lesson'
 import { combineDateAndTime, getDaysBetween, parseDateParam, toDateParam } from './weekRange'
 
-type LessonStatus = 'done' | 'editing' | 'late' | 'writing' | 'live' | 'upcoming' | 'waiting'
+type LessonStatus =
+  'off' | 'done' | 'editing' | 'late' | 'writing' | 'live' | 'upcoming' | 'waiting'
 
 const STATUS_LABELS: Record<Exclude<LessonStatus, 'late'>, string> = {
+  off: '휴강',
   done: '다 씀',
   editing: '수정 중',
   writing: '쓰는 중',
@@ -20,8 +22,8 @@ export function getLessonKey({
   return `${groupId}/${classDate}`
 }
 
-export function isOverdue({ classDate, journalId }: LessonSummary, now: Date): boolean {
-  return journalId === null && classDate < toDateParam(now)
+export function isOverdue({ classDate, journalId, isOff }: LessonSummary, now: Date): boolean {
+  return !isOff && journalId === null && classDate < toDateParam(now)
 }
 
 function getTimeStatus({ classDate, startTime, endTime }: LessonSummary, now: Date): LessonStatus {
@@ -35,6 +37,7 @@ function getTimeStatus({ classDate, startTime, endTime }: LessonSummary, now: Da
 }
 
 export function getLessonStatus(lesson: LessonSummary, now: Date): LessonStatus {
+  if (lesson.isOff) return 'off'
   if (lesson.journalId !== null) return lesson.hasUnfinishedChanges ? 'editing' : 'done'
   if (isOverdue(lesson, now)) return 'late'
   if (lesson.students.some(({ isSaved }) => isSaved)) return 'writing'

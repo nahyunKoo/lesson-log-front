@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
+
 import type { Group } from '../../types/group'
-import { AddLink } from '../common/AddLink'
 import { StateMessage } from '../common/StateMessage'
 import { GroupSearchField } from '../group/GroupSearchField'
 import { GroupSummary } from '../group/GroupSummary'
@@ -8,16 +9,24 @@ interface GroupStepProps {
   groups: Group[]
   query: string
   selectedId: string | undefined
+  action: ReactNode
   onSearch: (query: string) => void
   onSelect: (groupId: string) => void
 }
 
-export function GroupStep({ groups, query, selectedId, onSearch, onSelect }: GroupStepProps) {
+export function GroupStep({
+  groups,
+  query,
+  selectedId,
+  action,
+  onSearch,
+  onSelect,
+}: GroupStepProps) {
   return (
     <>
       <div className="flex items-center gap-1 pt-2.5 pr-2 pb-1 pl-5">
         <GroupSearchField value={query} onChange={onSearch} />
-        <AddLink to="/group/new">신규 반</AddLink>
+        {action}
       </div>
       {groups.length === 0 && <StateMessage message="찾는 반이 없어요." />}
       <ul>

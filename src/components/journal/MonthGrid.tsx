@@ -18,7 +18,7 @@ interface MonthGridProps {
 
 function getDayColor(isToday: boolean, hasLesson: boolean): string {
   if (isToday) return 'font-bold text-ui-accent'
-  return hasLesson ? 'font-medium' : 'text-ui-ink-sub'
+  return hasLesson ? 'font-medium' : 'text-ui-ink-faint'
 }
 
 export function MonthGrid({ selectedDate, lessons, now, onSelect }: MonthGridProps) {
@@ -32,7 +32,9 @@ export function MonthGrid({ selectedDate, lessons, now, onSelect }: MonthGridPro
         </span>
       ))}
       {days.map((date, index) => {
-        const dayLessons = lessons.filter(({ classDate }) => classDate === toDateParam(date))
+        const dayLessons = lessons.filter(
+          ({ classDate, isOff }) => !isOff && classDate === toDateParam(date),
+        )
         const hasOverdue = dayLessons.some((lesson) => isOverdue(lesson, now))
         const isSelected = isSameDay(date, selectedDate)
         const label = [
@@ -62,7 +64,7 @@ export function MonthGrid({ selectedDate, lessons, now, onSelect }: MonthGridPro
               {date.getDate()}
             </span>
             {hasOverdue && (
-              <span className="absolute top-1 left-[calc(50%+10px)] h-2.5 w-2.5 rounded-full border-2 border-white bg-ui-late-dot" />
+              <span className="absolute top-[3px] left-[calc(50%+10px)] h-[13px] w-[13px] rounded-full border-2 border-white bg-ui-late-dot" />
             )}
           </button>
         )

@@ -1,46 +1,53 @@
-import { getGroups } from '../../storage/groupStorage'
 import { sampleTextbooks } from '../../storage/sample/sampleTextbooks'
 import { StoredDataError } from '../../storage/storedList'
-import { extraLessonSchema, lessonEntrySchema, lessonNoteSchema } from '../../types/lesson'
+import {
+  extraLessonSchema,
+  lessonEntrySchema,
+  lessonMoveSchema,
+  lessonNoteSchema,
+} from '../../types/lesson'
 import type { ApiRequest } from '../client'
 import type { LessonKey } from '../lessons'
 import { addExtraLesson, removeExtraLesson } from './extraLessonService'
+import { handleGroupRequest } from './groupRequests'
 import { readJournal, removeJournal } from './journalService'
 import { listLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
+import { respond } from './respond'
+import { cancelLesson, moveLesson, resumeLesson } from './scheduleService'
 
 const LESSON_PATH = /^\/api\/groups\/([^/]+)\/lessons\/(\d{4}-\d{2}-\d{2})(\/.*)?$/
 
 const JOURNAL_PATH = /^\/api\/journals\/([^/]+)$/
 const LESSONS_PATH = /^\/api\/lessons\?from=(\d{4}-\d{2}-\d{2})&to=(\d{4}-\d{2}-\d{2})$/
 
-function respond(status: number, body?: unknown): Response {
-  return body === undefined ? new Response(null, { status }) : Response.json(body, { status })
+type LessonHandler = (key: LessonKey, body: unknown) => boolean
+
+// 할 수 없는 일이면 false를 돌려주고, 그때는 409로 답한다.
+const LESSON_HANDLERS: Record<string, LessonHandler> = {
+  'PUT /note': (key, body) => {
+    saveNote(key, lessonNoteSchema.parse(body).note)
+    return true
+  },
+  'POST /extra': (key, body) => addExtraLesson(key, extraLessonSchema.parse(body)),
+  'DELETE /extra': removeExtraLesson,
+  'POST /move': (key, body) => moveLesson(key, lessonMoveSchema.parse(body)),
+  'POST /off': cancelLesson,
+  'DELETE /off': resumeLesson,
 }
 
-function handleExtraRequest({ method, body }: ApiRequest, key: LessonKey): Response {
-  if (method === 'POST') {
-    return respond(addExtraLesson(key, extraLessonSchema.parse(body)) ? 204 : 409)
-  }
-  return respond(method === 'DELETE' && removeExtraLesson(key) ? 204 : 409)
-}
-
-function handleLessonRequest(request: ApiRequest): Response {
-  const { method, path, body } = request
+function handleLessonRequest({ method, path, body }: ApiRequest): Response {
   const [, groupId, classDate, action = ''] = LESSON_PATH.exec(path) ?? []
   if (!groupId || !classDate) return respond(404)
 
   const key = { groupId: decodeURIComponent(groupId), classDate }
   const lesson = readLesson(key)
   if (!lesson) return respond(404)
-  if (action === '/extra') return handleExtraRequest(request, key)
 
+  const handler = LESSON_HANDLERS[`${method} ${action}`]
+  if (handler) return respond(handler(key, body) ? 204 : 409)
   if (method === 'GET' && action === '') return respond(200, lesson)
   if (method === 'POST' && action === '/complete') return respond(200, completeLesson(key))
-  if (method === 'PUT' && action === '/note') {
-    saveNote(key, lessonNoteSchema.parse(body).note)
-    return respond(204)
-  }
   if (method === 'PUT' && action.startsWith('/students/')) {
     saveEntry(key, lessonEntrySchema.parse(body))
     return respond(204)
@@ -57,7 +64,6 @@ function handleJournalRequest(method: ApiRequest['method'], journalId: string): 
 
 function handleRequest(request: ApiRequest): Response {
   const { method, path } = request
-  if (method === 'GET' && path === '/api/groups') return respond(200, getGroups())
   if (method === 'GET' && path === '/api/textbooks') return respond(200, sampleTextbooks)
 
   const [, from, to] = LESSONS_PATH.exec(path) ?? []
@@ -66,7 +72,7 @@ function handleRequest(request: ApiRequest): Response {
   const [, journalId] = JOURNAL_PATH.exec(path) ?? []
   if (journalId) return handleJournalRequest(method, decodeURIComponent(journalId))
 
-  return handleLessonRequest(request)
+  return handleGroupRequest(request) ?? handleLessonRequest(request)
 }
 
 export function handleMockRequest(request: ApiRequest): Response {

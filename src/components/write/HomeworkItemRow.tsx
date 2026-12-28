@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
 import type { HomeworkItem } from '../../types/lesson'
-import { changeStartPage } from '../../utils/homeworkPlan'
+import { isPageReversed } from '../../utils/homeworkPlan'
 import { fieldClassName } from '../common/fieldStyles'
 import { CloseIcon } from '../common/icons'
-import { PageField } from '../common/PageField'
+import { PageRange } from './PageRange'
 
 interface HomeworkItemRowProps {
   item: HomeworkItem
@@ -21,8 +21,7 @@ export function HomeworkItemRow({
   onChange,
   onRemove,
 }: HomeworkItemRowProps) {
-  const { kind, title, startPage, endPage } = item
-  const isReversed = startPage !== null && endPage !== null && endPage < startPage
+  const { kind, title } = item
   const name = title || '교재'
   // 이름을 치는 동안에도 입력칸이 남도록 처음 이름이 비었는지로만 정한다.
   const [isNameEditable] = useState(kind === 'print' || title === '')
@@ -49,20 +48,8 @@ export function HomeworkItemRow({
           </span>
         )}
         {kind === 'book' && (
-          <span className="flex w-34 shrink-0 items-center gap-1">
-            <PageField
-              label={`${name} 시작 쪽`}
-              value={startPage}
-              isInvalid={isReversed}
-              onChange={(page) => onChange(changeStartPage(item, page, pageCount))}
-            />
-            <span className="text-ui-ink-sub">~</span>
-            <PageField
-              label={`${name} 끝 쪽`}
-              value={endPage}
-              isInvalid={isReversed}
-              onChange={(page) => onChange({ ...item, endPage: page })}
-            />
+          <span className="w-34 shrink-0">
+            <PageRange item={item} pageCount={pageCount} onChange={onChange} />
           </span>
         )}
         {onRemove && (
@@ -76,7 +63,7 @@ export function HomeworkItemRow({
           </button>
         )}
       </div>
-      {isReversed && (
+      {isPageReversed(item) && (
         <p className="mt-1 text-ui-note text-ui-danger">끝 쪽이 시작 쪽보다 앞이에요.</p>
       )}
     </div>

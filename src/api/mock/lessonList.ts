@@ -1,16 +1,14 @@
-import { getGroups } from '../../storage/groupStorage'
+import { getGroups, type GroupRecord } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { getStoredLessons, type StoredLesson } from '../../storage/lessonStorage'
-import type { Group, Student } from '../../types/group'
+import type { Student } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import type { LessonSummary } from '../../types/lesson'
 import { findMostCommon } from '../../utils/findMostCommon'
-import { getTimeOn } from '../../utils/formatSchedule'
-import { getWeekdayOf } from '../../utils/scheduleOptions'
 import { getDatesBetween, toDateParam } from '../../utils/weekRange'
-import type { DateRange } from '../lessons'
+import type { DateRange, LessonKey } from '../lessons'
 import { getRoster, isChangedAfter } from './lessonRoster'
-import { getLessonTimes } from './lessonTimes'
+import { getLessonTimes, getScheduledTime } from './lessonTimes'
 
 interface LessonRecord {
   groupId: string
@@ -29,6 +27,7 @@ function summarizeDeletedGroup(journal: Journal): LessonSummary {
     startTime: null,
     endTime: null,
     isExtra: false,
+    isOff: false,
     progress: '',
     note,
     students: [],
@@ -43,10 +42,11 @@ interface GroupRecords {
   journals: Journal[]
 }
 
-function hasLesson(group: Group, date: Date, records: LessonRecord[]): boolean {
+function hasLesson(group: GroupRecord, date: Date, { records, lessons }: GroupRecords): boolean {
   const classDate = toDateParam(date)
+  if (lessons.some((item) => item.classDate === classDate && item.status === 'moved')) return false
   if (records.some((record) => record.classDate === classDate)) return true
-  if (!getTimeOn(group.schedule, getWeekdayOf(date))) return false
+  if (!getScheduledTime(group, date)) return false
 
   // 반을 만들기 전 날짜까지 밀린 수업으로 나오지 않게, 처음 기록한 날부터 센다.
   return (
@@ -61,7 +61,7 @@ function summarizeStudents(students: Student[], entries: LessonRecord['entries']
   })
 }
 
-function summarizeLesson(group: Group, date: Date, saved: GroupRecords): LessonSummary {
+function summarizeLesson(group: GroupRecord, date: Date, saved: GroupRecords): LessonSummary {
   const classDate = toDateParam(date)
   const record = saved.records.find((item) => item.classDate === classDate)
   const isOnDate = (item: { classDate: string }) => item.classDate === classDate
@@ -74,7 +74,8 @@ function summarizeLesson(group: Group, date: Date, saved: GroupRecords): LessonS
     groupName: group.name,
     place: group.place ?? 'meadow',
     classDate,
-    ...getLessonTimes(group, date, lesson?.extra),
+    ...getLessonTimes(group, date, lesson),
+    isOff: lesson?.status === 'off',
     progress: findMostCommon(entries.map(({ progress }) => progress.trim())) ?? '',
     note: record?.note ?? '',
     students: summarizeStudents(getRoster(group, journal, lesson?.extra), entries),
@@ -97,12 +98,12 @@ export function listLessons({ from, to }: DateRange): LessonSummary[] {
     const groupJournals = journals.filter(isOfGroup)
     const groupLessons = lessons.filter(isOfGroup)
     const saved = {
-      records: [...groupLessons, ...groupJournals],
+      records: [...groupLessons.filter(({ status }) => status !== 'moved'), ...groupJournals],
       lessons: groupLessons,
       journals: groupJournals,
     }
     return getDatesBetween(from, to)
-      .filter((date) => hasLesson(group, date, saved.records))
+      .filter((date) => hasLesson(group, date, saved))
       .map((date) => summarizeLesson(group, date, saved))
   })
   const deleted = journals.filter(
@@ -113,4 +114,24 @@ export function listLessons({ from, to }: DateRange): LessonSummary[] {
   return [...current, ...deleted.map(summarizeDeletedGroup)].sort((a, b) =>
     getStartOrder(a).localeCompare(getStartOrder(b)),
   )
+}
+
+export function findSummary({ groupId, classDate }: LessonKey): LessonSummary | undefined {
+  return listLessons({ from: classDate, to: classDate }).find(
+    (lesson) => lesson.groupId === groupId,
+  )
+}
+
+export function listPastLessons(groupId: string): LessonSummary[] {
+  const today = toDateParam(new Date())
+  const dates = [...getJournals(), ...getStoredLessons()]
+    .filter((record) => record.groupId === groupId)
+    .map(({ classDate }) => classDate)
+  const from = dates.sort()[0]
+  if (!from) return []
+
+  return listLessons({ from, to: today })
+    .filter((lesson) => lesson.groupId === groupId && !lesson.isOff)
+    .filter(({ journalId, classDate }) => journalId !== null || classDate < today)
+    .reverse()
 }

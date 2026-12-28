@@ -7,15 +7,25 @@ interface SelectFieldProps {
   label: string
   value: string
   options: { value: string; label: string }[]
+  isLabelHidden?: boolean
   onChange: (value: string) => void
 }
 
-export function SelectField({ label, value, options, onChange }: SelectFieldProps) {
+export function SelectField({
+  label,
+  value,
+  options,
+  isLabelHidden = false,
+  onChange,
+}: SelectFieldProps) {
   const id = useId()
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-ui-body font-semibold text-ui-ink">
+      <label
+        htmlFor={id}
+        className={isLabelHidden ? 'sr-only' : 'mb-2 block text-ui-body font-semibold text-ui-ink'}
+      >
         {label}
       </label>
       <div className="relative">

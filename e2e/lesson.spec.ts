@@ -13,7 +13,7 @@ async function addHomework(page: Page, startPage: string) {
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: '쎈' }).click()
   await dialog.getByLabel('쎈 시작 쪽').fill(startPage)
-  await dialog.getByRole('button', { name: /명에게 추가/ }).click()
+  await dialog.getByRole('button', { name: '추가', exact: true }).click()
 }
 
 async function finishFirstLesson(page: Page) {
@@ -100,9 +100,8 @@ test('마친 수업을 수정하면 같은 일지가 바뀐다', async ({ page }
   await finishFirstLesson(page)
   const journalUrl = page.url()
   await press(page, '수정')
-  await press(page, '다음')
+  await press(page, '진도와 숙제')
   await page.getByLabel('오늘 진도').fill('이차함수')
-  await press(page, '다음')
   await press(page, '저장')
 
   await expect(page).toHaveURL(journalUrl)

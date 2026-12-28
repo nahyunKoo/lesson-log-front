@@ -10,8 +10,6 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-import { FILES_USING_OLD_DESIGN, FILES_USING_STORAGE } from './eslint.legacy.js'
-
 const guide = (chapter) => `(docs/code-guide.md ${chapter}장)`
 
 const NO_DEFAULT_EXPORT = {
@@ -215,34 +213,22 @@ export default defineConfig([
       ],
     },
   },
-  {
-    // 새 화면으로 바뀔 파일만 예외다. 여기에 파일을 더하지 않는다.
-    files: ['src/pages/home/AddGroupPage.tsx'],
-    rules: { complexity: 'off' },
-  },
   ...FOLDER_BANS.map((ban) => ({
     files: [`src/${ban.folder}/**/*.{ts,tsx}`],
     rules: { 'no-restricted-imports': ['error', { patterns: [banFolders(ban)] }] },
   })),
   {
     files: ['src/components/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [COMPONENTS_BAN] }] },
-  },
-  {
-    files: ['src/components/**/*.{ts,tsx}'],
-    ignores: FILES_USING_STORAGE,
     rules: {
       'no-restricted-imports': ['error', { patterns: [COMPONENTS_BAN, NO_STORAGE_IN_SCREENS] }],
     },
   },
   {
     files: ['src/pages/**/*.{ts,tsx}'],
-    ignores: FILES_USING_STORAGE,
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_STORAGE_IN_SCREENS] }] },
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: FILES_USING_OLD_DESIGN,
     plugins: { design: { rules: { 'new-design-only': newDesignOnly } } },
     rules: { 'design/new-design-only': 'error' },
   },

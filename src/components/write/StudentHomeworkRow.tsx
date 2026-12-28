@@ -22,7 +22,7 @@ export function StudentHomeworkRow({ student, classProgress, onOpen }: StudentHo
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-h-14 w-full items-center gap-2 py-1.5 pr-3.5 pl-5 text-left active:bg-ui-press"
+        className="flex min-h-13.5 w-full items-center gap-2 py-1.5 pr-3.5 pl-5 text-left active:bg-ui-press"
       >
         <span className="min-w-18 flex-1">
           <span className="block text-ui-control font-semibold wrap-anywhere">{name}</span>

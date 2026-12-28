@@ -1,16 +1,17 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import type { Character } from '../../types/character'
 import type { Place } from '../../types/group'
-import { getBackLabel } from '../../utils/backPath'
+import type { BackTarget } from '../../utils/backPath'
 import { CharacterScene } from '../character/CharacterScene'
 import { ChevronLeftIcon } from '../common/icons'
 
 interface SceneScreenProps {
   title: string
   subtitle?: string
-  backTo: string
+  backTo: BackTarget
+  onBack?: (event: MouseEvent) => void
   place: Place
   students: Character[]
   action?: ReactNode
@@ -24,6 +25,7 @@ export function SceneScreen({
   title,
   subtitle,
   backTo,
+  onBack,
   place,
   students,
   action,
@@ -37,12 +39,14 @@ export function SceneScreen({
       <div className="mx-auto flex h-dvh max-w-[480px] flex-col overflow-hidden break-keep">
         <header className="grid min-h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-2 pt-[env(safe-area-inset-top)]">
           <Link
-            to={backTo}
+            to={backTo.path}
+            state={backTo.state}
             replace
+            onClick={onBack}
             className="flex min-h-11 items-center justify-self-start rounded-ui pr-2 text-ui-control font-semibold text-ui-accent active:bg-ui-press"
           >
-            <ChevronLeftIcon className="h-6 w-6" />
-            {getBackLabel(backTo)}
+            <ChevronLeftIcon className="h-6 w-6 shrink-0" />
+            <span className="max-w-[24vw] truncate">{backTo.label}</span>
           </Link>
           <div className="min-w-0 text-center">
             <h1 className="truncate text-ui-section font-bold">{title}</h1>
