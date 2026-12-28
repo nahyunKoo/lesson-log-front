@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
-import { openHome, openLesson, waitForAnimations } from './seed'
+import {
+  enterCode,
+  issueCode,
+  openHome,
+  openLesson,
+  openSampleClass,
+  waitForAnimations,
+} from './seed'
 
 async function expectAccessible(page: Page) {
   await waitForAnimations(page)
@@ -138,5 +145,30 @@ test('선생님 목록과 로그인은 접근성 검사를 통과한다', async 
   await expect(page.getByLabel('비밀번호')).toBeVisible()
   await expectAccessible(page)
   await page.getByRole('button', { name: '연결 코드로 시작' }).click()
+  await expectAccessible(page)
+})
+
+test('학생 앱의 모든 화면은 접근성 검사를 통과한다', async ({ page }) => {
+  await openSampleClass(page)
+  const code = await issueCode(page, 'class-10')
+  await page.goto('/student')
+  await expect(page.getByRole('heading', { name: '연결 코드' })).toBeVisible()
+  await expectAccessible(page)
+  await enterCode(page, code)
+  await expect(page.getByRole('heading', { name: '내 캐릭터' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '시작', exact: true }).click()
+  await page.getByRole('checkbox').first().click()
+  await expectAccessible(page)
+
+  await page.goto('/student/history')
+  await expect(page.getByRole('listitem').first()).toBeVisible()
+  await expectAccessible(page)
+  await page.goto('/student/class')
+  await expect(page.getByRole('button', { name: '나', exact: true })).toBeVisible()
+  await expectAccessible(page)
+  await page.goto('/student/shop')
+  await page.getByRole('button', { name: '안경', exact: true }).click()
+  await page.getByRole('button', { name: /선글라스/ }).click()
   await expectAccessible(page)
 })

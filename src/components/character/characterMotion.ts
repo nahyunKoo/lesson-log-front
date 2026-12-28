@@ -3,6 +3,9 @@ import type { SpritePose } from './characterSprite'
 export interface Floor {
   width: number
   height: number
+  // 캐릭터가 발을 디딜 수 있는 위아래 끝 (높이에 대한 비율)
+  top: number
+  bottom: number
 }
 
 export interface Walker {
@@ -18,14 +21,12 @@ export interface Walker {
   stride: number
 }
 
-const SIDE_MARGIN = 18
-const FLOOR_TOP = 0.74
-const FLOOR_BOTTOM = 0.95
+export const SIDE_MARGIN = 18
 const RUN_SPEED = 20
 const JUMP_MS = 960
 
-function getFloorY({ height }: Floor, ratio: number): number {
-  return (FLOOR_TOP + (FLOOR_BOTTOM - FLOOR_TOP) * ratio) * height
+function getFloorY({ height, top, bottom }: Floor, ratio: number): number {
+  return (top + (bottom - top) * ratio) * height
 }
 
 function getFloorX({ width }: Floor, ratio: number): number {
@@ -47,6 +48,15 @@ export function createWalker(index: number, floor: Floor): Walker {
     wavesUntil: 0,
     stride: 0,
   }
+}
+
+export function placeAtCenter(walker: Walker, floor: Floor): void {
+  Object.assign(walker, { x: floor.width / 2, y: getFloorY(floor, 1), isFacingLeft: false })
+}
+
+export function startJump(walker: Walker, time: number): void {
+  walker.action = 'jump'
+  walker.actionStartedAt = time
 }
 
 export function enterFromRight(walker: Walker, floor: Floor): void {
@@ -104,15 +114,16 @@ interface Frame {
   time: number
   seconds: number
   floor: Floor
+  canWander: boolean
 }
 
-export function moveWalkers(walkers: Walker[], { time, seconds, floor }: Frame): void {
+export function moveWalkers(walkers: Walker[], { time, seconds, floor, canWander }: Frame): void {
   walkers.forEach((walker) => {
     if (walker.x <= floor.width) keepApart(walker, walkers, floor, seconds)
     if (walker.action === 'run') run(walker, time, seconds)
     else if (walker.action === 'jump') {
       if (time - walker.actionStartedAt >= JUMP_MS) rest(walker, time)
-    } else if (time > walker.nextActionAt) chooseNextAction(walker, floor, time)
+    } else if (canWander && time > walker.nextActionAt) chooseNextAction(walker, floor, time)
   })
 }
 

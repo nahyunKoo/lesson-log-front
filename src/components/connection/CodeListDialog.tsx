@@ -4,6 +4,7 @@ import { formatCodeMessage } from '../../utils/connectionCode'
 import { Button } from '../common/Button'
 import { CopyButton } from '../common/CopyButton'
 import { Dialog } from '../common/Dialog'
+import { getStudentAppUrl } from './studentAppUrl'
 
 interface CodeListDialogProps {
   students: Student[]
@@ -32,7 +33,7 @@ export function CodeListDialog({ students, codes, onClose }: CodeListDialogProps
                 label="복사"
                 ariaLabel={`${name} 코드 복사`}
                 className="min-w-24"
-                text={formatCodeMessage(name, code)}
+                text={formatCodeMessage(name, code, getStudentAppUrl())}
               />
             </li>
           )

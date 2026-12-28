@@ -212,6 +212,9 @@
   --color-ui-late-dot: #e8571c;
   --color-ui-late-wash: #fff1e8;
   --color-ui-scrim: rgba(25, 40, 42, 0.4);
+  --color-ui-coin: #8a5a00;
+  --color-ui-check: #9fb0ae;
+  --color-ui-label: rgba(255, 255, 255, 0.88);
   --color-ui-glass: rgba(255, 255, 255, 0.66);
   --color-ui-glass-ink: #3e4d51;
   --color-ui-glass-mark: rgba(0, 121, 95, 0.13);

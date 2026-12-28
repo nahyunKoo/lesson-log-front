@@ -5,7 +5,7 @@ import { placeSchema, timeRangeSchema } from './group'
 
 export const homeworkResultSchema = z.enum(['done', 'partial', 'not-done', 'absent'])
 
-const homeworkItemSchema = z.object({
+export const homeworkItemSchema = z.object({
   id: z.string(),
   kind: z.enum(['book', 'print']),
   title: z.string(),

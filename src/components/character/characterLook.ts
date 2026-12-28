@@ -11,13 +11,13 @@ const SHAPES: CharacterLook['shape'][] = [
   'chick',
 ]
 const COLORS = ['#ff6242', '#2f8fff', '#14b887', '#ffc02b', '#ff74b1', '#8f7bff']
-const ACCESSORIES: CharacterLook['accessory'][] = [
-  null,
-  'headphones',
-  'beanie',
-  'crown',
-  'glasses',
-  null,
+const ITEMS: Pick<CharacterLook, 'hat' | 'glasses'>[] = [
+  {},
+  { hat: 'headphones' },
+  { hat: 'beanie' },
+  { hat: 'crown' },
+  { glasses: 'glasses' },
+  {},
 ]
 
 // 끝자리만 다른 아이디끼리도 모양이 겹치지 않게, 고르는 항목마다 따로 섞는다.
@@ -35,7 +35,7 @@ export function getCharacterLook({ id, look }: Character): CharacterLook {
     look ?? {
       shape: pickBy(id, 'shape', SHAPES, 'bean'),
       color: pickBy(id, 'color', COLORS, '#2f8fff'),
-      accessory: pickBy(id, 'accessory', ACCESSORIES, null),
+      ...pickBy(id, 'accessory', ITEMS, {}),
     }
   )
 }

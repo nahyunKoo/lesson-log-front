@@ -15,7 +15,7 @@ import { readNotice } from '../../utils/notice'
 import { addDays, formatFullDateWithWeekday, toDateParam } from '../../utils/weekRange'
 import { NoticeToast } from '../NoticeToast'
 import { useLessonList } from '../useLessonList'
-import { useNow } from './useNow'
+import { useNow } from '../useNow'
 
 const LOOKBACK_DAYS = 21
 const LOOKAHEAD_DAYS = 7

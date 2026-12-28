@@ -1,36 +1,24 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import {
-  DocumentIcon,
-  DocumentSolidIcon,
-  HomeIcon,
-  HomeSolidIcon,
-  PeopleIcon,
-  PeopleSolidIcon,
-} from '../common/icons'
+import type { Tab } from './tabs'
 import { useTabDrag } from './useTabDrag'
 
-const TABS = [
-  { to: '/home', label: '오늘', Icon: HomeIcon, SolidIcon: HomeSolidIcon },
-  { to: '/journal', label: '일지', Icon: DocumentIcon, SolidIcon: DocumentSolidIcon },
-  { to: '/group', label: '반', Icon: PeopleIcon, SolidIcon: PeopleSolidIcon },
-]
-
 interface TabBarProps {
+  tabs: Tab[]
   isSmall: boolean
 }
 
-export function TabBar({ isSmall }: TabBarProps) {
+export function TabBar({ tabs, isSmall }: TabBarProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const currentIndex = Math.max(
     0,
-    TABS.findIndex(({ to }) => to === pathname),
+    tabs.findIndex(({ to }) => to === pathname),
   )
   const { drag, handlers } = useTabDrag({
-    count: TABS.length,
+    count: tabs.length,
     onDrop: (index) => {
-      const tab = TABS[index]
+      const tab = tabs[index]
       if (tab && index !== currentIndex) navigate(tab.to)
     },
   })
@@ -47,14 +35,14 @@ export function TabBar({ isSmall }: TabBarProps) {
       <span
         aria-hidden="true"
         style={{
-          width: `calc((100% - 8px) / ${TABS.length})`,
+          width: `calc((100% - 8px) / ${tabs.length})`,
           transform: drag ? `translateX(${drag.markLeft}px)` : `translateX(${currentIndex * 100}%)`,
         }}
         className={`absolute inset-y-1 left-1 rounded-full bg-ui-glass-mark motion-reduce:transition-none ${
           drag ? '' : 'transition-transform duration-[420ms] ease-[cubic-bezier(0.3,1.3,0.5,1)]'
         }`}
       />
-      {TABS.map(({ to, label, Icon, SolidIcon }, index) => {
+      {tabs.map(({ to, label, Icon, SolidIcon }, index) => {
         const isMarked = index === markedIndex
         return (
           <Link

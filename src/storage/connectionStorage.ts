@@ -8,6 +8,7 @@ const connectionSchema = z.object({
   studentId: z.string(),
   number: z.string(),
   isConnected: z.boolean(),
+  token: z.string().optional(),
   code: z.string().optional(),
   codeExpiresAt: z.number().optional(),
 })

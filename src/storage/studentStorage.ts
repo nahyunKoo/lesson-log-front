@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { characterLookSchema } from '../types/character'
 import { schoolLevelSchema, semesterSchema, type Student } from '../types/group'
 import { readStoredList, writeStoredList } from './storedList'
+import { storedLookSchema } from './storedLook'
 
 const STORAGE_KEY = 'lesson-log:students'
 
@@ -14,7 +14,7 @@ export const storedStudentSchema = z.object({
   semester: semesterSchema.optional(),
   textbook: z.string().optional(),
   textbooks: z.array(z.string()).optional(),
-  look: characterLookSchema.optional().catch(undefined),
+  look: storedLookSchema,
 })
 
 type StoredStudent = z.infer<typeof storedStudentSchema>

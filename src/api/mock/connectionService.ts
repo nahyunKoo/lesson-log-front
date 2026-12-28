@@ -4,6 +4,7 @@ import {
   type StudentConnection,
 } from '../../storage/connectionStorage'
 import type { ConnectionCode } from '../../types/connection'
+import { generateId } from '../../utils/generateId'
 import { listStudents } from './groupService'
 import { CODE_LIFE_MS, createCode, isCodeAlive } from './randomCode'
 
@@ -68,4 +69,24 @@ export function resetConnection(studentId: string): ConnectionCode | undefined {
 
 export function removeConnection(studentId: string): void {
   saveConnections(listConnections().filter((connection) => connection.studentId !== studentId))
+}
+
+// 코드는 한 번만 쓴다. 재설정하면 예전 폰의 토큰도 함께 지워진다.
+export function connectByCode(code: string): string | null {
+  const connections = listConnections()
+  const owner = connections.find((item) => item.code === code && isCodeAlive(item))
+  if (!owner) return null
+
+  const token = generateId()
+  const { studentId, number } = owner
+  saveConnections(
+    connections.map((item) =>
+      item === owner ? { studentId, number, isConnected: true, token } : item,
+    ),
+  )
+  return token
+}
+
+export function findStudentIdByToken(token: string): string | undefined {
+  return listConnections().find((item) => item.token === token)?.studentId
 }

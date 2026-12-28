@@ -16,7 +16,7 @@ describe('getCharacterLook', () => {
   })
 
   it('정해 둔 모습이 있으면 그 모습을 쓴다', () => {
-    const look = { shape: 'bunny', color: '#ff74b1', accessory: 'crown' } as const
+    const look = { shape: 'bunny', color: '#ff74b1', hat: 'crown' } as const
 
     expect(getCharacterLook({ id: 'student-1', look })).toEqual(look)
   })

@@ -124,6 +124,47 @@ export function PeopleSolidIcon(props: Pick<IconProps, 'className'>) {
   )
 }
 
+export function CheckBoxIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <rect x="4" y="4" width="16" height="16" rx="3.4" />
+      <path d="m8.2 12.2 2.6 2.6 5-5.4" />
+    </LineIcon>
+  )
+}
+
+export function CheckBoxSolidIcon(props: Pick<IconProps, 'className'>) {
+  return (
+    <SolidIcon {...props}>
+      <path d="M7 3.2h10A3.8 3.8 0 0 1 20.8 7v10a3.8 3.8 0 0 1-3.8 3.8H7A3.8 3.8 0 0 1 3.2 17V7A3.8 3.8 0 0 1 7 3.2zm9.9 5.5-1.4-1.4-5 5.4-2-2-1.4 1.4 3.5 3.5z" />
+    </SolidIcon>
+  )
+}
+
+export function BagIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <path d="M7.5 8h9a1.7 1.7 0 0 1 1.7 1.5l1 8.8a2 2 0 0 1-2 2.2H6.8a2 2 0 0 1-2-2.2l1-8.8A1.7 1.7 0 0 1 7.5 8z" />
+      <path d="M8.7 10.5V7a3.3 3.3 0 0 1 6.6 0v3.5" />
+    </LineIcon>
+  )
+}
+
+export function BagSolidIcon(props: Pick<IconProps, 'className'>) {
+  return (
+    <SolidIcon {...props}>
+      <path d="M7.5 7.5h9a2 2 0 0 1 2 1.8l1 9a2.3 2.3 0 0 1-2.3 2.7H6.8a2.3 2.3 0 0 1-2.3-2.7l1-9a2 2 0 0 1 2-1.8z" />
+      <path
+        d="M8.7 10V7a3.3 3.3 0 0 1 6.6 0v3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </SolidIcon>
+  )
+}
+
 export function CheckIcon(props: IconProps) {
   return (
     <LineIcon {...props}>

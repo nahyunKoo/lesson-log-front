@@ -7,6 +7,7 @@ import { toDateParam } from '../utils/weekRange'
 import { convertLegacyEntry, isLegacyEntry, legacyEntrySchema } from './legacyEntry'
 import { clearStoredLesson } from './lessonStorage'
 import { addSampleList, readStoredList, writeStoredList } from './storedList'
+import { storedLookSchema } from './storedLook'
 
 export const JOURNALS_KEY = 'lesson-log:journals'
 
@@ -19,7 +20,7 @@ const storedJournalSchema = z.object({
   title: z.string(),
   content: z.string(),
   entries: z.array(z.union([legacyEntrySchema, lessonEntrySchema])).optional(),
-  students: z.array(studentSchema).optional(),
+  students: z.array(studentSchema.extend({ look: storedLookSchema })).optional(),
   note: z.string().optional(),
   classDate: z.string().optional(),
 })

@@ -8,16 +8,39 @@ import {
   getLift,
   getPose,
   moveWalkers,
+  placeAtCenter,
+  startJump,
   type Walker,
 } from './characterMotion'
-import { getSprite, SPRITE_WIDTH } from './characterSprite'
+import { spreadOut } from './characterSpacing'
+import { getSprite } from './characterSprite'
+import { SPRITE_WIDTH } from './pixelMap'
 import { drawPlace, getShadowColor } from './places/drawPlace'
 
-const PIXEL_SIZE = 2
 const FOOT_ROW = 30
+const FIRST_SPREADS = 80
+
+export interface CharacterSpot {
+  id: string
+  x: number
+  y: number
+}
+
+export interface StageOptions {
+  place: Place
+  pixelSize?: number
+  // roam은 뛰어놀고, alone은 가운데 혼자 서고, apart는 서로 겹치지 않게 뛰어논다.
+  arrangement?: 'roam' | 'alone' | 'apart'
+  floorTop?: number
+  floorBottom?: number
+  // 아래 바에 가려지는 높이(px). 캐릭터가 그 위에서만 논다.
+  bottomSpace?: number
+  onMove?: (spots: CharacterSpot[]) => void
+}
 
 export interface Stage {
   setStudents: (students: Character[]) => void
+  jump: (id: string) => void
   stop: () => void
 }
 
@@ -40,12 +63,18 @@ function drawWalker(
   context.restore()
 }
 
-export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
+export function createStage(canvas: HTMLCanvasElement, options: StageOptions): Stage {
+  const { place, pixelSize = 2, arrangement = 'roam', bottomSpace, onMove } = options
   const context = canvas.getContext('2d')
   const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
   const background = document.createElement('canvas')
   const walkers = new Map<string, Walker>()
-  const floor: Floor = { width: 0, height: 0 }
+  const floor: Floor = {
+    width: 0,
+    height: 0,
+    top: options.floorTop ?? 0.74,
+    bottom: options.floorBottom ?? 0.95,
+  }
   let students: Character[] = []
   let hasOpened = false
   let frameId = 0
@@ -58,26 +87,39 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
     students.forEach(({ id }, index) => {
       if (walkers.has(id)) return
       const walker = createWalker(index, floor)
-      if (hasOpened && !isStill) enterFromRight(walker, floor)
+      if (arrangement === 'alone') placeAtCenter(walker, floor)
+      else if (hasOpened && !isStill) enterFromRight(walker, floor)
       walkers.set(id, walker)
     })
     hasOpened = true
   }
 
   const fitToParent = () => {
-    const width = Math.ceil((canvas.parentElement?.clientWidth ?? 0) / PIXEL_SIZE)
-    const height = Math.ceil((canvas.parentElement?.clientHeight ?? 0) / PIXEL_SIZE)
+    const width = Math.ceil((canvas.parentElement?.clientWidth ?? 0) / pixelSize)
+    const height = Math.ceil((canvas.parentElement?.clientHeight ?? 0) / pixelSize)
     if (width === 0 || height === 0 || (width === floor.width && height === floor.height)) return
 
     Object.assign(floor, { width, height })
+    if (bottomSpace) floor.bottom = 1 - bottomSpace / pixelSize / height
     Object.assign(canvas, { width, height })
     Object.assign(background, { width, height })
-    canvas.style.width = `${width * PIXEL_SIZE}px`
-    canvas.style.height = `${height * PIXEL_SIZE}px`
+    canvas.style.width = `${width * pixelSize}px`
+    canvas.style.height = `${height * pixelSize}px`
     drawPlace(background, place)
     walkers.clear()
     hasOpened = false
     placeStudents()
+    if (arrangement !== 'apart') return
+    for (let count = 0; count < FIRST_SPREADS; count += 1) {
+      spreadOut([...walkers.values()], floor, 0.5)
+    }
+  }
+
+  const move = (time: number) => {
+    const seconds = Math.min(0.05, (time - lastTime) / 1000)
+    const moving = [...walkers.values()]
+    moveWalkers(moving, { time, seconds, floor, canWander: arrangement !== 'alone' })
+    if (arrangement === 'apart') spreadOut(moving, floor, 0.25)
   }
 
   const draw = (time: number) => {
@@ -97,10 +139,10 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
     fitToParent()
     if (floor.width === 0) return
 
-    const seconds = Math.min(0.05, (time - lastTime) / 1000)
+    if (!isStill) move(time)
     lastTime = time
-    if (!isStill) moveWalkers([...walkers.values()], { time, seconds, floor })
     draw(isStill ? 1000 : time)
+    onMove?.([...walkers].map(([id, { x, y }]) => ({ id, x: x * pixelSize, y: y * pixelSize })))
   }
   frameId = requestAnimationFrame(animate)
 
@@ -108,6 +150,10 @@ export function createStage(canvas: HTMLCanvasElement, place: Place): Stage {
     setStudents(nextStudents) {
       students = nextStudents
       if (floor.width > 0) placeStudents()
+    },
+    jump(id) {
+      const walker = walkers.get(id)
+      if (walker && !isStill) startJump(walker, performance.now())
     },
     stop: () => cancelAnimationFrame(frameId),
   }

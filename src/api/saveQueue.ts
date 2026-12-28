@@ -2,7 +2,7 @@ type Save = () => Promise<void>
 
 const SAVE_DELAY_MS = 500
 
-interface SaveQueue {
+export interface SaveQueue {
   add: (key: string, save: Save) => void
   flush: () => Promise<void>
   flushQuietly: () => void

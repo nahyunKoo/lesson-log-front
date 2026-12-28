@@ -1,6 +1,7 @@
 import { getCoinGifts, saveCoinGifts, type StoredGift } from '../../storage/coinGiftStorage'
 import { getGroups, type GroupRecord } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
+import { getStudentAccount } from '../../storage/studentAccountStorage'
 import type { CoinGift, CoinRecord } from '../../types/coin'
 import type { Journal } from '../../types/journal'
 import type { HomeworkResult } from '../../types/lesson'
@@ -80,8 +81,18 @@ export function giveCoins({ studentIds, amount, reason }: CoinGift): string[] {
   return given.map(({ id }) => id)
 }
 
-export function cancelCoinGifts(ids: string[]): void {
-  saveCoinGifts(getCoinGifts().filter(({ id }) => !ids.includes(id)))
+export function cancelCoinGifts(ids: string[]): boolean {
+  const gifts = getCoinGifts()
+  const left = gifts.filter(({ id }) => !ids.includes(id))
+  const sources = { ...readCoinSources(), gifts: left }
+  const isSpent = gifts.some(
+    ({ id, studentId }) =>
+      ids.includes(id) && countCoins(studentId, sources) < getStudentAccount(studentId).spentCoins,
+  )
+  if (isSpent) return false
+
+  saveCoinGifts(left)
+  return true
 }
 
 export function removeCoins(studentId: string): void {

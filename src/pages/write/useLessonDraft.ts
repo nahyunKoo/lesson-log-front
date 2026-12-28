@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { completeLesson, saveLessonEntry, saveLessonNote } from '../../api/lessons'
 import { lessonSaveQueue } from '../../api/saveQueue'
 import type { Lesson, LessonEntry } from '../../types/lesson'
 import { needsCheck } from '../../utils/lessonEntry'
+import { useSaveOnHide } from '../useSaveOnHide'
 
 export function useLessonDraft(savedLesson: Lesson) {
   const [lesson, setLesson] = useState(savedLesson)
@@ -60,18 +61,7 @@ export function useLessonDraft(savedLesson: Lesson) {
     },
   })
 
-  useEffect(() => {
-    const saveBeforeHidden = () => {
-      if (document.visibilityState === 'hidden') lessonSaveQueue.flushQuietly()
-    }
-    document.addEventListener('visibilitychange', saveBeforeHidden)
-    window.addEventListener('pagehide', lessonSaveQueue.flushQuietly)
-    return () => {
-      document.removeEventListener('visibilitychange', saveBeforeHidden)
-      window.removeEventListener('pagehide', lessonSaveQueue.flushQuietly)
-      lessonSaveQueue.flushQuietly()
-    }
-  }, [])
+  useSaveOnHide(lessonSaveQueue)
 
   return {
     lesson,
