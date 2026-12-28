@@ -1,14 +1,26 @@
 # 서버 API
 
-선생님 화면이 지금 부르는 요청이에요. 서버가 이대로 답하면 화면 코드는 고치지 않아도 돼요. 학생 화면은 아직 없어요. 앞으로 만들 요청은 [제품 기획안](product-plan.md)의 7장에 있어요.
+선생님 화면이 지금 부르는 요청이에요. 서버가 이대로 답하면 화면 코드는 고치지 않아도 돼요. 학생 앱이 부르는 요청은 [학생 앱 API](student-api.md)에 따로 있어요.
 
 아래 예시는 `npm run test`가 화면의 실제 타입과 맞는지 확인해요. 모양을 바꾸려면 `src/types`와 이 문서를 함께 고쳐요.
 
 ## 연결하기
 
 1. `.env.local`에 `VITE_API_URL=http://localhost:8080`처럼 서버 주소를 적고 `npm run dev`를 다시 켜요.
-2. 서버에서 앱 주소를 CORS로 허용해요. 메서드는 `GET`, `PUT`, `POST`, `DELETE`, 헤더는 `Content-Type`이 필요해요. 로그인 쿠키를 쓰므로 `Access-Control-Allow-Credentials: true`를 답하고, 허용 주소에는 `*` 대신 앱 주소를 적어요.
+2. 서버에서 앱 주소를 CORS로 허용해요. 메서드는 `GET`, `PUT`, `POST`, `DELETE`, 헤더는 `Content-Type`과 `Authorization`이 필요해요. 로그인 쿠키를 쓰므로 `Access-Control-Allow-Credentials: true`를 답하고, 허용 주소에는 `*` 대신 앱 주소를 적어요.
 3. 배포할 때는 앱과 서버의 주소를 같게 맞춰요. 아이폰은 주소가 다른 서버의 쿠키를 막아서 로그인이 풀려요. `vercel.json`의 `rewrites` 맨 앞에 `{ "source": "/api/(.*)", "destination": "https://서버주소/api/$1" }`을 넣고, `VITE_API_URL`에는 앱 주소를 적으면 돼요.
+
+## 만드는 순서
+
+주소를 넣으면 **모든 요청이 한꺼번에** 서버로 가요. 아직 안 만든 요청이 있는 화면은 오류가 나니, 다 만들 때까지는 자기 컴퓨터의 `.env.local`에만 주소를 넣어요.
+
+| 순서 | 만들 것 | 되면 확인할 화면 |
+|---|---|---|
+| 1 | 로그인, 선생님 | 로그인, 반 탭의 선생님 |
+| 2 | 교재, 학생, 반 | 반 탭 |
+| 3 | 수업과 일지 | 오늘, 일지 쓰기, 달력 |
+| 4 | 코인, 학생 연결 코드 | 반 화면의 `코인 주기`와 연결 코드 |
+| 5 | [학생 앱 API](student-api.md) | `/student` |
 
 ## 공통 약속
 
@@ -128,7 +140,7 @@
         "grade": 2,
         "semester": "second",
         "textbooks": ["쎈"],
-        "look": { "shape": "bunny", "color": "#ff74b1", "accessory": "crown" }
+        "look": { "shape": "bunny", "color": "#ff74b1", "hat": "crown" }
       }
     ],
     "schedule": {
@@ -217,7 +229,7 @@
     "grade": 2,
     "semester": "second",
     "textbooks": ["쎈"],
-    "look": { "shape": "bunny", "color": "#ff74b1", "accessory": "crown" },
+    "look": { "shape": "bunny", "color": "#ff74b1", "hat": "crown" },
     "number": "260001",
     "isConnected": true,
     "coins": 70
@@ -227,7 +239,7 @@
 
 - `number`는 학생 아이디예요. 등록할 때 서버가 정하고 바꾸지 않아요. 앞 두 자리는 등록한 해예요.
 - `isConnected`는 학생 앱에 연결 코드를 넣었는지예요.
-- `coins`는 지금 가진 코인이에요.
+- `coins`는 지금까지 모은 코인이에요. 학생이 상점에서 쓴 코인은 빼지 않아요.
 
 `textbooks`는 최근에 숙제로 낸 책부터예요. 수업을 마치면 그날 낸 책을 맨 앞에 넣어요. 새로 등록한 학생도 다음 수업부터 쓰던 책이 먼저 나와요.
 

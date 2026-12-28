@@ -57,3 +57,33 @@ export async function waitForAnimations(page: Page) {
     Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
   )
 }
+
+export async function openSampleClass(page: Page) {
+  await page.clock.install({ time: new Date(MONDAY_NIGHT) })
+  await page.goto('/group/class-10')
+}
+
+export async function issueCode(page: Page, groupId = 'g1') {
+  await page.goto(`/group/${groupId}`)
+  await page.locator('a[href^="/group/student/"]').first().click()
+  await page.getByRole('button', { name: '정보', exact: true }).click()
+  await page.getByRole('button', { name: '연결 코드 재발급' }).click()
+  await page.getByRole('button', { name: '재발급', exact: true }).click()
+  return page
+    .getByRole('dialog')
+    .getByText(/^\d{6}$/)
+    .innerText()
+}
+
+export async function enterCode(page: Page, code: string) {
+  const keypad = page.getByRole('group', { name: '숫자판' })
+  for (const digit of code) await keypad.getByRole('button', { name: digit, exact: true }).click()
+  await page.getByRole('button', { name: '다음' }).click()
+}
+
+export async function startStudentApp(page: Page, groupId?: string) {
+  const code = await issueCode(page, groupId)
+  await page.goto('/student')
+  await enterCode(page, code)
+  await page.getByRole('button', { name: '시작', exact: true }).click()
+}

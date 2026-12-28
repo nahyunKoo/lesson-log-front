@@ -1,4 +1,5 @@
 import { StoredDataError } from '../../storage/storedList'
+import { getStudentToken } from '../../storage/studentSession'
 import {
   extraLessonSchema,
   lessonEntrySchema,
@@ -15,6 +16,7 @@ import { listMyLessons } from './lessonList'
 import { completeLesson, readLesson, saveEntry, saveNote } from './lessonService'
 import { respond } from './respond'
 import { cancelLesson, moveLesson, resumeLesson } from './scheduleService'
+import { handleStudentAppRequest } from './studentApp/studentAppRequests'
 import { handleStudentRequest } from './studentRequests'
 import { handleSessionRequest, handleTeacherRequest } from './teacherRequests'
 import { getMe } from './teacherService'
@@ -68,6 +70,8 @@ function handleJournalRequest(method: ApiRequest['method'], journalId: string): 
 
 function handleRequest(request: ApiRequest): Response {
   const { method, path } = request
+  if (path.startsWith('/api/student/')) return handleStudentAppRequest(request, getStudentToken())
+
   const session = handleSessionRequest(request)
   if (session) return session
   if (!getMe()) return respond(401)

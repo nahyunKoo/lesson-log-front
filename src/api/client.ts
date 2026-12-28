@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod'
 
+import { getStudentToken } from '../storage/studentSession'
 import { handleMockRequest } from './mock/server'
 
 const SERVER_URL = import.meta.env.VITE_API_URL
@@ -21,12 +22,20 @@ export class ApiError extends Error {
   }
 }
 
+function createHeaders(path: string): HeadersInit {
+  const token = path.startsWith('/api/student/') ? getStudentToken() : null
+  return {
+    'Content-Type': 'application/json',
+    ...(token && { Authorization: `Bearer ${token}` }),
+  }
+}
+
 function sendToServer({ method, path, body }: ApiRequest): Promise<Response> {
   return fetch(`${SERVER_URL}${path}`, {
     method,
     // 로그인 쿠키를 함께 보낸다.
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: createHeaders(path),
     body: body === undefined ? undefined : JSON.stringify(body),
     // 앱을 닫는 순간에 보낸 저장도 끝까지 가게 한다.
     keepalive: method === 'PUT',

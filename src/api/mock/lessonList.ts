@@ -89,7 +89,7 @@ function getStartOrder({ classDate, startTime }: LessonSummary): string {
   return `${classDate} ${startTime ?? '99'}`
 }
 
-function listLessons({ from, to }: DateRange): LessonSummary[] {
+export function listLessons({ from, to }: DateRange): LessonSummary[] {
   const groups = getGroups()
   const journals = getJournals()
   const lessons = getStoredLessons()

@@ -16,7 +16,7 @@ export function CharacterScene({ place, students }: CharacterSceneProps) {
 
   useEffect(() => {
     if (!canvasRef.current) return
-    const stage = createStage(canvasRef.current, place)
+    const stage = createStage(canvasRef.current, { place })
     stageRef.current = stage
     return stage.stop
   }, [place])

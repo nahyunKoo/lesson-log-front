@@ -2,6 +2,7 @@ import { type UIEvent, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { TabBar } from './TabBar'
+import type { Tab } from './tabs'
 
 const SCROLL_STEP = 6
 const TOP_AREA = 24
@@ -14,7 +15,11 @@ interface ScrollState {
 
 const AT_TOP: ScrollState = { area: null, top: 0, isBarSmall: false }
 
-export function TabScreen() {
+interface TabScreenProps {
+  tabs: Tab[]
+}
+
+export function TabScreen({ tabs }: TabScreenProps) {
   const { pathname } = useLocation()
   const [shownPath, setShownPath] = useState(pathname)
   const [scroll, setScroll] = useState(AT_TOP)
@@ -42,7 +47,7 @@ export function TabScreen() {
         <main className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)]">
           <Outlet />
         </main>
-        <TabBar isSmall={scroll.isBarSmall} />
+        <TabBar tabs={tabs} isSmall={scroll.isBarSmall} />
       </div>
     </div>
   )

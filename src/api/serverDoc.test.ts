@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import serverDoc from '../../docs/server-api.md?raw'
+import studentDoc from '../../docs/student-api.md?raw'
 import { coinGiftIdsSchema, coinGiftSchema, coinRecordSchema } from '../types/coin'
 import { codeRequestSchema, connectionCodeSchema } from '../types/connection'
 import {
@@ -22,6 +23,16 @@ import {
   lessonSummarySchema,
   studentLessonSchema,
 } from '../types/lesson'
+import {
+  homeworkCheckSchema,
+  purchaseSchema,
+  studentClassSchema,
+  studentCodeSchema,
+  studentHistorySchema,
+  studentHomeSchema,
+  studentLookSchema,
+  studentShopSchema,
+} from '../types/studentApp'
 import {
   accountStartSchema,
   loginSchema,
@@ -64,10 +75,20 @@ const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   [`POST ${LESSON}/extra`]: extraLessonSchema,
   [`POST ${LESSON}/move`]: lessonMoveSchema,
   'GET /api/journals/:journalId': journalDetailSchema,
+  'POST /api/student/session': studentCodeSchema,
+  'GET /api/student/home': studentHomeSchema,
+  'PUT /api/student/homework/:itemId/check': homeworkCheckSchema,
+  'GET /api/student/history': studentHistorySchema,
+  'GET /api/student/shop': studentShopSchema,
+  'POST /api/student/purchases': purchaseSchema,
+  'PUT /api/student/look': studentLookSchema,
+  'GET /api/student/class': z.array(studentClassSchema),
 }
 
 const examples = [
-  ...serverDoc.matchAll(/^## `(.+)`$(?:(?!^## )[\s\S])*?```json\n([\s\S]*?)```/gm),
+  ...`${serverDoc}\n${studentDoc}`.matchAll(
+    /^## `(.+)`$(?:(?!^## )[\s\S])*?```json\n([\s\S]*?)```/gm,
+  ),
 ].map(([, request = '', json = '']) => ({ request, example: JSON.parse(json) as unknown }))
 
 describe('서버 API 문서', () => {

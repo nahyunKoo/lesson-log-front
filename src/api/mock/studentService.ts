@@ -1,5 +1,6 @@
 import { getGroups, updateGroup } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
+import { removeStudentAccount } from '../../storage/studentAccountStorage'
 import { registerStudents, removeRegisteredStudent } from '../../storage/studentStorage'
 import type { NewStudent, Student, StudentInfo } from '../../types/group'
 import type { StudentLesson } from '../../types/lesson'
@@ -22,7 +23,7 @@ export function createStudent(student: NewStudent): Student {
   return created
 }
 
-export function changeStudent(student: Student, info: StudentInfo): void {
+export function changeStudent(student: Student, info: StudentInfo & Pick<Student, 'look'>): void {
   const changed = { ...student, ...info }
   registerStudents([changed])
   getGroups()
@@ -43,6 +44,7 @@ export function removeStudent(studentId: string): boolean {
   removeRegisteredStudent(studentId)
   removeConnection(studentId)
   removeCoins(studentId)
+  removeStudentAccount(studentId)
   return true
 }
 

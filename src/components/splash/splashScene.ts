@@ -1,6 +1,7 @@
 import type { CharacterLook } from '../../types/character'
 import type { Place } from '../../types/group'
-import { getSprite, SPRITE_WIDTH } from '../character/characterSprite'
+import { getSprite } from '../character/characterSprite'
+import { SPRITE_WIDTH } from '../character/pixelMap'
 import { drawPlace } from '../character/places/drawPlace'
 import { createLogo } from './pixelLogo'
 
@@ -20,11 +21,11 @@ interface Runner {
 }
 
 const RUNNERS: Runner[] = [
-  { look: { shape: 'penguin', color: '#3f74b8', accessory: null }, x: 0.12, y: 0.7 },
-  { look: { shape: 'bean', color: '#14b887', accessory: 'headphones' }, x: 0.5, y: 0.72 },
-  { look: { shape: 'cat', color: '#ffc02b', accessory: null }, x: 0.88, y: 0.72 },
-  { look: { shape: 'bunny', color: '#ff74b1', accessory: null }, x: 0.3, y: 0.8 },
-  { look: { shape: 'dino', color: '#14b887', accessory: null }, x: 0.7, y: 0.82 },
+  { look: { shape: 'penguin', color: '#3f74b8' }, x: 0.12, y: 0.7 },
+  { look: { shape: 'bean', color: '#14b887', hat: 'headphones' }, x: 0.5, y: 0.72 },
+  { look: { shape: 'cat', color: '#ffc02b' }, x: 0.88, y: 0.72 },
+  { look: { shape: 'bunny', color: '#ff74b1' }, x: 0.3, y: 0.8 },
+  { look: { shape: 'dino', color: '#14b887' }, x: 0.7, y: 0.82 },
 ]
 
 interface Size {

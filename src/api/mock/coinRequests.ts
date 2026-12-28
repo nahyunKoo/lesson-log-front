@@ -9,8 +9,7 @@ export function handleCoinRequest({ method, path, body }: ApiRequest): Response 
     return respond(200, { ids: giveCoins(coinGiftSchema.parse(body)) })
   }
   if (path === '/api/coin-gifts/cancel') {
-    cancelCoinGifts(coinGiftIdsSchema.parse(body).ids)
-    return respond(204)
+    return respond(cancelCoinGifts(coinGiftIdsSchema.parse(body).ids) ? 204 : 409)
   }
   return null
 }
