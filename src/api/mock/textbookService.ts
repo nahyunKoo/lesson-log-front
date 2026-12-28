@@ -1,6 +1,7 @@
 import { getGroups, updateGroup } from '../../storage/groupStorage'
 import { getJournals, updateJournal } from '../../storage/journalStorage'
 import { getStoredLessons, storeLesson } from '../../storage/lessonStorage'
+import { renameCheckedBook } from '../../storage/studentAccountStorage'
 import { getRegisteredStudents, registerStudents } from '../../storage/studentStorage'
 import { getTextbooks, saveTextbooks } from '../../storage/textbookStorage'
 import type { Student } from '../../types/group'
@@ -31,6 +32,7 @@ function renameInRecords(previous: string, name: string): void {
   getStoredLessons().forEach((lesson) =>
     storeLesson({ ...lesson, entries: lesson.entries.map(rename) }),
   )
+  renameCheckedBook(previous, name)
   changeStudentTextbooks((names) => names.map((item) => (item === previous ? name : item)))
 }
 

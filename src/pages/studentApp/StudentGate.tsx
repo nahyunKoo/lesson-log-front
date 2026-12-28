@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { isStudentConnected, studentSaveQueue } from '../../api/studentApp'
@@ -11,6 +12,8 @@ export function StudentGate() {
   const location = useLocation()
   const { home, isError, reload } = useStudentHome()
   useSaveOnHide(studentSaveQueue)
+  // 저장하다가 연결이 막힌 것을 알면 바로 연결 코드 화면으로 보낸다.
+  useSyncExternalStore(studentSaveQueue.subscribe, studentSaveQueue.getHasFailed)
 
   if (!isStudentConnected()) return <Navigate to="/student/start" replace />
   if (!home) {

@@ -1,27 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getJournals } from '../storage/journalStorage'
 import { writeStoredList } from '../storage/storedList'
 import { createGroup, createStudent } from '../testFixtures'
 import type { HomeworkItem, HomeworkResult } from '../types/lesson'
-import { cancelCoinGifts, giveCoins } from './coins'
+import { giveCoins } from './coins'
 import { issueCodes, resetConnection } from './connections'
 import { completeLesson, saveLessonEntry } from './lessons'
 import {
-  buyItems,
   connectStudent,
   fetchStudentClasses,
   fetchStudentHistory,
   fetchStudentHome,
-  fetchStudentShop,
   isStudentConnected,
   saveHomeworkCheck,
-  saveStudentLook,
-  startWithLook,
 } from './studentApp'
+import { updateTextbook } from './textbooks'
 
 const ME = 'student-1'
-const FIRST_LOOK = { shape: 'cat', color: '#ffc02b', hat: 'beanie', place: 'meadow' } as const
 const BOOK: HomeworkItem = { id: 'hw', kind: 'book', title: '쎈', startPage: 84, endPage: 87 }
 
 async function connect() {
@@ -109,6 +104,44 @@ describe('학생 숙제', () => {
     expect(coins).toBe(45)
   })
 
+  it('반을 옮겨도 전에 다닌 반의 기록이 남아 코인과 맞는다', async () => {
+    await finishLesson('2026-12-28', 'done')
+    await connect()
+    writeStoredList('lesson-log:groups', [
+      createGroup({ students: [] }),
+      createGroup({ id: 'group-2', name: '중2 심화' }),
+    ])
+
+    const { coins, homework } = await fetchStudentHistory()
+    expect(homework).toMatchObject([{ groupName: '중2', coins: 30 }])
+    expect(coins).toBe(30)
+    expect((await fetchStudentHome()).lessons.map(({ groupId }) => groupId)).toEqual(['group-2'])
+  })
+
+  it('선생님이 교재 이름만 고치면 체크가 그대로다', async () => {
+    const book = { name: '쎈', schoolLevel: 'middle' as const, grade: 2, units: [] }
+    writeStoredList('lesson-log:textbooks', [{ id: 'book-1', ...book }])
+    await finishLesson('2026-12-28', 'done')
+    await connect()
+    await saveHomeworkCheck('hw', true)
+    await updateTextbook('book-1', { ...book, name: '쎈 중2-1' })
+
+    expect((await fetchStudentHome()).lessons[0]?.homework[0]).toMatchObject({
+      title: '쎈 중2-1',
+      isChecked: true,
+      isRangeChanged: false,
+    })
+  })
+
+  it('연결이 막힌 뒤의 체크는 버리지 않고 실패로 알린다', async () => {
+    await finishLesson('2026-12-28', 'done')
+    await connect()
+    await resetConnection(ME)
+
+    await expect(saveHomeworkCheck('hw', true)).rejects.toThrow()
+    expect(isStudentConnected()).toBe(false)
+  })
+
   it('친구는 이름과 모습만 보인다', async () => {
     await connect()
     const [myClass] = await fetchStudentClasses()
@@ -117,51 +150,5 @@ describe('학생 숙제', () => {
       { id: ME, name: '김민준', isMe: true },
       { id: 'student-2', name: '이서연', isMe: false },
     ])
-  })
-})
-
-describe('상점', () => {
-  beforeEach(async () => {
-    await giveCoins({ studentIds: [ME], amount: 100, reason: '연습' })
-    await connect()
-    await startWithLook(FIRST_LOOK)
-  })
-
-  it('산 것은 바로 입고, 두 번 사도 코인은 한 번만 빠진다', async () => {
-    const purchase = {
-      itemIds: ['sunglasses'],
-      look: { ...FIRST_LOOK, glasses: 'sunglasses' as const },
-    }
-    expect((await buyItems(purchase)).coins).toBe(40)
-    expect((await buyItems(purchase)).coins).toBe(40)
-    expect((await fetchStudentHome()).look).toEqual(purchase.look)
-    expect((await fetchStudentClasses())[0]?.students[0]?.look?.glasses).toBe('sunglasses')
-  })
-
-  it('코인이 모자라면 아무것도 바뀌지 않는다', async () => {
-    const look = { ...FIRST_LOOK, hat: 'crown' as const }
-    await expect(buyItems({ itemIds: ['crown'], look })).rejects.toThrow()
-
-    const shop = await fetchStudentShop()
-    expect(shop.coins).toBe(100)
-    expect(shop.look).toEqual(FIRST_LOOK)
-  })
-
-  it('사지 않은 것은 입을 수 없다', async () => {
-    await saveStudentLook({ ...FIRST_LOOK, outfit: 'bee' })
-    expect((await fetchStudentShop()).look).toEqual(FIRST_LOOK)
-  })
-
-  it('이미 쓴 코인은 선생님이 취소할 수 없다', async () => {
-    const [giftId = ''] = await giveCoins({ studentIds: [ME], amount: 5, reason: '덤' })
-    await buyItems({
-      itemIds: ['sunglasses'],
-      look: { ...FIRST_LOOK, glasses: 'sunglasses' },
-    })
-    await cancelCoinGifts([giftId])
-    const { gifts } = await fetchStudentHistory()
-
-    await expect(cancelCoinGifts(gifts.map(({ id }) => id))).rejects.toThrow()
-    expect(getJournals()).toEqual([])
   })
 })

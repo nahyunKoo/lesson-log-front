@@ -38,6 +38,20 @@ export function storeStudentAccount(account: StudentAccount): void {
   writeStoredList(ACCOUNTS_KEY, [...others, account])
 }
 
+export function renameCheckedBook(previous: string, name: string): void {
+  const rename = (range: string) => {
+    const pagesAt = range.lastIndexOf(' ')
+    return range.slice(0, pagesAt) === previous ? `${name}${range.slice(pagesAt)}` : range
+  }
+  const accounts = readAccounts().map((account) => ({
+    ...account,
+    checkedRanges: Object.fromEntries(
+      Object.entries(account.checkedRanges).map(([id, range]) => [id, rename(range)]),
+    ),
+  }))
+  writeStoredList(ACCOUNTS_KEY, accounts)
+}
+
 export function removeStudentAccount(studentId: string): void {
   writeStoredList(
     ACCOUNTS_KEY,

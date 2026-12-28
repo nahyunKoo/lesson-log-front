@@ -10,7 +10,7 @@ import { ChevronLeftIcon } from '../common/icons'
 interface SceneScreenProps {
   title: string
   subtitle?: string
-  backTo: BackTarget
+  backTo: BackTarget | null
   onBack?: (event: MouseEvent) => void
   place?: Place
   students?: Character[]
@@ -38,16 +38,20 @@ export function SceneScreen({
     <div className="bg-white text-ui-ink">
       <div className="mx-auto flex h-dvh max-w-[480px] flex-col overflow-hidden break-keep">
         <header className="grid min-h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-2 pt-[env(safe-area-inset-top)]">
-          <Link
-            to={backTo.path}
-            state={backTo.state}
-            replace
-            onClick={onBack}
-            className="flex min-h-11 items-center justify-self-start rounded-ui pr-2 text-ui-control font-semibold text-ui-accent active:bg-ui-press"
-          >
-            <ChevronLeftIcon className="h-6 w-6 shrink-0" />
-            <span className="max-w-[24vw] truncate">{backTo.label}</span>
-          </Link>
+          {backTo ? (
+            <Link
+              to={backTo.path}
+              state={backTo.state}
+              replace
+              onClick={onBack}
+              className="flex min-h-11 items-center justify-self-start rounded-ui pr-2 text-ui-control font-semibold text-ui-accent active:bg-ui-press"
+            >
+              <ChevronLeftIcon className="h-6 w-6 shrink-0" />
+              <span className="max-w-[24vw] truncate">{backTo.label}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
           <div className="min-w-0 text-center">
             <h1 className="truncate text-ui-section font-bold">{title}</h1>
             {subtitle && <p className="text-ui-note text-ui-ink-sub">{subtitle}</p>}

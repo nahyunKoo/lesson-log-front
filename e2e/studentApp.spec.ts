@@ -26,6 +26,21 @@ test('선생님이 준 코드로 들어와 캐릭터를 고르고, 이전으로�
   await expect(page.getByRole('heading', { name: '숙제', exact: true })).toBeVisible()
 })
 
+test('코드를 넣고 앱을 닫았다 열어도 캐릭터부터 이어서 한다', async ({ page }) => {
+  await openHome(page)
+  const code = await issueCode(page)
+  await page.goto('/student')
+  await enterCode(page, code)
+  await expect(page.getByRole('heading', { name: '내 캐릭터' })).toBeVisible()
+
+  await page.goto('about:blank')
+  await page.goto('/student')
+  await expect(page.getByRole('heading', { name: '내 캐릭터' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '이전' })).toHaveCount(0)
+  await press(page, '시작')
+  await expect(page.getByRole('heading', { name: '숙제', exact: true })).toBeVisible()
+})
+
 test('숙제를 체크하면 다시 열어도 남아 있고, 지난 숙제를 본다', async ({ page }) => {
   await openSampleClass(page)
   await startStudentApp(page, 'class-10')
@@ -79,5 +94,15 @@ test('선생님이 코드를 재설정하면 학생 앱은 연결 코드 화면�
   await issueCode(page)
 
   await page.goto('/student')
+  await expect(page.getByRole('heading', { name: '연결 코드' })).toBeVisible()
+})
+
+test('화면을 켜 둔 사이 코드가 재설정되면 체크할 때 연결 코드 화면으로 간다', async ({ page }) => {
+  await openSampleClass(page)
+  await startStudentApp(page, 'class-10')
+  await expect(page.getByRole('checkbox').first()).toBeVisible()
+  await page.evaluate(() => localStorage.setItem('lesson-log:student-connections', '[]'))
+  await page.getByRole('checkbox').first().click()
+
   await expect(page.getByRole('heading', { name: '연결 코드' })).toBeVisible()
 })

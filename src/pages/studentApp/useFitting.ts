@@ -41,6 +41,7 @@ export function useFitting(shop: StudentShop, onBought: (items: ShopItem[]) => v
       showAtHome(nextShop.look)
       onBought(triedItems)
     },
+    onError: () => queryClient.invalidateQueries({ queryKey: STUDENT_APP_KEY }),
   })
 
   return {
