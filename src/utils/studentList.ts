@@ -1,4 +1,4 @@
-import type { Group, Student } from '../types/group'
+import type { Group, StudentProfile } from '../types/group'
 import { formatGrade, GRADE_OPTIONS } from './studentGrade'
 
 export interface StudentSearch {
@@ -12,20 +12,22 @@ interface StudentFilter extends StudentSearch {
 
 export interface StudentSection {
   title: string
-  students: Student[]
+  students: StudentProfile[]
 }
 
 export const EMPTY_SEARCH: StudentSearch = { query: '', grade: '' }
 
 export function listStudentSections(
-  students: Student[],
+  students: StudentProfile[],
   { query, grade, memberIds }: StudentFilter,
 ): StudentSection[] {
   const keyword = query.replaceAll(' ', '')
   const found = students.filter(
-    (student) => student.name.includes(keyword) && (grade === '' || formatGrade(student) === grade),
+    (student) =>
+      (student.name.includes(keyword) || student.number.includes(keyword)) &&
+      (grade === '' || formatGrade(student) === grade),
   )
-  const isMember = ({ id }: Student) => memberIds.includes(id)
+  const isMember = ({ id }: StudentProfile) => memberIds.includes(id)
 
   return [
     { title: '이 반 학생', students: found.filter(isMember) },

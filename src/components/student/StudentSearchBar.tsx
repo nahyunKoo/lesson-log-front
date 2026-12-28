@@ -12,7 +12,7 @@ export function StudentSearchBar({ search, onChange }: StudentSearchBarProps) {
   return (
     <div className="flex gap-3 px-5 pt-3.5 pb-1">
       <SearchField
-        placeholder="학생 이름"
+        placeholder="이름이나 아이디"
         value={search.query}
         onChange={(query) => onChange({ ...search, query })}
       />

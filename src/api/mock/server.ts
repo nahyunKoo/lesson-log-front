@@ -7,6 +7,7 @@ import {
 } from '../../types/lesson'
 import type { ApiRequest } from '../client'
 import type { LessonKey } from '../lessons'
+import { handleCoinRequest } from './coinRequests'
 import { addExtraLesson, removeExtraLesson } from './extraLessonService'
 import { handleGroupRequest } from './groupRequests'
 import { readJournal, removeJournal } from './journalService'
@@ -74,6 +75,7 @@ function handleRequest(request: ApiRequest): Response {
   return (
     handleGroupRequest(request) ??
     handleStudentRequest(request) ??
+    handleCoinRequest(request) ??
     handleTextbookRequest(request) ??
     handleLessonRequest(request)
   )

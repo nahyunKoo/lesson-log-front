@@ -58,6 +58,11 @@ export function formatFullDateWithWeekday(date: Date): string {
   return `${formatMonthDay(date)} ${WEEKDAY_FULL_LABEL_BY_VALUE[getWeekdayOf(date)]}`
 }
 
+export function formatSlashDate(classDate: string): string {
+  const date = parseDateParam(classDate)
+  return date ? `${date.getMonth() + 1}/${date.getDate()}` : ''
+}
+
 // toISOString은 UTC 기준이라 한국 시간 오전 9시 전에는 하루 전 날짜가 된다.
 export function toDateParam(date: Date): string {
   const year = date.getFullYear()

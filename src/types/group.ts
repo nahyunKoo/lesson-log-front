@@ -26,6 +26,12 @@ export const studentSchema = z.object({
   look: characterLookSchema.optional(),
 })
 
+export const studentProfileSchema = studentSchema.extend({
+  number: z.string(),
+  isConnected: z.boolean(),
+  coins: z.number(),
+})
+
 export const groupSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -53,6 +59,7 @@ export type GroupSchedule = z.infer<typeof groupScheduleSchema>
 export type TimeRange = z.infer<typeof timeRangeSchema>
 export type Weekday = z.infer<typeof weekdaySchema>
 export type Student = z.infer<typeof studentSchema>
+export type StudentProfile = z.infer<typeof studentProfileSchema>
 export type Group = z.infer<typeof groupSchema>
 export type GroupForm = z.infer<typeof groupFormSchema>
 export type NewStudent = z.infer<typeof newStudentSchema>

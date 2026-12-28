@@ -13,6 +13,7 @@ const UNDO_TOAST_MS = 5000
 export function NoticeToast() {
   const location = useLocation()
   const { pathname, search } = location
+  const state = location.state as object | null
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const notice = readNotice(location.state)
@@ -21,8 +22,9 @@ export function NoticeToast() {
   const duration = undo ? UNDO_TOAST_MS : TOAST_MS
 
   const dismiss = useCallback(() => {
-    void navigate(pathname + search, { replace: true, state: null })
-  }, [navigate, pathname, search])
+    const rest = { ...state, notice: undefined }
+    void navigate(pathname + search, { replace: true, state: rest })
+  }, [navigate, pathname, search, state])
 
   const undoing = useMutation({
     mutationFn: runUndo,

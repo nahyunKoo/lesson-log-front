@@ -10,7 +10,7 @@ export function SearchField({ placeholder, value, onChange }: SearchFieldProps) 
   return (
     <input
       type="search"
-      aria-label={`${placeholder}으로 찾기`}
+      aria-label={`${placeholder} 찾기`}
       placeholder={placeholder}
       autoComplete="off"
       enterKeyHint="search"

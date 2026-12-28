@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 
-import type { Student } from '../../types/group'
+import type { StudentProfile } from '../../types/group'
 import { StudentSummary } from './StudentSummary'
 
 interface StudentRowProps {
-  student: Student
+  student: StudentProfile
   note: string
   isSelected: boolean
   isScrolledTo: boolean

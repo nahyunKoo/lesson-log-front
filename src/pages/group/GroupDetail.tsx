@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import { Button } from '../../components/common/Button'
 import { buttonClassName } from '../../components/common/buttonStyles'
 import { StepTabs } from '../../components/common/StepTabs'
 import { SceneScreen } from '../../components/layout/SceneScreen'
 import type { Group } from '../../types/group'
 import { GROUP_LIST } from '../../utils/backPath'
 import { formatSchedule } from '../../utils/formatSchedule'
+import { GiveCoins } from '../coin/GiveCoins'
 import { NoticeToast } from '../NoticeToast'
 import { GroupStudents } from './GroupStudents'
 import { PastLessons } from './PastLessons'
@@ -24,6 +27,7 @@ interface GroupDetailProps {
 export function GroupDetail({ group }: GroupDetailProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: Tab = searchParams.get('tab') === 'past' ? 'past' : 'students'
+  const [isGiving, setIsGiving] = useState(false)
   const editPath = `/group/${group.id}/edit`
 
   return (
@@ -48,9 +52,15 @@ export function GroupDetail({ group }: GroupDetailProps) {
           onChange={(next) => setSearchParams({ tab: next }, { replace: true })}
         />
       }
+      footer={
+        group.students.length > 0 && <Button onClick={() => setIsGiving(true)}>코인 주기</Button>
+      }
     >
       {tab === 'past' && <PastLessons group={group} />}
       {tab === 'students' && <GroupStudents group={group} />}
+      {isGiving && (
+        <GiveCoins students={group.students} isForOne={false} onClose={() => setIsGiving(false)} />
+      )}
       <NoticeToast />
     </SceneScreen>
   )
