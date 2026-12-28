@@ -16,7 +16,8 @@ test.describe('움직임을 켠 폰', () => {
   })
 
   test('시작 화면은 가만히 두어도 끝난다', async ({ page }) => {
-    await openHome(page)
+    // 가짜 시계는 느린 기계에서 밀린 화면을 모두 다시 그리느라 끝나지 않을 수 있다.
+    await page.goto('/')
     await expect(page.getByRole('button', SKIP)).toBeVisible()
 
     await expect(page.getByRole('button', SKIP)).toBeHidden({ timeout: 9_000 })
