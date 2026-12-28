@@ -11,6 +11,7 @@ import { useToast } from '../../components/common/useToast'
 import { CopyByStudentDialog } from '../../components/journal/CopyByStudentDialog'
 import { SceneScreen } from '../../components/layout/SceneScreen'
 import type { JournalDetail as Journal } from '../../types/journal'
+import { type BackTarget, getCalendar } from '../../utils/backPath'
 import { copyToClipboard } from '../../utils/clipboard'
 import { formatUpdatedAt } from '../../utils/formatJournal'
 import { getWritePath } from '../../utils/lessonPath'
@@ -18,7 +19,7 @@ import { formatShortDate, parseDateParam } from '../../utils/weekRange'
 
 interface JournalDetailProps {
   journal: Journal
-  backTo: string
+  backTo: BackTarget
 }
 
 export function JournalDetail({ journal, backTo }: JournalDetailProps) {
@@ -27,7 +28,7 @@ export function JournalDetail({ journal, backTo }: JournalDetailProps) {
   const { message, showToast } = useToast()
   const deletion = useMutation({
     mutationFn: () => deleteJournal(journal.id),
-    onSuccess: () => navigate(`/journal?date=${journal.classDate}`, { replace: true }),
+    onSuccess: () => navigate(getCalendar(journal.classDate).path, { replace: true }),
   })
   const classDate = parseDateParam(journal.classDate)
 
@@ -41,7 +42,7 @@ export function JournalDetail({ journal, backTo }: JournalDetailProps) {
   const handleEdit = () => {
     navigate(getWritePath(journal.groupId, journal.classDate), {
       replace: true,
-      state: { from: backTo },
+      state: { back: { path: `/journal/${journal.id}`, label: '일지', state: { back: backTo } } },
     })
   }
 

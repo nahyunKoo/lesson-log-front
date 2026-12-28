@@ -1,4 +1,4 @@
-import { getGroup } from '../../storage/groupStorage'
+import { getGroup, type GroupRecord, updateGroup } from '../../storage/groupStorage'
 import { addJournal, getJournals, updateJournal } from '../../storage/journalStorage'
 import { getStoredLesson, type StoredLesson, storeLesson } from '../../storage/lessonStorage'
 import type { Student } from '../../types/group'
@@ -19,7 +19,7 @@ function findJournal({ groupId, classDate }: LessonKey): Journal | undefined {
   )
 }
 
-function findLesson(key: LessonKey): StoredLesson {
+export function findLesson(key: LessonKey): StoredLesson {
   const stored = getStoredLesson(key.groupId, key.classDate)
   if (stored) return stored
 
@@ -101,8 +101,7 @@ export function readLesson(key: LessonKey): Lesson | null {
     ...key,
     groupName: group.name,
     place: group.place ?? 'meadow',
-    isExtra: getLessonTimes(group, parseDateParam(key.classDate) ?? new Date(), lesson.extra)
-      .isExtra,
+    ...getLessonTimes(group, parseDateParam(key.classDate) ?? new Date(), lesson),
     previousProgress: latest ? findClassProgress(latest) : '',
     note: lesson.note,
     students: getRoster(group, journal, lesson.extra).map((student) =>
@@ -124,11 +123,24 @@ export function saveEntry(key: LessonKey, entry: LessonEntry): void {
     ...lesson,
     entries: [...otherEntries, entry],
     updatedAt: new Date().toISOString(),
+    status: undefined,
   })
 }
 
 export function saveNote(key: LessonKey, note: string): void {
-  storeLesson({ ...findLesson(key), note, updatedAt: new Date().toISOString() })
+  const updatedAt = new Date().toISOString()
+  storeLesson({ ...findLesson(key), note, updatedAt, status: undefined })
+}
+
+// 새로 등록한 학생도 다음 수업부터 쓰던 교재가 먼저 나온다.
+function rememberTextbooks(group: GroupRecord, entries: LessonEntry[]): void {
+  const students = group.students.map((student) => {
+    const homework = entries.find(({ studentId }) => studentId === student.id)?.homework ?? []
+    const given = homework.filter(({ kind, title }) => kind === 'book' && title !== '')
+    const textbooks = [...new Set([...given.map(({ title }) => title), ...student.textbooks])]
+    return { ...student, textbooks }
+  })
+  updateGroup({ ...group, students })
 }
 
 function getCreatedAt(classDate: string): string {
@@ -148,6 +160,7 @@ export function completeLesson(key: LessonKey): { journalId: string } {
     entries.some(({ studentId }) => studentId === id),
   )
   const { title, body } = formatJournal({ group: { ...group, students }, entries, note, classDate })
+  rememberTextbooks(group, entries)
   const written = {
     updatedAt: new Date().toISOString(),
     groupName: group.name,

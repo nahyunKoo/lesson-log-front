@@ -1,23 +1,15 @@
-import type { LessonSummary } from '../../types/lesson'
-import {
-  findClash,
-  formatLength,
-  getLengthOptions,
-  getStartOptions,
-  toTime,
-} from '../../utils/extraLesson'
+import { formatLength, getLengthOptions, getStartOptions, toTime } from '../../utils/extraLesson'
 import { SelectField } from '../common/SelectField'
 
 interface TimeFieldsProps {
   start: number
   length: number
-  otherLessons: LessonSummary[]
+  clash: string | undefined
+  note?: string
   onChange: (time: { start: number; length: number }) => void
 }
 
-export function TimeFields({ start, length, otherLessons, onChange }: TimeFieldsProps) {
-  const clash = findClash(otherLessons, { start, length })
-
+export function TimeFields({ start, length, clash, note, onChange }: TimeFieldsProps) {
   const handleStart = (nextStart: number) => {
     const longest = getLengthOptions(nextStart, length).at(-1) ?? length
     onChange({ start: nextStart, length: Math.min(length, longest) })
@@ -50,7 +42,8 @@ export function TimeFields({ start, length, otherLessons, onChange }: TimeFields
         className={`mt-2 text-ui-note ${clash ? 'font-semibold text-ui-late' : 'text-ui-ink-sub'}`}
       >
         {toTime(start + length)}에 끝나요
-        {clash && `. ${clash.groupName} 수업과 겹쳐요`}
+        {note && `. ${note}`}
+        {clash && `. ${clash} 수업과 겹쳐요`}
       </p>
     </div>
   )

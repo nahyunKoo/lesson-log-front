@@ -9,10 +9,11 @@ import { NoLessonToday } from '../../components/home/NoLessonToday'
 import { OverdueLink } from '../../components/home/OverdueLink'
 import { SelectedLessonCard } from '../../components/home/SelectedLessonCard'
 import { TodayLessonRow } from '../../components/home/TodayLessonRow'
-import { readAddedLesson } from '../../utils/extraLesson'
+import { HOME } from '../../utils/backPath'
 import { getLessonKey, isOverdue, pickCurrentLesson } from '../../utils/lessonSummary'
+import { readNotice } from '../../utils/notice'
 import { addDays, formatFullDateWithWeekday, toDateParam } from '../../utils/weekRange'
-import { AddedLessonToast } from '../AddedLessonToast'
+import { NoticeToast } from '../NoticeToast'
 import { useLessonList } from '../useLessonList'
 import { useNow } from './useNow'
 
@@ -23,15 +24,20 @@ export function HomePage() {
   const location = useLocation()
   const now = useNow()
   const today = toDateParam(now)
-  const { lessons, isError, reload } = useLessonList({
+  const {
+    lessons: allLessons,
+    isError,
+    reload,
+  } = useLessonList({
     from: toDateParam(addDays(now, -LOOKBACK_DAYS)),
     to: toDateParam(addDays(now, LOOKAHEAD_DAYS)),
   })
   const [pickedKey, setPickedKey] = useState(() => {
-    const added = readAddedLesson(location.state)
-    return added && getLessonKey(added)
+    const lesson = readNotice(location.state)?.lesson
+    return lesson && getLessonKey(lesson)
   })
 
+  const lessons = allLessons?.filter(({ isOff }) => !isOff)
   const todayLessons = lessons?.filter(({ classDate }) => classDate === today) ?? []
   const current = pickCurrentLesson(todayLessons, now)
   const selectedKey = pickedKey ?? (current && getLessonKey(current))
@@ -84,7 +90,7 @@ export function HomePage() {
             <OverdueLink lessons={lessons.filter((lesson) => isOverdue(lesson, now))} />
             <div className="flex items-center justify-between pt-1.5 pr-2 pl-5">
               <h2 className="text-ui-body font-semibold">오늘 수업</h2>
-              <AddLink to={`/write?date=${today}`} state={{ from: '/home' }}>
+              <AddLink to={`/write?date=${today}`} state={{ back: HOME }}>
                 보강 추가
               </AddLink>
             </div>
@@ -100,7 +106,7 @@ export function HomePage() {
           </div>
         </>
       )}
-      <AddedLessonToast />
+      <NoticeToast />
     </>
   )
 }

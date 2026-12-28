@@ -39,6 +39,32 @@ test('반 목록과 보강 추가는 접근성 검사를 통과한다', async ({
   await expectAccessible(page)
 })
 
+test('반 정보와 신규 반은 접근성 검사를 통과한다', async ({ page }) => {
+  await openHome(page)
+  await page.goto('/group/g1')
+  await expect(page.getByRole('heading', { name: '학생 3명' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: /김민준/ }).click()
+  await expectAccessible(page)
+
+  await page.goto('/group/new')
+  await page.getByLabel('반 이름').fill('중1 심화')
+  await expectAccessible(page)
+  await page.getByRole('button', { name: '다음', exact: true }).click()
+  await page.getByRole('button', { name: '신규 학생' }).click()
+  await expectAccessible(page)
+})
+
+test('일정 변경은 접근성 검사를 통과한다', async ({ page }) => {
+  await openHome(page)
+  await page.goto('/write/g1?date=2026-12-28')
+  await page.getByRole('button', { name: '일정 변경' }).click()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: '날짜와 시간 변경' }).click()
+  await expect(page.getByLabel('수업 길이')).toBeVisible()
+  await expectAccessible(page)
+})
+
 test('쓰기 세 단계와 일지는 접근성 검사를 통과한다', async ({ page }) => {
   await openLesson(page, { studentCount: 3 })
   await expect(page.getByRole('button', { name: '김민준 결석' })).toBeVisible()

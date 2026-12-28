@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import serverDoc from '../../docs/server-api.md?raw'
-import { groupSchema } from '../types/group'
+import {
+  groupFormSchema,
+  groupSchema,
+  newStudentSchema,
+  studentInfoSchema,
+  studentSchema,
+} from '../types/group'
 import { journalDetailSchema } from '../types/journal'
 import {
   completedLessonSchema,
   extraLessonSchema,
   lessonEntrySchema,
+  lessonMoveSchema,
   lessonNoteSchema,
   lessonSchema,
   lessonSummarySchema,
@@ -17,6 +24,11 @@ import { textbookSchema } from '../types/textbook'
 const LESSON = '/api/groups/:groupId/lessons/:date'
 const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   'GET /api/groups': z.array(groupSchema),
+  'POST /api/groups': groupFormSchema,
+  'PUT /api/groups/:groupId': groupFormSchema,
+  'GET /api/students': z.array(studentSchema),
+  'POST /api/students': newStudentSchema,
+  'PUT /api/students/:studentId': studentInfoSchema,
   'GET /api/textbooks': z.array(textbookSchema),
   'GET /api/lessons?from=:date&to=:date': z.array(lessonSummarySchema),
   [`GET ${LESSON}`]: lessonSchema,
@@ -24,12 +36,13 @@ const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   [`PUT ${LESSON}/note`]: lessonNoteSchema,
   [`POST ${LESSON}/complete`]: completedLessonSchema,
   [`POST ${LESSON}/extra`]: extraLessonSchema,
+  [`POST ${LESSON}/move`]: lessonMoveSchema,
   'GET /api/journals/:journalId': journalDetailSchema,
 }
 
-const examples = [...serverDoc.matchAll(/^## `(.+)`$[\s\S]*?```json\n([\s\S]*?)```/gm)].map(
-  ([, request = '', json = '']) => ({ request, example: JSON.parse(json) as unknown }),
-)
+const examples = [
+  ...serverDoc.matchAll(/^## `(.+)`$(?:(?!^## )[\s\S])*?```json\n([\s\S]*?)```/gm),
+].map(([, request = '', json = '']) => ({ request, example: JSON.parse(json) as unknown }))
 
 describe('서버 API 문서', () => {
   it('화면이 부르는 요청마다 예시가 하나씩 있다', () => {

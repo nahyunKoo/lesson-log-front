@@ -5,7 +5,7 @@ import type { Journal } from '../types/journal'
 import { lessonEntrySchema } from '../types/lesson'
 import { toDateParam } from '../utils/weekRange'
 import { convertLegacyEntry, isLegacyEntry, legacyEntrySchema } from './legacyEntry'
-import { deleteStoredLesson } from './lessonStorage'
+import { clearStoredLesson } from './lessonStorage'
 import { addSampleList, readStoredList, writeStoredList } from './storedList'
 
 export const JOURNALS_KEY = 'lesson-log:journals'
@@ -78,6 +78,6 @@ export function updateJournal(journal: Journal): void {
 }
 
 export function deleteJournal({ id, groupId, classDate }: Journal): void {
-  deleteStoredLesson(groupId, classDate)
+  clearStoredLesson(groupId, classDate)
   writeJournals(readJournals().filter((journal) => journal.id !== id))
 }

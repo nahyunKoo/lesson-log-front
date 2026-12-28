@@ -5,7 +5,9 @@ import { addExtraLesson } from '../../api/lessons'
 import { Button } from '../../components/common/Button'
 import { FailureNotice } from '../../components/common/FailureNotice'
 import type { Group } from '../../types/group'
-import { formatMonthDay, isSameDay } from '../../utils/weekRange'
+import { getCalendar, HOME } from '../../utils/backPath'
+import type { Notice } from '../../utils/notice'
+import { formatMonthDay, formatShortDate, isSameDay } from '../../utils/weekRange'
 import type { useExtraDraft } from './useExtraDraft'
 
 interface AddFooterProps {
@@ -16,16 +18,22 @@ interface AddFooterProps {
 }
 
 export function AddFooter({ group, draft, now, onPrevious }: AddFooterProps) {
-  const { date, classDate, extra, hasLesson } = draft
+  const { date, classDate, extra, ownLesson } = draft
   const navigate = useNavigate()
   const key = { groupId: group.id, classDate }
+
+  const notice: Notice = {
+    message: `${formatShortDate(date)} ${group.name} 보강을 추가했어요`,
+    undo: { kind: 'remove-extra', key },
+    lesson: key,
+  }
 
   const addition = useMutation({
     mutationFn: () => addExtraLesson(key, extra),
     onSuccess: () =>
-      navigate(isSameDay(date, now) ? '/home' : `/journal?date=${classDate}`, {
+      navigate((isSameDay(date, now) ? HOME : getCalendar(classDate)).path, {
         replace: true,
-        state: { added: { ...key, groupName: group.name } },
+        state: { notice },
       }),
   })
 
@@ -40,7 +48,7 @@ export function AddFooter({ group, draft, now, onPrevious }: AddFooterProps) {
         </Button>
         <Button
           className="flex-1"
-          disabled={hasLesson || extra.studentIds.length === 0 || addition.isPending}
+          disabled={ownLesson !== undefined || extra.studentIds.length === 0 || addition.isPending}
           onClick={() => addition.mutate()}
         >
           {formatMonthDay(date)}에 추가

@@ -55,6 +55,10 @@ export function suggestHomework(lesson: Lesson): Lesson {
   }
 }
 
+export function isPageReversed({ startPage, endPage }: HomeworkItem): boolean {
+  return startPage !== null && endPage !== null && endPage < startPage
+}
+
 export function changeStartPage(
   item: HomeworkItem,
   startPage: number | null,

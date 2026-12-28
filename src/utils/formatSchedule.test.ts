@@ -28,10 +28,8 @@ describe('요일마다 다른 수업 시간', () => {
   it('반을 수정할 때 시간을 그대로 두면 요일별 시간도 남는다', () => {
     const { days } = schedule
 
-    expect(buildSchedule(days, { startTime: '16:00', endTime: '17:30' }, schedule)).toEqual(
-      schedule,
-    )
-    expect(buildSchedule(days, { startTime: '17:00', endTime: '18:30' }, schedule)).toEqual({
+    expect(buildSchedule(days, { start: 16 * 60, length: 90 }, schedule)).toEqual(schedule)
+    expect(buildSchedule(days, { start: 17 * 60, length: 90 }, schedule)).toEqual({
       days,
       startTime: '17:00',
       endTime: '18:30',

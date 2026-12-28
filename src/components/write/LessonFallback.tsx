@@ -1,10 +1,11 @@
+import type { BackTarget } from '../../utils/backPath'
 import { Button } from '../common/Button'
 import { StateMessage } from '../common/StateMessage'
 import { AppScreen } from '../layout/AppScreen'
 
 interface LessonFallbackProps {
   isError: boolean
-  backTo: string
+  backTo: BackTarget
   onRetry: () => void
 }
 

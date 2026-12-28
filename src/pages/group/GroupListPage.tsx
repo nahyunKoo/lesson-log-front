@@ -1,6 +1,7 @@
 import { AddLink } from '../../components/common/AddLink'
 import { GroupList } from '../../components/group/GroupList'
 import { GroupListFallback } from '../../components/group/GroupListFallback'
+import { NoticeToast } from '../NoticeToast'
 import { useGroupList } from '../useGroupList'
 
 export function GroupListPage() {
@@ -18,6 +19,7 @@ export function GroupListPage() {
           <GroupListFallback isError={isError} isEmpty={groups?.length === 0} onRetry={reload} />
         )}
       </div>
+      <NoticeToast />
     </>
   )
 }

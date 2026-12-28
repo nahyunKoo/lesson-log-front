@@ -49,6 +49,12 @@ describe('formatJournal', () => {
     expect(body).toBe('[김민준]\n결석')
   })
 
+  it('결석한 학생에게 쓴 메모는 일지에 남긴다', () => {
+    const { body } = format({ previousResult: 'absent', memo: '감기' })
+
+    expect(body).toBe('[김민준]\n결석\n메모: 감기')
+  })
+
   it('확인하지 않은 지난 숙제는 적지 않는다', () => {
     expect(format({ progress: '일차함수' }).body).toBe('[김민준]\n진도: 중2-2 일차함수')
   })

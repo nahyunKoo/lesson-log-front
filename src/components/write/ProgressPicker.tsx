@@ -38,7 +38,7 @@ export function ProgressPicker({
   return (
     <section aria-label="오늘 진도">
       <div className="-mr-3 flex items-center justify-between">
-        <h2 className="text-ui-section font-bold">오늘 진도</h2>
+        <h2 className="text-ui-body font-semibold">오늘 진도</h2>
         <Button variant="text" onClick={() => setIsOpen(true)}>
           다른 단원
         </Button>

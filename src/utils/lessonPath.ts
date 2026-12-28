@@ -4,6 +4,10 @@ export function getWritePath(groupId: string, classDate: string): string {
   return `/write/${encodeURIComponent(groupId)}?date=${classDate}`
 }
 
+export function getMovePath(groupId: string, classDate: string): string {
+  return `/write/${encodeURIComponent(groupId)}/move?date=${classDate}`
+}
+
 export function getLessonPath({
   groupId,
   classDate,

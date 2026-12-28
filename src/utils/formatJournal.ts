@@ -1,12 +1,7 @@
-import type { Group, SchoolLevel, Semester, Student } from '../types/group'
+import type { Group, Semester, Student } from '../types/group'
 import type { HomeworkItem, HomeworkResult, LessonEntry } from '../types/lesson'
+import { formatGrade } from './studentGrade'
 import { formatShortDate } from './weekRange'
-
-const SCHOOL_LEVEL_ABBREVIATIONS: Record<SchoolLevel, string> = {
-  elementary: '초',
-  middle: '중',
-  high: '고',
-}
 
 const SEMESTER_NUMBERS: Record<Semester, number> = {
   first: 1,
@@ -42,10 +37,9 @@ function formatProgressLine(student: Student, progressUnit: string): string | nu
 
   if (!unit) return null
 
-  const abbreviation = SCHOOL_LEVEL_ABBREVIATIONS[student.schoolLevel]
   const semesterNumber = SEMESTER_NUMBERS[student.semester]
 
-  return `${abbreviation}${student.grade}-${semesterNumber} ${unit}`
+  return `${formatGrade(student)}-${semesterNumber} ${unit}`
 }
 
 function formatHomeworkLine(homework: HomeworkItem[]): string {
@@ -58,18 +52,18 @@ function formatHomeworkLine(homework: HomeworkItem[]): string {
 
 export function formatStudentBlock(student: Student, entry: LessonEntry): string {
   const name = `[${student.name.trim()}]`
-  if (entry.previousResult === 'absent') return `${name}\n결석`
-
   const progressLine = formatProgressLine(student, entry.progress)
   const homeworkLine = formatHomeworkLine(entry.homework)
   const memo = entry.memo?.trim()
+  const memoLine = memo && `메모: ${memo}`
+  if (entry.previousResult === 'absent') return [name, '결석', memoLine].filter(Boolean).join('\n')
 
   return [
     name,
     entry.previousResult && RESULT_LABELS[entry.previousResult],
     progressLine && `진도: ${progressLine}`,
     homeworkLine && `숙제: ${homeworkLine}`,
-    memo && `메모: ${memo}`,
+    memoLine,
   ]
     .filter(Boolean)
     .join('\n')

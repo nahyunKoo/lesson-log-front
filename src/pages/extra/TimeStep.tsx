@@ -19,13 +19,13 @@ export function TimeStep({ group, draft, now }: TimeStepProps) {
         <p className="text-ui-note text-ui-ink-sub">{formatSchedule(group.schedule)}</p>
       </div>
       <DayPicker date={draft.date} lessons={draft.lessons} now={now} onChange={draft.changeDate} />
-      {draft.hasLesson ? (
+      {draft.ownLesson ? (
         <p aria-live="polite" className="text-ui-body font-semibold text-ui-late">
-          이날은 {group.name} 수업이 있어요
+          이날은 {group.name} {draft.ownLesson.isOff ? '휴강이에요' : '수업이 있어요'}
         </p>
       ) : (
         <>
-          <TimeFields {...draft.time} otherLessons={draft.dayLessons} onChange={draft.changeTime} />
+          <TimeFields {...draft.time} clash={draft.clash} onChange={draft.changeTime} />
           <StudentPicker
             students={group.students}
             selectedIds={draft.studentIds}

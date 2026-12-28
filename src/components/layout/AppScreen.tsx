@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import type { BackTarget } from '../../utils/backPath'
 import { ChevronLeftIcon } from '../common/icons'
 
 interface AppScreenProps {
   title: string
   subtitle?: string
-  backTo: string
+  backTo: BackTarget
   action?: ReactNode
   footer?: ReactNode
   children: ReactNode
@@ -19,7 +20,8 @@ export function AppScreen({ title, subtitle, backTo, action, footer, children }:
         <header className="sticky top-0 z-10 bg-white pt-[env(safe-area-inset-top)]">
           <div className="flex min-h-14 items-center gap-1 pr-2 pl-2">
             <Link
-              to={backTo}
+              to={backTo.path}
+              state={backTo.state}
               replace
               aria-label="뒤로"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui active:bg-ui-press"

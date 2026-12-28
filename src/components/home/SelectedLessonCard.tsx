@@ -1,4 +1,5 @@
 import type { LessonSummary } from '../../types/lesson'
+import { HOME } from '../../utils/backPath'
 import { getLessonPath } from '../../utils/lessonPath'
 import {
   formatLessonTime,
@@ -46,7 +47,7 @@ export function SelectedLessonCard({
         {time && `${time}, `}
         {getStatusLabel(lesson, now)}
       </p>
-      <LinkButton to={getLessonPath(lesson)} state={{ from: '/home' }}>
+      <LinkButton to={getLessonPath(lesson)} state={{ back: HOME }}>
         {ACTION_LABELS[getLessonStatus(lesson, now)] ?? '일지 쓰기'}
       </LinkButton>
       {lessons.length > 1 && (
