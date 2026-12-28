@@ -9,6 +9,7 @@ const undoSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('add-extra'), key: keySchema, extra: extraLessonSchema }),
   z.object({ kind: z.literal('move-lesson'), key: keySchema, move: lessonMoveSchema }),
   z.object({ kind: z.literal('resume-lesson'), key: keySchema }),
+  z.object({ kind: z.literal('cancel-coins'), ids: z.array(z.string()) }),
   z.object({ kind: z.literal('delete-group'), groupId: z.string() }),
 ])
 

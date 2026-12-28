@@ -35,7 +35,7 @@ test('신규 반을 만들면서 학생을 등록하고, 되돌리면 반만 없
   await page.getByRole('link', { name: '신규 반' }).click()
   await page.getByLabel('반 이름').fill('중1 심화')
   await press(page, '다음')
-  await expect(page.getByRole('button', { name: /강도현 반 없음/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /강도현 \d{6} 반 없음/ })).toBeVisible()
 })
 
 test('덜 채운 채로 넘어가려고 하면 무엇이 빠졌는지 알려 준다', async ({ page }) => {

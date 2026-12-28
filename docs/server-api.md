@@ -122,10 +122,17 @@
     "grade": 2,
     "semester": "second",
     "textbooks": ["쎈"],
-    "look": { "shape": "bunny", "color": "#ff74b1", "accessory": "crown" }
+    "look": { "shape": "bunny", "color": "#ff74b1", "accessory": "crown" },
+    "number": "260001",
+    "isConnected": true,
+    "coins": 70
   }
 ]
 ```
+
+- `number`는 학생 아이디예요. 등록할 때 서버가 정하고 바꾸지 않아요. 앞 두 자리는 등록한 해예요.
+- `isConnected`는 학생 앱에 연결 코드를 넣었는지예요.
+- `coins`는 지금 가진 코인이에요.
 
 `textbooks`는 최근에 숙제로 낸 책부터예요. 수업을 마치면 그날 낸 책을 맨 앞에 넣어요. 새로 등록한 학생도 다음 수업부터 쓰던 책이 먼저 나와요.
 
@@ -154,7 +161,7 @@
 
 ## `DELETE /api/students/:studentId`
 
-학생을 지워요. 다니는 반에서도 빼고, 쓴 일지는 남겨요. 응답은 `204`예요. 반에 혼자 있는 학생이면 `409`로 답해요.
+학생을 지워요. 다니는 반에서도 빼고, 코인과 앱 연결도 지워요. 쓴 일지는 남겨요. 응답은 `204`예요. 반에 혼자 있는 학생이면 `409`로 답해요.
 
 ## `GET /api/students/:studentId/lessons`
 
@@ -179,6 +186,80 @@
 ```
 
 `result`는 그날 확인한 지난 숙제이고, `homework`는 그날 새로 낸 숙제예요.
+
+## `GET /api/students/:studentId/coins`
+
+이 학생이 받은 코인을 **최근 날짜부터** 줘요.
+
+응답
+
+```json
+[
+  {
+    "id": "gift-1",
+    "date": "2026-12-28",
+    "reason": "어려운 문제를 끝까지 풀었어요",
+    "amount": 10,
+    "isGift": true
+  },
+  {
+    "id": "journal-1",
+    "date": "2026-12-23",
+    "reason": "숙제 다 함",
+    "groupName": "중2 심화반",
+    "amount": 30,
+    "isGift": false
+  }
+]
+```
+
+- `isGift`가 `true`면 선생님이 직접 준 코인이에요. 이것만 취소할 수 있어요.
+- 숙제 코인은 수업을 마칠 때 서버가 정해요. 금액은 [제품 기획안](product-plan.md)의 표를 따라요. 같은 수업을 두 번 마쳐도 한 번만 넣고, 결과를 고치면 차액만 바꿔요.
+- 금액을 정한 뒤에는 저장해 두세요. 나중에 시간표를 바꾸거나 반을 지워도 이미 준 코인은 그대로예요.
+
+## `POST /api/coin-gifts`
+
+고른 학생에게 코인을 줘요. `amount`는 한 사람이 받는 양이고 5부터 100까지예요. `reason`은 30자까지예요.
+
+요청
+
+```json
+{ "studentIds": ["student-1", "student-2"], "amount": 10, "reason": "선생님 보너스" }
+```
+
+응답은 만든 기록의 `id`예요. 학생마다 하나씩 `{ "ids": ["gift-1", "gift-2"] }`로 줘요. 화면의 `되돌리기`에 써요.
+
+## `POST /api/coin-gifts/cancel`
+
+준 코인을 취소해요. 응답은 `204`예요. 이미 써서 잔액이 0보다 작아지면 아무것도 바꾸지 않고 `409`로 답해요.
+
+요청
+
+```json
+{ "ids": ["gift-1", "gift-2"] }
+```
+
+## `POST /api/student-codes`
+
+앱에 연결 안 한 학생의 연결 코드를 줘요. 코드는 숫자 6자리이고, 7일 안에 한 번만 쓸 수 있어요. 아직 쓸 수 있는 코드가 있으면 새로 만들지 않고 그 코드를 줘요. 이미 연결한 학생은 응답에서 빼요.
+
+요청
+
+```json
+{ "studentIds": ["student-1", "student-2"] }
+```
+
+응답은 `[{ "studentId": "student-1", "code": "482913" }]` 모양이에요.
+
+## `POST /api/students/:studentId/reset-connection`
+
+학생이 폰을 바꿨을 때 써요. 지금 연결과 예전 코드를 바로 막고 새 코드를 줘요. 코인과 캐릭터는 그대로 둬요.
+
+응답
+
+```json
+{ "studentId": "student-1", "code": "482913" }
+```
 
 ## `GET /api/textbooks`
 

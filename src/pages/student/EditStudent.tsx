@@ -42,7 +42,7 @@ export function EditStudent({ student, groups, backTo, onSaved, onClose }: EditS
     return (
       <ConfirmDialog
         title={`${student.name} 학생을 삭제할까요?`}
-        description="다니는 반에서도 빠져요. 쓴 일지는 남아요."
+        description="모은 코인과 앱 연결이 없어져요. 쓴 일지는 남아요."
         confirmLabel="삭제"
         onConfirm={() => {
           setIsDeleting(false)

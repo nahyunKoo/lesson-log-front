@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { createGroup, createStudent } from '../testFixtures'
+import { createGroup, createStudentProfile } from '../testFixtures'
 import { formatGrade, getCommonGrade, parseGrade } from './studentGrade'
 import { formatGroupNames, listStudentSections } from './studentList'
 
-const older = createStudent({ id: 'older', name: '이서연', grade: 3 })
-const younger = createStudent({ id: 'younger', name: '박도윤', schoolLevel: 'elementary' })
-const member = createStudent({ id: 'member', name: '이하준', grade: 3 })
+const older = createStudentProfile({ id: 'older', name: '이서연', grade: 3 })
+const younger = createStudentProfile({ id: 'younger', name: '박도윤', schoolLevel: 'elementary' })
+const member = createStudentProfile({ id: 'member', name: '이하준', grade: 3 })
 const students = [older, younger, member]
 
 describe('listStudentSections', () => {
@@ -25,6 +25,17 @@ describe('listStudentSections', () => {
 
     expect(listStudentSections(students, filter)).toEqual([
       { title: '중3', students: [older, member] },
+    ])
+  })
+})
+
+describe('학생 아이디로 찾기', () => {
+  it('아이디 숫자의 일부만 써도 찾는다', () => {
+    const student = createStudentProfile({ number: '260042' })
+    const filter = { query: '0042', grade: '', memberIds: [] }
+
+    expect(listStudentSections([student, older], filter)).toEqual([
+      { title: '중2', students: [student] },
     ])
   })
 })

@@ -4,6 +4,8 @@ import { registerStudents, removeRegisteredStudent } from '../../storage/student
 import type { NewStudent, Student, StudentInfo } from '../../types/group'
 import type { StudentLesson } from '../../types/lesson'
 import { generateId } from '../../utils/generateId'
+import { removeCoins } from './coinService'
+import { listConnections, removeConnection } from './connectionService'
 
 const FIRST_SEMESTER_MONTHS = [3, 4, 5, 6, 7, 8]
 
@@ -15,6 +17,7 @@ export function createStudent(student: NewStudent): Student {
     semester: FIRST_SEMESTER_MONTHS.includes(month) ? 'first' : 'second',
     textbooks: [],
   }
+  listConnections()
   registerStudents([created])
   return created
 }
@@ -38,6 +41,8 @@ export function removeStudent(studentId: string): boolean {
     updateGroup({ ...group, students: group.students.filter(({ id }) => id !== studentId) }),
   )
   removeRegisteredStudent(studentId)
+  removeConnection(studentId)
+  removeCoins(studentId)
   return true
 }
 

@@ -4,7 +4,7 @@ import type { LessonSummary } from '../../types/lesson'
 import type { BackTarget } from '../../utils/backPath'
 import { getLessonPath } from '../../utils/lessonPath'
 import { getLessonStatus, getStatusLabel, isOverdue } from '../../utils/lessonSummary'
-import { parseDateParam } from '../../utils/weekRange'
+import { formatSlashDate } from '../../utils/weekRange'
 
 interface PastLessonRowProps {
   lesson: LessonSummary
@@ -14,7 +14,6 @@ interface PastLessonRowProps {
 
 export function PastLessonRow({ lesson, now, backTo }: PastLessonRowProps) {
   const { classDate, progress, note, students, isExtra } = lesson
-  const date = parseDateParam(classDate)
   const isDone = getLessonStatus(lesson, now) === 'done'
   const finishedCount = students.filter(({ result }) => isDone && result === 'done').length
 
@@ -28,7 +27,7 @@ export function PastLessonRow({ lesson, now, backTo }: PastLessonRowProps) {
         dateTime={classDate}
         className="w-12 shrink-0 text-ui-body text-ui-ink-sub tabular-nums"
       >
-        {date && `${date.getMonth() + 1}/${date.getDate()}`}
+        {formatSlashDate(classDate)}
       </time>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5">

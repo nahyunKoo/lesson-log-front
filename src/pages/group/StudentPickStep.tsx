@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { StudentStep } from '../../components/group/StudentStep'
-import type { Group, Student } from '../../types/group'
+import type { Group, StudentProfile } from '../../types/group'
 import { getCommonGrade } from '../../utils/studentGrade'
 import { EMPTY_SEARCH, listStudentSections } from '../../utils/studentList'
 import { NewStudent } from '../student/NewStudent'
@@ -9,7 +9,7 @@ import { NewStudent } from '../student/NewStudent'
 interface StudentPickStepProps {
   group: Group | undefined
   groups: Group[]
-  students: Student[]
+  students: StudentProfile[]
   selectedIds: string[]
   onChange: (studentIds: string[]) => void
   onAdd: (studentId: string) => void
@@ -28,7 +28,7 @@ export function StudentPickStep({
   const [addedId, setAddedId] = useState<string | null>(null)
   const memberIds = group?.students.map(({ id }) => id) ?? []
 
-  const handleAdded = ({ id }: Student) => {
+  const handleAdded = ({ id }: StudentProfile) => {
     onAdd(id)
     setAddedId(id)
     setSearch(EMPTY_SEARCH)

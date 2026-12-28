@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import serverDoc from '../../docs/server-api.md?raw'
+import { coinGiftIdsSchema, coinGiftSchema, coinRecordSchema } from '../types/coin'
+import { codeRequestSchema, connectionCodeSchema } from '../types/connection'
 import {
   groupFormSchema,
   groupSchema,
   newStudentSchema,
   studentInfoSchema,
-  studentSchema,
+  studentProfileSchema,
 } from '../types/group'
 import { journalDetailSchema } from '../types/journal'
 import {
@@ -27,10 +29,15 @@ const SCHEMA_BY_REQUEST: Record<string, z.ZodType> = {
   'GET /api/groups': z.array(groupSchema),
   'POST /api/groups': groupFormSchema,
   'PUT /api/groups/:groupId': groupFormSchema,
-  'GET /api/students': z.array(studentSchema),
+  'GET /api/students': z.array(studentProfileSchema),
   'POST /api/students': newStudentSchema,
   'PUT /api/students/:studentId': studentInfoSchema,
   'GET /api/students/:studentId/lessons': z.array(studentLessonSchema),
+  'GET /api/students/:studentId/coins': z.array(coinRecordSchema),
+  'POST /api/coin-gifts': coinGiftSchema,
+  'POST /api/coin-gifts/cancel': coinGiftIdsSchema,
+  'POST /api/student-codes': codeRequestSchema,
+  'POST /api/students/:studentId/reset-connection': connectionCodeSchema,
   'GET /api/textbooks': z.array(textbookSchema),
   'POST /api/textbooks': textbookFormSchema,
   'PUT /api/textbooks/:textbookId': textbookFormSchema,

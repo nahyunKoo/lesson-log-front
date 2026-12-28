@@ -9,7 +9,7 @@ import { Toast } from '../../components/common/Toast'
 import { useToast } from '../../components/common/useToast'
 import { GroupInfoStep } from '../../components/group/GroupInfoStep'
 import { SceneScreen } from '../../components/layout/SceneScreen'
-import type { Group, Student } from '../../types/group'
+import type { Group, StudentProfile } from '../../types/group'
 import type { BackTarget } from '../../utils/backPath'
 import { DeleteGroup } from './DeleteGroup'
 import { StudentPickStep } from './StudentPickStep'
@@ -26,7 +26,7 @@ const STEPS: { value: Step; label: string }[] = [
 interface GroupFormProps {
   group: Group | undefined
   groups: Group[]
-  students: Student[]
+  students: StudentProfile[]
   backTo: BackTarget
 }
 

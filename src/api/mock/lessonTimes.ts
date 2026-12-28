@@ -8,7 +8,7 @@ import { toDateParam } from '../../utils/weekRange'
 
 type LessonTimes = Pick<LessonSummary, 'startTime' | 'endTime' | 'isExtra'>
 
-function getScheduleOn(group: GroupRecord, date: Date): GroupSchedule | undefined {
+export function getScheduleOn(group: GroupRecord, date: Date): GroupSchedule | undefined {
   const past = group.pastSchedules?.find(({ until }) => toDateParam(date) <= until)
   return past ? past.schedule : group.schedule
 }
