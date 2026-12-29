@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { studentSchema } from '../types/group'
+import { coinsPerWeekSchema, studentSchema } from '../types/group'
 import type { Journal } from '../types/journal'
 import { lessonEntrySchema } from '../types/lesson'
 import { toDateParam } from '../utils/weekRange'
@@ -21,6 +21,7 @@ const storedJournalSchema = z.object({
   content: z.string(),
   entries: z.array(z.union([legacyEntrySchema, lessonEntrySchema])).optional(),
   students: z.array(studentSchema.extend({ look: storedLookSchema })).optional(),
+  coinsPerWeek: coinsPerWeekSchema.optional(),
   note: z.string().optional(),
   classDate: z.string().optional(),
 })
@@ -40,6 +41,7 @@ function normalizeJournal(journal: StoredJournal): Journal {
       isLegacyEntry(entry) ? convertLegacyEntry(entry) : entry,
     ),
     students: journal.students,
+    coinsPerWeek: journal.coinsPerWeek,
     note: journal.note ?? '',
     classDate: journal.classDate ?? toDateParam(new Date(journal.createdAt)),
   }

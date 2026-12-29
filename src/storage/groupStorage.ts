@@ -1,6 +1,13 @@
 import { z } from 'zod'
 
-import { type Group, groupColorSchema, groupScheduleSchema, placeSchema } from '../types/group'
+import {
+  coinsPerWeekSchema,
+  DEFAULT_COINS_PER_WEEK,
+  type Group,
+  groupColorSchema,
+  groupScheduleSchema,
+  placeSchema,
+} from '../types/group'
 import { getGroupColorByIndex } from '../utils/groupColor'
 import { getPlaceByIndex } from '../utils/place'
 import { addSampleJournals, JOURNALS_KEY } from './journalStorage'
@@ -20,6 +27,7 @@ const storedGroupSchema = z.object({
   teacherId: z.string().optional(),
   students: z.array(storedStudentSchema),
   schedule: groupScheduleSchema.optional().catch(undefined),
+  coinsPerWeek: coinsPerWeekSchema.optional(),
   color: groupColorSchema.optional(),
   place: placeSchema.optional(),
   // 시간표를 바꾸기 전 수업이 달력에서 바뀌지 않게, 언제까지 쓴 시간표인지 남긴다.
@@ -35,6 +43,7 @@ function normalizeGroup(group: StoredGroup, index: number): GroupRecord {
   return {
     ...group,
     students: group.students.map(normalizeStudent),
+    coinsPerWeek: group.coinsPerWeek ?? DEFAULT_COINS_PER_WEEK,
     color: group.color ?? getGroupColorByIndex(index),
     place: group.place ?? getPlaceByIndex(index),
     teacherId: group.teacherId ?? getTeacherIdByIndex(index),

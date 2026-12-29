@@ -110,3 +110,15 @@ test('지난 일지에서 연 일지를 수정하고 나와도 반으로 돌아�
 
   await expect(page).toHaveURL(/\/group\/g1\?tab=past$/)
 })
+
+test('반마다 일주일 코인을 바꾸고, 다시 열어도 그대로다', async ({ page }) => {
+  await openGroups(page)
+  await page.getByRole('link', { name: /중2 심화반/ }).click()
+  await page.getByRole('link', { name: '수정' }).click()
+  await expect(page.getByText('60개')).toBeVisible()
+  await press(page, '10개 늘리기')
+  await press(page, '저장')
+
+  await page.getByRole('link', { name: '수정' }).click()
+  await expect(page.getByText('70개')).toBeVisible()
+})

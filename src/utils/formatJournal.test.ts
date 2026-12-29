@@ -9,6 +9,7 @@ const group: Group = {
   id: 'group-1',
   name: ' 중2 ',
   teacherId: 'teacher-1',
+  coinsPerWeek: 60,
   students: [
     {
       id: 'student-1',

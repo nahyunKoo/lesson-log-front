@@ -27,6 +27,7 @@ const form: GroupForm = {
   place: 'night',
   teacherId: 'teacher-1',
   schedule: { days: ['mon'], startTime: '19:00', endTime: '20:30' },
+  coinsPerWeek: 60,
   studentIds: ['student-1', 'student-2'],
 }
 

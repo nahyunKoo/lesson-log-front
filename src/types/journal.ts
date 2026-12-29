@@ -37,6 +37,8 @@ export interface Journal {
   entries: LessonEntry[]
   // 마칠 때의 학생. 예전 일지에는 없다.
   students?: Student[] | undefined
+  // 처음 마칠 때 정해진 값. 반의 코인을 바꿔도 이미 준 코인은 그대로 둔다.
+  coinsPerWeek?: number | undefined
   note: string
   // 수업한 날(YYYY-MM-DD). 다음 날 몰아 쓸 수 있어 createdAt과 다르다.
   classDate: string

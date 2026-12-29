@@ -16,6 +16,9 @@ export const groupScheduleSchema = timeRangeSchema.extend({
   timesByDay: z.partialRecord(weekdaySchema, timeRangeSchema).optional(),
 })
 
+export const DEFAULT_COINS_PER_WEEK = 60
+export const coinsPerWeekSchema = z.number().int().min(10).max(200)
+
 export const studentSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -38,6 +41,7 @@ export const groupSchema = z.object({
   teacherId: z.string(),
   students: z.array(studentSchema),
   schedule: groupScheduleSchema.optional(),
+  coinsPerWeek: coinsPerWeekSchema,
   color: groupColorSchema.optional(),
   place: placeSchema.optional(),
 })
@@ -46,6 +50,7 @@ export const groupFormSchema = z.object({
   name: z.string().min(1),
   place: placeSchema,
   schedule: groupScheduleSchema,
+  coinsPerWeek: coinsPerWeekSchema,
   teacherId: z.string(),
   studentIds: z.array(z.string()).min(1),
 })
