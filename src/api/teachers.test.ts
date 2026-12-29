@@ -92,6 +92,7 @@ describe('선생님 초대', () => {
       place: 'night',
       teacherId: 'teacher-1',
       schedule,
+      coinsPerWeek: 60,
       studentIds,
     })
     await removeTeacher('teacher-2')

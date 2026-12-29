@@ -149,12 +149,14 @@
       "endTime": "20:30",
       "timesByDay": { "sat": { "startTime": "10:00", "endTime": "11:30" } }
     },
+    "coinsPerWeek": 60,
     "color": "lav",
     "place": "meadow"
   }
 ]
 ```
 
+- `coinsPerWeek`는 이 반 학생이 숙제를 모두 하면 일주일에 받는 코인이에요. 10부터 200까지이고 기본은 60이에요.
 - `look`은 학생의 캐릭터예요. 수업과 일지의 `students`에도 같은 값을 넣어요. 없으면 화면이 아이디로 하나를 골라요.
 - `look.shape`는 캐릭터 17종 중 하나예요. 쓸 수 있는 값은 [`src/types/character.ts`](../src/types/character.ts)에 있어요.
 - `teacherId`는 담당 선생님이에요. 신규 반은 만든 선생님이 담당이에요.
@@ -176,6 +178,7 @@
   "place": "beach",
   "teacherId": "teacher-1",
   "schedule": { "days": ["tue", "thu"], "startTime": "16:00", "endTime": "17:30" },
+  "coinsPerWeek": 60,
   "studentIds": ["student-1", "student-2"]
 }
 ```
@@ -197,10 +200,12 @@
     "endTime": "17:30",
     "timesByDay": { "sat": { "startTime": "10:00", "endTime": "11:30" } }
   },
+  "coinsPerWeek": 100,
   "studentIds": ["student-1"]
 }
 ```
 
+- **`coinsPerWeek`를 바꿔도 이미 마친 수업의 코인은 그대로 둬요.** 바꾼 뒤에 처음 마치는 수업부터 새 값으로 줘요.
 - **시간표를 바꿔도 이미 지난 수업은 그대로 둬요.** 오늘 쓰기 시작한 수업도 그대로예요. 지난 날의 요일이 바뀌면 쓰지도 않은 수업이 밀린 일지로 나타나요.
 - 반에서 뺀 학생은 지우지 않아요. `GET /api/students`에 계속 나와야 다른 반에 넣을 수 있어요.
 
@@ -321,8 +326,8 @@
 ```
 
 - `isGift`가 `true`면 선생님이 직접 준 코인이에요. 이것만 취소할 수 있어요.
-- 숙제 코인은 수업을 마칠 때 서버가 정해요. 금액은 [제품 기획안](product-plan.md)의 표를 따라요. 같은 수업을 두 번 마쳐도 한 번만 넣고, 결과를 고치면 차액만 바꿔요.
-- 금액을 정한 뒤에는 저장해 두세요. 나중에 시간표를 바꾸거나 반을 지워도 이미 준 코인은 그대로예요.
+- 숙제 코인은 수업을 마칠 때 서버가 정해요. 다 하면 `coinsPerWeek ÷ 그 반의 일주일 수업 횟수`, 일부만 하면 그 절반이고 반올림해요. 같은 수업을 두 번 마쳐도 한 번만 넣고, 결과를 고치면 차액만 바꿔요.
+- 금액을 정한 뒤에는 저장해 두세요. 나중에 `coinsPerWeek`나 시간표를 바꾸거나 반을 지워도 이미 준 코인은 그대로예요.
 
 ## `POST /api/coin-gifts`
 

@@ -1,6 +1,7 @@
 import { type MouseEvent, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
+import { CoinStepper } from '../../components/coin/CoinStepper'
 import { Button } from '../../components/common/Button'
 import { FailureNotice } from '../../components/common/FailureNotice'
 import { LeaveDialog } from '../../components/common/LeaveDialog'
@@ -124,6 +125,14 @@ export function GroupForm({ group, groups, myId, students, backTo }: GroupFormPr
               <GroupTeacher
                 value={draft.teacherId}
                 onChange={(teacherId) => change({ teacherId })}
+              />
+              <CoinStepper
+                label="일주일 코인"
+                note="수업 횟수로 나눠서 줘요"
+                step={10}
+                max={200}
+                value={draft.coinsPerWeek}
+                onChange={(coinsPerWeek) => change({ coinsPerWeek })}
               />
               <DeleteGroup group={group} />
             </>

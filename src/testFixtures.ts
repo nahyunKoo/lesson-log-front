@@ -24,6 +24,7 @@ export function createGroup(changes: Partial<Group> = {}): Group {
     teacherId: 'teacher-1',
     students: [createStudent()],
     schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
+    coinsPerWeek: 60,
     ...changes,
   }
 }

@@ -177,6 +177,7 @@ export function completeLesson(key: LessonKey): { journalId: string } {
   }
 
   const id = generateId()
-  addJournal({ id, ...key, createdAt: getCreatedAt(key.classDate), ...written })
+  const { coinsPerWeek } = group
+  addJournal({ id, ...key, createdAt: getCreatedAt(key.classDate), coinsPerWeek, ...written })
   return { journalId: id }
 }

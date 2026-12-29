@@ -1,4 +1,4 @@
-import type { Group, Student } from '../../types/group'
+import { DEFAULT_COINS_PER_WEEK, type Group, type Student } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import type { HomeworkResult, LessonEntry } from '../../types/lesson'
 import { formatJournal } from '../../utils/formatJournal'
@@ -65,6 +65,7 @@ function toGroup(sample: SampleClass): Group {
     name,
     place,
     teacherId: getTeacherIdByIndex(sampleClasses.indexOf(sample)),
+    coinsPerWeek: DEFAULT_COINS_PER_WEEK,
     students,
     schedule: { days, startTime, endTime, ...(timesByDay && { timesByDay }) },
   }

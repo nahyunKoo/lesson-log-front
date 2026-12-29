@@ -49,7 +49,7 @@ export function GiveCoinsDialog({
         {!isForOne && (
           <StudentPicker students={students} selectedIds={studentIds} onChange={setStudentIds} />
         )}
-        <CoinStepper value={amount} onChange={setAmount} />
+        <CoinStepper label="한 사람당" step={5} max={100} value={amount} onChange={setAmount} />
         <TextField
           label="이유"
           placeholder="어려운 문제를 끝까지 풀었어요"

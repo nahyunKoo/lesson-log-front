@@ -6,22 +6,32 @@ import {
   createGroup as createSavedGroup,
   createStudent as createSavedStudent,
 } from '../testFixtures'
+import type { GroupForm } from '../types/group'
 import type { HomeworkResult } from '../types/lesson'
 import { createEntry } from '../utils/lessonEntry'
 import { cancelCoinGifts, fetchCoins, giveCoins } from './coins'
 import { issueCodes, resetConnection } from './connections'
-import { deleteGroup, updateGroup } from './groups'
+import { deleteGroup, fetchGroups, updateGroup } from './groups'
 import { completeLesson, saveLessonEntry } from './lessons'
 import { createStudent, deleteStudent, fetchStudents } from './students'
 
 const MONDAY = { groupId: 'group-1', classDate: '2026-12-21' }
 const NEW_STUDENT = { name: '박도윤', schoolLevel: 'middle', grade: 1 } as const
 
+const FORM: GroupForm = {
+  name: '중2',
+  place: 'meadow',
+  teacherId: 'teacher-1',
+  schedule: { days: ['mon', 'wed'], startTime: '19:00', endTime: '20:30' },
+  coinsPerWeek: 60,
+  studentIds: ['student-1', 'student-2'],
+}
+
 const findStudent = async (id: string) => (await fetchStudents()).find((item) => item.id === id)
 
-async function finishLesson(previousResult: HomeworkResult) {
-  await saveLessonEntry(MONDAY, { ...createEntry('student-1', '일차함수'), previousResult })
-  await completeLesson(MONDAY)
+async function finishLesson(previousResult: HomeworkResult, key = MONDAY) {
+  await saveLessonEntry(key, { ...createEntry('student-1', '일차함수'), previousResult })
+  await completeLesson(key)
 }
 
 beforeEach(() => {
@@ -51,17 +61,35 @@ describe('숙제 코인', () => {
 
   it('시간표를 바꿔도 이미 받은 코인은 그대로다', async () => {
     await finishLesson('done')
-    await updateGroup('group-1', {
-      name: '중2',
-      place: 'meadow',
-      teacherId: 'teacher-1',
-      schedule: { days: ['thu'], startTime: '19:00', endTime: '20:30' },
-      studentIds: ['student-1', 'student-2'],
-    })
+    const schedule = { days: ['thu' as const], startTime: '19:00', endTime: '20:30' }
+    await updateGroup('group-1', { ...FORM, schedule })
 
     expect((await findStudent('student-1'))?.coins).toBe(30)
     await deleteGroup('group-1')
     expect(await fetchCoins('student-1')).toHaveLength(1)
+  })
+})
+
+describe('반마다 정하는 일주일 코인', () => {
+  const WEDNESDAY = { ...MONDAY, classDate: '2026-12-23' }
+  const getAmounts = async () => (await fetchCoins('student-1')).map(({ amount }) => amount)
+
+  it('바꾼 뒤에 마친 수업부터 바뀌고, 반을 지워도 받은 코인은 그대로다', async () => {
+    await finishLesson('done')
+    await updateGroup('group-1', { ...FORM, coinsPerWeek: 100 })
+    await finishLesson('done', WEDNESDAY)
+    expect(await getAmounts()).toEqual([50, 30])
+
+    await completeLesson(MONDAY)
+    await deleteGroup('group-1')
+    expect(await getAmounts()).toEqual([50, 30])
+  })
+
+  it('예전에 저장한 반은 60개로 읽는다', async () => {
+    const old = { id: 'group-1', name: '중2', teacherId: 'teacher-1', students: [] }
+    writeStoredList('lesson-log:groups', [old])
+
+    expect((await fetchGroups())[0]?.coinsPerWeek).toBe(60)
   })
 })
 

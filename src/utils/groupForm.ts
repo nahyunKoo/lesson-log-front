@@ -1,4 +1,11 @@
-import type { Group, GroupForm, GroupSchedule, Place, Weekday } from '../types/group'
+import {
+  DEFAULT_COINS_PER_WEEK,
+  type Group,
+  type GroupForm,
+  type GroupSchedule,
+  type Place,
+  type Weekday,
+} from '../types/group'
 import { findClash, suggestStart, toMinutes, toTime } from './extraLesson'
 import { getTimeOn } from './formatSchedule'
 import { getPlaceByIndex } from './place'
@@ -15,6 +22,7 @@ export interface GroupDraft {
   days: Weekday[]
   // 고르기 전에는 비어 있는 시간을 대신 보여준다.
   time: LessonTime | null
+  coinsPerWeek: number
   teacherId: string
   studentIds: string[]
 }
@@ -27,6 +35,7 @@ export function createEmptyDraft(groupCount: number, date: Date, teacherId: stri
     place: getPlaceByIndex(groupCount),
     days: [getWeekdayOf(date)],
     time: null,
+    coinsPerWeek: DEFAULT_COINS_PER_WEEK,
     teacherId,
     studentIds: [],
   }
@@ -36,6 +45,7 @@ export function createDraftFrom({
   name,
   place = 'meadow',
   schedule,
+  coinsPerWeek,
   teacherId,
   students,
 }: Group): GroupDraft {
@@ -45,6 +55,7 @@ export function createDraftFrom({
     place,
     days: schedule?.days ?? [],
     time: schedule ? { start, length: toMinutes(schedule.endTime) - start } : null,
+    coinsPerWeek,
     teacherId,
     studentIds: students.map(({ id }) => id),
   }
@@ -106,6 +117,6 @@ export function isDraftChanged(before: GroupDraft, after: GroupDraft): boolean {
 }
 
 export function toGroupForm(draft: GroupDraft, schedule: GroupSchedule): GroupForm {
-  const { name, place, teacherId, studentIds } = draft
-  return { name: name.trim(), place, schedule, teacherId, studentIds }
+  const { name, place, coinsPerWeek, teacherId, studentIds } = draft
+  return { name: name.trim(), place, schedule, coinsPerWeek, teacherId, studentIds }
 }

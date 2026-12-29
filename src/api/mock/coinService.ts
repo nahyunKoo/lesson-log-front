@@ -3,13 +3,13 @@ import { getGroups, type GroupRecord } from '../../storage/groupStorage'
 import { getJournals } from '../../storage/journalStorage'
 import { getStudentAccount } from '../../storage/studentAccountStorage'
 import type { CoinGift, CoinRecord } from '../../types/coin'
+import { DEFAULT_COINS_PER_WEEK } from '../../types/group'
 import type { Journal } from '../../types/journal'
 import type { HomeworkResult } from '../../types/lesson'
 import { generateId } from '../../utils/generateId'
 import { parseDateParam, toDateParam } from '../../utils/weekRange'
 import { getScheduleOn } from './lessonTimes'
 
-const COINS_PER_WEEK = 60
 const REWARD_BY_RESULT: Partial<Record<HomeworkResult, { share: number; reason: string }>> = {
   done: { share: 1, reason: '숙제 다 함' },
   partial: { share: 0.5, reason: '숙제 일부' },
@@ -42,13 +42,14 @@ function listLessonCoins(studentId: string, sources: CoinSources): CoinRecord[] 
     const result = journal.entries.find((entry) => entry.studentId === studentId)?.previousResult
     const reward = result && REWARD_BY_RESULT[result]
     if (!reward) return []
+    const { coinsPerWeek = DEFAULT_COINS_PER_WEEK } = journal
 
     return {
       id: journal.id,
       date: journal.classDate,
       reason: reward.reason,
       groupName: journal.groupName,
-      amount: Math.round((COINS_PER_WEEK / countLessonsPerWeek(journal, sources)) * reward.share),
+      amount: Math.round((coinsPerWeek / countLessonsPerWeek(journal, sources)) * reward.share),
       isGift: false,
     }
   })
